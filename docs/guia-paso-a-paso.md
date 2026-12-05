@@ -188,7 +188,7 @@ Resumen; detalle en [`docs/conectar-claude.md`](conectar-claude.md).
 | Tarea | ¿Claude? | Qué hace falta |
 |---|---|---|
 | Crear la cuenta de Shopify y aceptar el pago | No | Lo haces tú (pago y datos fiscales) |
-| Configurar la tienda, productos, descripciones, políticas, códigos de descuento | **Sí** | Un token de la API de Shopify (app personalizada) |
+| Configurar la tienda, productos, descripciones, políticas, códigos de descuento | **Sí** | Shopify CLI autorizado en tu computadora (ver `docs/conectar-claude.md`) |
 | Instalar la app de Printful y crear el producto del calendario | Parcial | Lo creas tú en Printful (5 min); yo reviso precios, envíos y pedidos por API con un token de Printful |
 | Preparar el arte, QR y textos | Sí | Tus imágenes o tu visto bueno al tema |
 | Pegar el Buy Button en Beamly | No por API | Beamly no tiene API/MCP. Lo pegas tú (2 min) o yo con Claude en Chrome |

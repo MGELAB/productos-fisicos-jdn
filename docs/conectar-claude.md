@@ -22,47 +22,69 @@ ni de Printful, así que las rutas son las de abajo.
 
 ## Shopify
 
-Dos caminos. Elige uno.
+> **Corrección (5 dic 2026):** ya no existe el «token permanente» (`shpat_`)
+> que se copiaba desde el admin. Desde el 1 de enero de 2026 no se pueden crear
+> apps personalizadas en el admin, y las apps creadas desde el 1 de diciembre
+> de 2026 solo reciben tokens que caducan
+> ([shopify.dev: access tokens](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens)).
 
-### Camino A (recomendado para sesiones en la nube): app personalizada con token de Admin API
+### Camino recomendado: Shopify CLI en tu computadora
 
-Sirve para que yo, desde una sesión como esta, gestione productos,
-descripciones, políticas, códigos de descuento (afiliados sin app) y lea pedidos.
+Inicias sesión desde el navegador y el CLI guarda el acceso. Después Claude
+Code en tu computadora (o yo, si conectas una carpeta con Remote Control desde
+la app de escritorio de Claude) ejecuta las consultas.
 
-1. En el admin de Shopify: *Settings → Apps and sales channels → Develop apps*
-   (en tiendas nuevas puede llevarte al *Dev Dashboard*). Crea una app llamada
-   «Claude JDN».
-2. Permisos (Admin API scopes), solo los necesarios:
-   `read_products, write_products, read_orders, read_discounts, write_discounts,
-   read_price_rules, write_price_rules, read_online_store_pages, write_online_store_pages,
-   read_content, write_content`.
-3. Instala la app en la tienda y copia el **Admin API access token**
-   (empieza por `shpat_`). Solo se muestra una vez.
-4. Dime el dominio `xxxx.myshopify.com`. Yo abro el formulario seguro para el
-   host `xxxx.myshopify.com`, cabecera `X-Shopify-Access-Token`, y lo pegas ahí.
+1. Instala Node.js 22.12 o superior ([nodejs.org](https://nodejs.org)).
+2. Instala el CLI:
 
-Costo: 0 USD (las apps personalizadas no cobran).
+```bash
+npm install -g @shopify/cli@latest
+```
 
-### Camino B (en tu computadora): Shopify AI Toolkit para Claude Code
+3. Autoriza la tienda (se abre el navegador; entra con tu cuenta de dueño):
 
-Es el camino oficial de Shopify. Útil si trabajas con Claude Code en tu Mac.
+```bash
+shopify store auth --store TU-TIENDA.myshopify.com --scopes read_products,write_products,read_orders,read_discounts,write_discounts,read_content,write_content,read_online_store_pages,write_online_store_pages
+```
+
+4. Prueba que funciona:
+
+```bash
+shopify store execute --store TU-TIENDA.myshopify.com --query 'query { shop { name } }'
+```
+
+5. Opcional, el plugin oficial para Claude Code:
 
 ```bash
 claude plugin install shopify-ai-toolkit@claude-plugins-official
 ```
 
-Incluye documentación y validación de la API, y ejecuta tareas en la tienda a
-través del contexto autenticado de Shopify CLI (Node 18+). Tú inicias sesión en
-la tienda desde el navegador cuando el CLI lo pida. Notas:
+Notas:
+- Los cambios (mutaciones) están desactivados por defecto; hay que añadir
+  `--allow-mutations` en cada comando que modifique la tienda.
+- El acceso caduca (es un token «online», probablemente 24 h). Si un comando
+  falla por autorización, se vuelve a correr el paso 3.
+- La documentación no confirma que funcione en tiendas de producción (no de
+  desarrollo). Hay que probarlo con el paso 4.
+- Docs: [store auth](https://shopify.dev/docs/api/shopify-cli/store/store-auth) ·
+  [store execute](https://shopify.dev/docs/api/shopify-cli/store/store-execute).
+- Telemetría del plugin: para desactivarla,
+  `mkdir -p ~/.config/shopify-ai-toolkit && touch ~/.config/shopify-ai-toolkit/opt-out`.
 
-- Hay reportes de que el CLI limita las mutaciones en tiendas que no son de
-  desarrollo o pide confirmación. Revisa la documentación vigente:
-  [shopify.dev/docs/apps/build/ai-toolkit](https://shopify.dev/docs/apps/build/ai-toolkit).
-- La telemetría viene activada. Para desactivarla:
+### Camino para sesiones en la nube (más complicado, no recomendado ahora)
 
-```bash
-mkdir -p ~/.config/shopify-ai-toolkit && touch ~/.config/shopify-ai-toolkit/opt-out
-```
+App creada en el [Dev Dashboard](https://dev.shopify.com/dashboard/) con
+*client credentials*: da un token de 24 h que hay que pedir cada día con el
+Client ID y el Client secret. Solo funciona si la tienda pertenece a la misma
+organización del Dev Dashboard; una tienda creada desde el admin normalmente no
+lo está y da el error `shop_not_permitted`.
+
+### ¿Hace falta de verdad?
+
+Para el calendario, casi todo en Shopify se hace desde la interfaz: Printful
+crea el producto en la tienda, el Buy Button se genera en dos clics y las
+políticas salen de plantillas. El acceso por CLI sirve para ahorrar trabajo
+repetitivo: descripciones, muchos códigos de descuento para afiliados, reportes.
 
 ---
 
@@ -104,7 +126,7 @@ de la guía).
 
 No tiene API pública. El programa lo creas tú desde la app. Yo puedo escribir
 las invitaciones, las condiciones del programa y, si usas la alternativa sin
-app, crear en lote los códigos de descuento por persona con el token del Camino A.
+app, crear en lote los códigos de descuento por persona con el acceso de Shopify CLI.
 
 ---
 
@@ -112,7 +134,7 @@ app, crear en lote los códigos de descuento por persona con el token del Camino
 
 1. Aprobación del costo de Shopify en el chat (MAT-82).
 2. Crear la cuenta de Shopify y pasarme el dominio `xxxx.myshopify.com`.
-3. Crear la app personalizada (Camino A) y pegar el token cuando abra el formulario.
+3. Si quieres que trabaje directo en Shopify: instalar Shopify CLI y autorizar la tienda (ver «Camino recomendado»).
 4. Crear el token de Printful y pegarlo cuando abra el formulario.
 5. Las imágenes o el tema del calendario.
 
