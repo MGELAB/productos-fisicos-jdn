@@ -10,7 +10,7 @@ Estos puntos se suman a nuestros Términos del servicio generales [ENLACE A LOS 
 
 ## Quiénes somos
 
-La tienda de Juan Diego Network es operada por [NOMBRE LEGAL DE LA ENTIDAD], [DIRECCIÓN]. Contacto: shop@juandiego.us.
+La tienda de Juan Diego Network es operada por Juan Diego and Friends Inc, 511 E John W Carpenter Fwy #500, Irving, TX 75062, Estados Unidos. Contacto: shop@juandiego.us.
 
 ## Productos hechos bajo pedido
 

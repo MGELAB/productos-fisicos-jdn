@@ -12,8 +12,8 @@ Para ayudarte más rápido, incluye tu **número de pedido** en el mensaje.
 
 **Sitio web:** [juandiegonetwork.com](https://juandiegonetwork.com)
 
-[NOMBRE LEGAL DE LA ENTIDAD]
-[DIRECCIÓN]
+Juan Diego and Friends Inc
+511 E John W Carpenter Fwy #500, Irving, TX 75062, Estados Unidos
 
 Más información:
 - [Política de envíos](envios.md)

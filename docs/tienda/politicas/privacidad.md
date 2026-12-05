@@ -11,8 +11,8 @@ En Juan Diego Network cuidamos tus datos. Este resumen explica, en palabras senc
 
 ## ¿Quién es responsable de tus datos?
 
-[NOMBRE LEGAL DE LA ENTIDAD], que opera la tienda de Juan Diego Network.
-Dirección: [DIRECCIÓN]
+Juan Diego and Friends Inc, que opera la tienda de Juan Diego Network.
+Dirección: 511 E John W Carpenter Fwy #500, Irving, TX 75062, Estados Unidos
 Correo: shop@juandiego.us
 
 ## ¿Qué datos recogemos?
