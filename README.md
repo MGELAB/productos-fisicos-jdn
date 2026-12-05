@@ -15,8 +15,35 @@ Proyecto en Linear: `productos-fisicos-jdn` (equipo MAT).
 
 ## Setup
 
-Este repo no tiene código ejecutable todavía: es documentación y, más adelante,
-el arte del calendario (`assets/calendario-2027/`) y los bloques de código para Beamly.
+Documentación de la tienda en `docs/tienda/` y un script que genera las páginas
+del calendario con la cuadrícula en español (`scripts/calendario.py`), para el
+producto «Wall Calendar (blank)» de Printful.
+
+Dependencias: Pillow (dibujar las páginas), pytest y ruff (tests y lint).
+
+```bash
+pip install -r requirements.txt
+```
+
+Generar las 13 páginas (imágenes en `assets/calendario-2027/` con nombres
+`00-portada`, `01-enero` … `12-diciembre`):
+
+```bash
+python scripts/calendario.py --semana domingo --vista-previa
+```
+
+Salen en `dist/calendario-2027/` (3772 × 5250 px, 300 DPI, medidas de la
+plantilla de Printful). Las fiestas marcadas se editan en `scripts/fiestas.json`.
+
+Tests y lint:
+
+```bash
+python -m pytest
+```
+
+```bash
+ruff check scripts tests && ruff format --check scripts tests
+```
 
 Claves (Shopify, Printful, Stitch): nunca en el repo. Ver `docs/conectar-claude.md`.
 Para Stitch, copia `.mcp.json.example` a `.mcp.json` (ignorado por git) y pon tu API key.

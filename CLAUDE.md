@@ -13,7 +13,7 @@
 | Prefijo de issues en Linear | `MAT` |
 | ¿Incluye diseño UI/UX? | `sí` (solo si la página de tienda en Beamly lleva diseño propio) |
 | Proyecto en Stitch (si aplica) | `<URL o ID del proyecto en Stitch>` |
-| Comandos | sin código por ahora (solo documentación) |
+| Comandos | install: `pip install -r requirements.txt` · dev: `python scripts/calendario.py --vista-previa` · test: `python -m pytest` · lint: `ruff check scripts tests && ruff format --check scripts tests` |
 
 ---
 
