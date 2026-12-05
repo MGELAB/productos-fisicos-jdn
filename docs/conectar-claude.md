@@ -64,8 +64,23 @@ Notas:
   `--allow-mutations` en cada comando que modifique la tienda.
 - El acceso caduca (es un token «online», probablemente 24 h). Si un comando
   falla por autorización, se vuelve a correr el paso 3.
-- La documentación no confirma que funcione en tiendas de producción (no de
-  desarrollo). Hay que probarlo con el paso 4.
+- **Probado el 5 dic 2026 en la tienda real de JDN (`81nvqe-w1.myshopify.com`,
+  plan Basic): funciona.**
+
+#### Desde una sesión de Claude Code en la nube (probado)
+
+El CLI corre en la máquina de la nube y Shopify redirige al final a
+`http://127.0.0.1:13387/...`, que está en esa máquina, no en la de Mateo:
+
+1. Claude corre `shopify store auth` y pasa el enlace de autorización.
+2. Mateo lo abre, autoriza y el navegador muestra «no se puede conectar».
+3. Mateo copia la dirección completa de la barra (`http://127.0.0.1:13387/auth/callback?code=...`)
+   y la pega en el chat.
+4. Claude la entrega al CLI con `curl` dentro de la máquina y queda autorizado.
+
+El código es de un solo uso, caduca en minutos y no sirve sin la clave PKCE
+que solo existe en la máquina del CLI. El acceso se pierde cuando la máquina
+en la nube se recicla o cuando caduca el token: entonces se repite.
 - Docs: [store auth](https://shopify.dev/docs/api/shopify-cli/store/store-auth) ·
   [store execute](https://shopify.dev/docs/api/shopify-cli/store/store-execute).
 - Telemetría del plugin: para desactivarla,
