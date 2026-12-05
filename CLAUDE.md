@@ -7,13 +7,13 @@
 
 | Campo | Valor |
 |---|---|
-| Nombre del proyecto | `<NOMBRE>` |
-| Repo de GitHub (único) | `<owner/repo>` |
-| Proyecto en Linear | `<URL o nombre del proyecto>` |
-| Prefijo de issues en Linear | `<ABC>` |
-| ¿Incluye diseño UI/UX? | `sí / no` |
+| Nombre del proyecto | `productos-fisicos-jdn` |
+| Repo de GitHub (único) | `MGELAB/productos-fisicos-jdn` |
+| Proyecto en Linear | `https://linear.app/mateo-evlab/project/productos-fisicos-jdn-1575f2957dc2` |
+| Prefijo de issues en Linear | `MAT` |
+| ¿Incluye diseño UI/UX? | `sí` (solo si la página de tienda en Beamly lleva diseño propio) |
 | Proyecto en Stitch (si aplica) | `<URL o ID del proyecto en Stitch>` |
-| Comandos | install: `<cmd>` · dev: `<cmd>` · test: `<cmd>` · lint: `<cmd>` |
+| Comandos | sin código por ahora (solo documentación) |
 
 ---
 
