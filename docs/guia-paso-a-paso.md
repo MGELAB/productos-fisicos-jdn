@@ -56,7 +56,7 @@ Decisión completa en [`docs/decisions/0001-arquitectura-printful-shopify-beamly
 Además: comisión por cobro con tarjeta (Shopify Payments, aprox. 2.9 % + 0.30 USD
 por pedido en EE. UU.; confirma la tarifa en tu panel).
 
-1. Entra a [shopify.com](https://www.shopify.com) → «Empieza gratis». Usa un correo de JDN, no personal.
+1. Entra a [shopify.com](https://www.shopify.com) → «Empieza gratis». Correo de la tienda: `shop@juandiego.us` (alias al buzón de Mateo; ver MAT-87).
 2. País de la tienda: **Estados Unidos**, moneda **USD** (Printful produce este calendario solo en EE. UU.).
    Si te registras desde México, Shopify pone México por defecto por tu IP.
    La IP solo decide los valores iniciales; cámbialo **antes de activar pagos**:
