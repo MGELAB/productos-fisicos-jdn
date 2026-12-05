@@ -58,6 +58,15 @@ por pedido en EE. UU.; confirma la tarifa en tu panel).
 
 1. Entra a [shopify.com](https://www.shopify.com) → «Empieza gratis». Usa un correo de JDN, no personal.
 2. País de la tienda: **Estados Unidos**, moneda **USD** (Printful produce este calendario solo en EE. UU.).
+   Si te registras desde México, Shopify pone México por defecto por tu IP.
+   La IP solo decide los valores iniciales; cámbialo **antes de activar pagos**:
+   - En el registro, si pregunta dónde está el negocio, elige *United States*.
+   - Si no, en *Settings → Store details*: dirección del negocio en EE. UU.
+     (la de JDN) y país *United States*. Moneda de la tienda: *USD*.
+   - Shopify Payments EE. UU. pide EIN (o SSN), dirección y cuenta bancaria
+     de EE. UU. a nombre de la entidad. Sin eso, la tienda tiene que ser de México.
+   - Si ya activaste Payments con México: *Settings → Payments → Manage →
+     Deactivate*, cambia el país y vuelve a activarlo (o pide ayuda a soporte).
 3. Nombre sugerido: «Tienda Juan Diego Network». El dominio `xxxx.myshopify.com` no se ve casi nunca porque el cliente compra desde la web de Beamly.
 4. *Settings → Payments*: activa Shopify Payments (te pedirá datos fiscales y bancarios de JDN).
 5. *Settings → Policies*: genera las políticas de envío, devoluciones, privacidad y términos. Shopify tiene plantillas; yo puedo traducirlas y ajustarlas.
