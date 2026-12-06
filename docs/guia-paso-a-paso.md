@@ -193,3 +193,13 @@ Resumen; detalle en [`docs/conectar-claude.md`](conectar-claude.md).
 | Preparar el arte, QR y textos | Sí | Tus imágenes o tu visto bueno al tema |
 | Pegar el Buy Button en Beamly | No por API | Beamly no tiene API/MCP. Lo pegas tú (2 min) o yo con Claude en Chrome |
 | Crear el programa de Collabs | No | Sin API pública. Lo haces tú; yo preparo textos e invitaciones |
+
+---
+
+## Actualización 6 dic 2026
+
+- **Proveedor:** solo Printful para todos los países (ADR 0003). Gelato y una tirada local en México quedan para más adelante.
+- **Tienda:** `81nvqe-w1.myshopify.com`, plan Basic, USD, EE. UU. Claude está conectado por Shopify CLI.
+- **Mercados:** «United States» y «Internacional» (233 países en USD, sin Rusia, Bielorrusia, Ecuador, Cuba, Irán, Siria ni Corea del Norte, a los que Printful no envía). MAT-90.
+- **Envíos:** se completan cuando Printful sincronice el calendario y cree su perfil de envío. Hasta entonces la tienda solo envía a EE. UU.
+- **Calendario:** formato 11″×17″ (producto Printful 1643); se prepara en otra sesión (MAT-83, MAT-84, MAT-89).

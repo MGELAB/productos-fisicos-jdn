@@ -1,6 +1,6 @@
 # 0003 · Proveedor del calendario: Printful, Gelato o ambos
 
-Fecha: 2026-12-06 · Estado: propuesta (decide Mateo) · Issues: MAT-90, MAT-89
+Fecha: 2026-12-06 · Estado: **aceptada** (Mateo, 6 dic 2026: «construyamos todo solo para Printful») · Issues: MAT-90, MAT-89
 
 ## Contexto
 
@@ -53,6 +53,10 @@ ayuda de Gelato (diseño de calendario, planes), printful.com/shipping, api.prin
   abarata México. Si México importa, la vía es una **tirada local** (opción 4), que se decide aparte.
 - **Fase 2 (si llegan pedidos de Canadá o Europa):** añadir Gelato para esos mercados (opción 2).
   Ahorra unos 5–10 USD por calendario, pero requiere otro recorte del arte y otro producto.
+
+## Decisión
+
+Solo Printful para todos los países. México y Gelato quedan para después.
 
 ## Consecuencias
 
