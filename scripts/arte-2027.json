@@ -1,5 +1,11 @@
 {
-  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). fin_arte: fracción de la altura del original (tras «recorte») donde termina el arte esencial; lo de debajo es fondo y puede quedar bajo el panel de la cuadrícula. fondo: cómo se extiende el fondo fuera de la ilustración (reflejo | degradado | color). desenfoque y fundido en px de la página. tamano: medidas del original, para comprobar que es el archivo correcto. Los archivos de arte no están en el repo.",
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). fin_arte: fracción de la altura del original (tras «recorte») donde termina el arte esencial; lo de debajo es fondo y puede quedar bajo el panel de la cuadrícula. fondo: cómo se extiende el fondo fuera de la ilustración (reflejo | degradado | color). desenfoque y fundido en px de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
+  "portada": {
+    "archivo": "portada.png",
+    "tamano": [3772, 5829],
+    "recorte_superior": 471,
+    "notas": "Arte final del cliente (logo, título, 2027, texto y créditos ya puestos): no se dibuja nada encima. Mismo ancho que la página; sobran 579 px de alto, solo fondo. Contenido en el original: logo JDN desde y 863, última línea de créditos hasta y 5449. Se quitan 471 px arriba y 108 abajo: el contenido queda en y 392–4978 de la página, a 111 px del borde superior de la zona segura (281) y 112 px del inferior (5090)."
+  },
   "ilustraciones": [
     {
       "mes": 1,

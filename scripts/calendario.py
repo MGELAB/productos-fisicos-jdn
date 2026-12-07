@@ -6,7 +6,8 @@ Uso:
     python scripts/calendario.py --mes 12 --imagen-mes ruta/ilustracion.png   # solo un mes
 
 Ilustración de cada mes: la que `scripts/arte-2027.json` asigna a ese mes (campo «mes») si está en
---imagenes; si no, el archivo que empiece por 01-…12- (jpg o png). La portada: 00-portada.*.
+--imagenes; si no, el archivo que empiece por 01-…12- (jpg o png). La portada: el arte final de la
+entrada «portada» de arte-2027.json (solo se recorta, sin dibujar encima); si no está, 00-portada.*.
 Las que falten se dejan con fondo liso para poder revisar el diseño.
 
 La ilustración ocupa la parte de arriba sin que el panel crema de la cuadrícula tape su arte
@@ -502,7 +503,12 @@ def pagina_mes(
     return pagina
 
 
-def pagina_portada(anio: int, imagen: Path | None) -> Image.Image:
+def pagina_portada(anio: int, imagen: Path | None, arte_final: composicion.Portada | None = None) -> Image.Image:
+    """Portada. Con arte final (entrada «portada» de arte-2027.json) solo se recorta: el cliente ya
+    puso logo, título y créditos, y no se dibuja nada encima. Si no, respaldo: la imagen dentro de la
+    zona segura sobre blanco, o un rótulo provisional si no hay imagen."""
+    if imagen is not None and arte_final is not None:
+        return composicion.recortar_portada(imagen, arte_final, (ANCHO, ALTO))
     pagina = Image.new("RGB", (ANCHO, ALTO), "white")
     x0, y0, x1, y1 = SEGURO
     if imagen is None:
@@ -518,6 +524,15 @@ def buscar_imagen(carpeta: Path, prefijo: str) -> Path | None:
         for ruta in sorted(carpeta.glob(f"{prefijo}*{ext}")):
             return ruta
     return None
+
+
+def imagen_portada(
+    carpeta: Path, arte_final: composicion.Portada | None
+) -> tuple[Path | None, composicion.Portada | None]:
+    """El arte final de la portada si está en `carpeta`; si no, el archivo «00-portada.*» (respaldo)."""
+    if arte_final is not None and (carpeta / arte_final.archivo).exists():
+        return carpeta / arte_final.archivo, arte_final
+    return buscar_imagen(carpeta, "00"), None
 
 
 def imagen_y_arte(
@@ -557,7 +572,8 @@ def main() -> None:
 
     paginas = []
     if args.mes is None:
-        paginas.append(("00-portada", pagina_portada(args.anio, buscar_imagen(args.imagenes, "00"))))
+        img, arte_final = imagen_portada(args.imagenes, composicion.cargar_portada(args.arte))
+        paginas.append(("00-portada", pagina_portada(args.anio, img, arte_final)))
     for mes in [args.mes] if args.mes else range(1, 13):
         nombre = f"{mes:02d}-{MESES[mes - 1].lower()}"
         img, arte = imagen_y_arte(mes, args.imagenes, artes, args.imagen_mes if args.mes else None)

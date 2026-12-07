@@ -28,7 +28,7 @@ pip install -r requirements.txt
 ```
 
 Generar las 13 páginas (imágenes en `assets/calendario-2027/`, no versionadas: los
-archivos de `scripts/arte-2027.json` con su mes asignado, o nombres `00-portada`,
+archivos de `scripts/arte-2027.json` (portada y meses), o nombres `00-portada`,
 `01-enero` … `12-diciembre`):
 
 ```bash
@@ -47,6 +47,12 @@ corte si cabe o más pequeña si no, y extiende su propio fondo (reflejo, estira
 de los bordes y degradado desenfocado, todo con Pillow) hasta el sangrado. Una
 ilustración nueva necesita su entrada en ese archivo; sin ella se trata entera como
 arte esencial.
+
+La portada es arte final del cliente (logo, título y créditos ya puestos): la entrada
+`portada` de `scripts/arte-2027.json` da su archivo (`portada.png`) y cuántos px se
+quitan arriba (`recorte_superior`); el script solo recorta a 3772 × 5250, sin escalar
+ni dibujar nada encima. Si ese archivo no está en la carpeta de imágenes, se usa
+`00-portada.*` dentro de la zona segura sobre blanco (respaldo).
 
 Las fiestas, etiquetas y enlaces están en `scripts/fiestas-2027.json`, sacado de
 `docs/calendario/fiestas-liturgicas-2027.md` y `docs/calendario/enlaces-spotify-2027.tsv`;

@@ -85,6 +85,52 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
 
 
 @dataclass(frozen=True)
+class Portada:
+    """Portada entregada como arte final: ya trae todo su texto y solo se recorta en vertical.
+
+    El original tiene el ancho de la página y es más alto; se quitan `recorte_superior` px de
+    arriba y lo que sobre por abajo, sin escalar, para que el contenido quede en la zona segura."""
+
+    archivo: str
+    recorte_superior: int
+    tamano: tuple[int, int] | None = None
+    notas: str = ""
+
+    def __post_init__(self) -> None:
+        if self.recorte_superior < 0:
+            raise ValueError(f"{self.archivo}: recorte_superior no puede ser negativo")
+
+
+def cargar_portada(archivo: Path) -> Portada | None:
+    """Entrada «portada» de scripts/arte-2027.json, o None si no la hay (se usa la portada de respaldo)."""
+    e = json.loads(archivo.read_text(encoding="utf-8")).get("portada")
+    if not e:
+        return None
+    return Portada(
+        archivo=e["archivo"],
+        recorte_superior=e["recorte_superior"],
+        tamano=tuple(e["tamano"]) if e.get("tamano") else None,
+        notas=e.get("notas", ""),
+    )
+
+
+def recortar_portada(ruta: Path, config: Portada, lienzo: tuple[int, int]) -> Image.Image:
+    """Arte final de la portada recortado a `lienzo` sin escalar ni dibujar nada encima."""
+    ancho, alto = lienzo
+    with Image.open(ruta) as img:
+        img = ImageOps.exif_transpose(img)
+        if config.tamano is not None and img.size != config.tamano:
+            raise ValueError(f"{ruta.name}: mide {img.size}, la configuración dice {config.tamano}")
+        if img.width != ancho:
+            raise ValueError(f"{ruta.name}: mide {img.width} px de ancho; la página, {ancho} (no se escala)")
+        if img.height < config.recorte_superior + alto:
+            raise ValueError(f"{ruta.name}: con recorte_superior={config.recorte_superior} no llega a {alto} px")
+        if img.mode in ("RGBA", "LA", "P"):
+            img = Image.alpha_composite(Image.new("RGBA", img.size, (255, 255, 255, 255)), img.convert("RGBA"))
+        return img.convert("RGB").crop((0, config.recorte_superior, ancho, config.recorte_superior + alto))
+
+
+@dataclass(frozen=True)
 class Colocacion:
     x: int
     y: int
