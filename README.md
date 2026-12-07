@@ -45,15 +45,19 @@ parte de abajo. Encima, abajo y a sangre, va un panel crema con la cuadrícula (
 domingo a sábado), las fiestas y un código QR al episodio de Spotify en los días marcados; sin
 logo, y el pie «Escanea el código QR…» en la misma línea que el título; el encabezado (título,
 pie y DOM–SÁB) es idéntico en los 12 meses. Filas de 191 px (lo que pide el QR de 185 px), así
-que el panel ocupa el 19–26 % del alto del corte (ADR 0008).
+que el panel ocupa el 20–30 % del alto del corte (ADR 0008). La última fila acaba a 0.5″ (150 px)
+de la línea de corte inferior en los 12 meses; el crema sigue hasta el sangrado.
 
 El panel no debe tapar el arte. En `scripts/arte-2027.json` cada ilustración tiene su mes,
 `inicio_arte` y `fin_arte` (fracciones de la altura donde empieza y termina su arte esencial).
 Para cada mes el script elige la disposición menos intrusiva con la que el panel queda por debajo
-de `fin_arte`: tal cual; la última semana en celdas partidas «23/30»; y, si aún falta, la
-ilustración sube lo justo (misma escala; arriba solo se pierde fondo, hasta dejar `inicio_arte` a
-≈ 1.2 % del corte). La salida dice qué eligió en cada mes. Si ni así se puede (julio y noviembre,
-cuyo arte llega hasta abajo, y septiembre, que roza la punta de un rayo), lo avisa con ⚠ y
+de `fin_arte`: tal cual; subiendo la ilustración lo justo (misma escala; arriba solo se pierde
+fondo, hasta dejar `inicio_arte` a ≈ 1.2 % del corte, o lo que diga su `respiro`); la última
+semana en celdas partidas «23/30», tal cual y luego subiendo. `holgura` fija el aire mínimo
+sobre el panel si no valen los 8 px generales (febrero: 20, para la pancarta). Si el artista
+pintó un velo para la cuadrícula (`velo`, hoy mayo), el panel lo tapa entero, de lado a lado y
+con esquinas rectas. La salida dice qué eligió en cada mes. Si ni así se puede (julio y
+noviembre, cuyo arte llega hasta abajo, y septiembre, que tapa la punta de un rayo), lo avisa con ⚠ y
 `bajo_panel` explica qué queda tapado; los tests lo exigen. Una ilustración nueva necesita su
 entrada en ese archivo; sin ella se trata entera como arte esencial. Si la firma del artista queda
 bajo el panel, `firma` (caja `origen`, `destino` y `escala`, en px del original) copia solo su

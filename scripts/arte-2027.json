@@ -1,5 +1,5 @@
 {
-  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). Fracciones de la altura del original sin su sangrado propio («recorte»): inicio_arte, dónde empieza el arte esencial (lo de arriba es fondo que puede perderse si la ilustración sube); fin_arte, dónde termina (lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula). scripts/calendario.py elige por mes la disposición menos intrusiva con la que el panel no tapa nada hasta fin_arte. bajo_panel: qué arte que no es fondo queda aun así bajo el panel (los tests lo exigen si el panel no llega a respetar fin_arte). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. firma (opcional): la firma del artista que quedaría bajo el panel se copia a una zona visible; origen, caja en px del original; destino, esquina superior izquierda donde va esa caja ya escalada (px del original); escala. Solo se copia el trazo oscuro, sin su fondo. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). Fracciones de la altura del original sin su sangrado propio («recorte»): inicio_arte, dónde empieza el arte esencial (lo de arriba es fondo que puede perderse si la ilustración sube); fin_arte, dónde termina (lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula). scripts/calendario.py elige por mes la disposición menos intrusiva con la que el panel no tapa nada hasta fin_arte. bajo_panel: qué arte que no es fondo queda aun así bajo el panel (los tests lo exigen si el panel no llega a respetar fin_arte). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. velo (opcional): fracción del alto útil donde empieza el velo translúcido que el propio artista pintó para alojar la cuadrícula; el panel lo tapa entero, de lado a lado y con esquinas rectas, empezando 3 px por encima de su borde. holgura (opcional): px mínimos de aire entre fin_arte y el panel, si no valen los 8 generales. respiro (opcional): aire mínimo sobre inicio_arte al subir la ilustración (fracción del alto del corte), si no vale el general (0.012); negativo = se acepta perder ese tanto del borde de inicio_arte. firma (opcional): la firma del artista que quedaría bajo el panel se copia a una zona visible; origen, caja en px del original; destino, esquina superior izquierda donde va esa caja ya escalada (px del original); escala. Solo se copia el trazo oscuro, sin su fondo. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
   "portada": {
     "archivo": "portada.png",
     "tamano": [
@@ -19,7 +19,7 @@
       ],
       "inicio_arte": 0.0,
       "fin_arte": 0.73,
-      "notas": "Mes de 6 semanas. Arriba, el resplandor dorado toca el borde. Abajo, desde 0.73, rosas desenfocadas en primer plano y el manto, también desenfocado."
+      "notas": "Mes de 6 semanas. Arriba, el halo dorado (con contorno) y el cielo tocan el borde: no sube. «Gracia y Virtud» termina hacia 0.70. Abajo, desde 0.73, rosas desenfocadas en primer plano y el manto, también desenfocado."
     },
     {
       "mes": 2,
@@ -29,9 +29,11 @@
         5100
       ],
       "inicio_arte": 0.038,
-      "fin_arte": 0.833,
-      "notas": "El halo naranja empieza en 0.038 (arriba, fondo turquesa liso). La pancarta «Abrazar la vida como viene» termina en 0.833; debajo, el manto con estrellas llega hasta abajo: no hay zona libre.",
-      "bajo_panel": "Franja baja del manto turquesa con estrellas y su ribete amarillo (desde ≈ 0.84 hasta el borde): el arte llega hasta abajo y no hay otra salida sin reducirlo."
+      "fin_arte": 0.838,
+      "notas": "El halo naranja empieza en 0.038 (y 193 del original; arriba, fondo turquesa liso). La pancarta «Abrazar la vida como viene», con su sombra gris, termina en 0.838 (y 4274 del original, en su punta baja de la izquierda); debajo, el manto con estrellas llega hasta abajo: no hay zona libre. El cliente pidió «subir todo para que no corte la pancarta»: holgura 20 deja ≥ 20 px de aire entre la pancarta y el panel, y respiro −0.005 acepta perder hasta ≈ 25 px del extremo superior del halo.",
+      "bajo_panel": "Franja baja del manto turquesa con estrellas y su ribete amarillo (desde ≈ 0.84 hasta el borde): el arte llega hasta abajo y no hay otra salida sin reducirlo.",
+      "holgura": 20,
+      "respiro": -0.005
     },
     {
       "mes": 3,
@@ -63,8 +65,9 @@
         5100
       ],
       "inicio_arte": 0.0,
-      "fin_arte": 0.757,
-      "notas": "El marco decorativo toca el borde de arriba (cabezas de los ángeles y nubes): no puede subir. Desde 0.703 la artista dejó un velo azul translúcido para la cuadrícula; los botones de rosa que cuelgan bajo él llegan a 0.757 (contorno hasta y 3866 del original)."
+      "fin_arte": 0.7,
+      "notas": "El marco decorativo toca el borde de arriba (cabezas de los ángeles y nubes): no puede subir. Desde 0.7 (y 3570 del original, borde horizontal nítido de lado a lado) la artista dejó un velo azul grisáceo translúcido para la cuadrícula; los botones de rosa que cuelgan bajo él quedan bajo el velo. El panel tapa el velo entero (de lado a lado, esquinas rectas) desde 3 px por encima de su borde.",
+      "velo": 0.7
     },
     {
       "mes": 6,
@@ -93,7 +96,7 @@
       "inicio_arte": 0.0,
       "fin_arte": 0.92,
       "notas": "Trae sangrado propio (35–36 px), que se aprovecha en el sangrado. Los arcos naranjas tocan el borde de arriba. Figuras hasta 0.72; el petate llega a 0.92.",
-      "bajo_panel": "Mitad baja del petate (su borde delantero y los flecos) y el tramo bajo de los arcos naranjas de la izquierda: el arte llega casi hasta abajo; las figuras quedan a la vista."
+      "bajo_panel": "Mitad baja del petate (su borde delantero y los flecos) y el tramo bajo de los arcos naranjas de la izquierda: el arte llega casi hasta abajo y no puede subir (los arcos tocan el borde de arriba); las figuras quedan a la vista."
     },
     {
       "mes": 8,
@@ -115,8 +118,8 @@
       ],
       "inicio_arte": 0.0,
       "fin_arte": 0.813,
-      "notas": "Estrellas hasta el borde de arriba: no puede subir. La punta del rayo dorado más bajo llega a 0.813 (y ≈ 4146 del original); debajo, nubes rosas.",
-      "bajo_panel": "El extremo de la punta del rayo dorado más bajo (≈ 6 px de su contorno negro; el dorado queda a la vista), los contornos bajos de las nubes y la firma original «ro Noueras» (abajo a la derecha, 0.965–0.99), en el borde inferior. La firma se repite por encima del panel (ver «firma»): su trazo, extraído sin fondo y al 90 %, va en la nube rosa grande de abajo a la derecha, bajo el valle entre sus dos lóbulos (trazo en x 2797–3196, y ≈ 3990–4110 del original; en la página x 3035–3432, hasta y 4189), a ≈ 20 px del contorno de la nube y ≥ 31 px del panel (y 4220).",
+      "notas": "Estrellas hasta el borde de arriba: no puede subir. La punta del rayo dorado más bajo llega a 0.813 (y ≈ 4146 del original); debajo, nubes rosas. Ninguna zona de nube por encima del panel tiene sitio para la firma sin pisar contornos: va en el cielo.",
+      "bajo_panel": "Las puntas de los dos rayos dorados más bajos (≈ 60 px la más baja y ≈ 25 px la de su izquierda, contorno incluido), los contornos bajos de las nubes y la firma original «ro Noueras» (abajo a la derecha, 0.965–0.99), en el borde inferior. La firma se repite por encima del panel (ver «firma»): su trazo, extraído sin fondo y al 90 %, va en el cielo azul entre el rayo más bajo y la nube rosa grande de la derecha (trazo en x 2476–2867, y 3820–3937 del original), a ≥ 20 px de cualquier contorno, dentro de la zona segura y muy por encima del panel.",
       "firma": {
         "origen": [
           2770,
@@ -125,8 +128,8 @@
           5040
         ],
         "destino": [
-          2788,
-          3980
+          2465,
+          3810
         ],
         "escala": 0.9
       }
@@ -152,7 +155,7 @@
       "inicio_arte": 0.0,
       "fin_arte": 0.97,
       "notas": "Baja resolución: escalada ×1.56 para cubrir el corte (≈192 DPI efectivos). Retrato hasta el borde: los rayos tocan el borde de arriba (no puede subir sin cortarlos) y el lazo negro llega a 0.97.",
-      "bajo_panel": "Cinturón y lazo negro y la parte baja del vestido rosa y del manto (desde ≈ 0.77): la figura llega hasta el borde inferior; rostro, cabello y hombros a la vista."
+      "bajo_panel": "Cinturón y lazo negro y la parte baja del vestido rosa y del manto (desde ≈ 0.75): la figura llega hasta el borde inferior y no puede subir (los rayos tocan el borde de arriba); rostro, cabello y hombros a la vista."
     },
     {
       "mes": 12,

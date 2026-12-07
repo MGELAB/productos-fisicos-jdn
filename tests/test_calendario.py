@@ -188,9 +188,15 @@ def test_medidas_del_panel_y_la_cuadricula(filas):
     assert calendario.ALTO_FILA == 191 == calendario.LADO_QR + 2 * calendario.MARGEN_QR
     assert all(a == calendario.ALTO_FILA for a in g.altos)
     assert g.panel[3] == calendario.ALTO  # a sangre por abajo
-    assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2]
+    assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2] and not g.a_lo_ancho
     assert g.y_fin_rejilla <= calendario.SEGURO[3]
-    assert g.fraccion_corte <= {4: 0.191, 5: 0.228, 6: 0.266}[filas]
+    assert g.fraccion_corte <= {4: 0.2, 5: 0.238, 6: 0.276}[filas]
+
+
+def test_margen_inferior_de_medio_pulgada():
+    """Cliente: «subir un poco … los días, para que no queden tan al filo de abajo»."""
+    assert calendario.MARGEN_INFERIOR == 150  # 0.5″ a 300 DPI
+    assert calendario.Y_FIN_REJILLA == 5026 == calendario.CORTE[3] - 1 - 150
 
 
 def test_casi_cuadradas_el_panel_sube_hasta_el_arte():
@@ -241,26 +247,51 @@ def test_celda_partida_con_dos_qr(fiestas):
 
 def test_disposiciones_elegidas(elecciones):
     D = calendario.Disposicion
+    assert elecciones[1].disposicion == D(partir=True)  # enero: no puede subir; «24/31»
     assert elecciones[2].disposicion.partir and elecciones[2].geometria.filas == 4
-    assert 0 < elecciones[2].disposicion.desplazamiento <= 130
-    assert elecciones[5].disposicion == D(partir=True) and elecciones[5].deficit == 0
+    assert 0 < elecciones[2].disposicion.desplazamiento <= 220
     assert elecciones[9].disposicion == D(partir=True)
-    for m in (3, 4, 6, 8):
+    for m in (3, 4, 6, 7, 8, 10, 11, 12):
         assert elecciones[m].disposicion == D()
     for m, e in elecciones.items():
-        assert e.geometria.y_fin_rejilla <= calendario.SEGURO[3], m
+        assert e.geometria.y_fin_rejilla == calendario.Y_FIN_REJILLA, m
+        assert e.geometria.a_lo_ancho == (m == 5), m
+
+
+def test_mayo_tapa_el_velo_entero_con_seis_filas(elecciones, artes):
+    """Cliente: «Solo en mayo sigo viendo como un cosito con transparency alrededor de los días»."""
+    e = elecciones[5]
+    col = calendario.colocacion_de(artes[5])
+    g = e.geometria
+    assert e.disposicion == calendario.Disposicion() and e.deficit == 0
+    assert g.filas == 6 and all(a > calendario.ALTO_FILA for a in g.altos)
+    # El panel empieza 2–4 px sobre el borde del velo y va de lado a lado, sin esquinas redondeadas.
+    assert 2 <= col.y_velo - g.panel[1] <= 4
+    assert g.a_lo_ancho and g.panel[0] == 0 and g.panel[2] == calendario.ANCHO
+
+
+def test_febrero_pancarta_entera_con_aire(elecciones, artes):
+    e = elecciones[2]
+    col = calendario.colocacion_de(artes[2])
+    assert col.y_fin_arte - e.disposicion.desplazamiento + 20 <= e.geometria.panel[1]
 
 
 def test_elegir_sube_la_ilustracion_solo_lo_justo(fiestas):
     arte = composicion.Arte(archivo="x.png", fin_arte=0.83, inicio_arte=0.06, tamano=(3300, 5100))
     col = calendario.colocacion_de(arte)
     e = calendario.elegir_disposicion(2027, 3, fiestas, col)  # marzo: 5 semanas, 1 celda vacía al inicio
+    # Sin partir haría falta subir más de lo permitido: parte y sube lo justo.
     assert e.deficit == 0 and e.disposicion.partir and e.disposicion.desplazamiento > 0
     assert col.y_fin_arte - e.disposicion.desplazamiento + calendario.HOLGURA_ARTE <= e.geometria.panel[1]
     assert e.disposicion.desplazamiento <= composicion.desplazamiento_maximo(col, calendario.CORTE, 0.012)
     # Si no basta con nada, la que menos tapa, y el déficit lo dice.
     imposible = calendario.colocacion_de(composicion.Arte(archivo="y.png", fin_arte=1.0, tamano=(3300, 5100)))
     assert calendario.elegir_disposicion(2027, 3, fiestas, imposible).deficit > 0
+    # Si basta con subir, sube antes que partir celdas (el cliente pidió «subir todo»).
+    poco_arte = composicion.Arte(archivo="z.png", fin_arte=0.78, inicio_arte=0.06, tamano=(3300, 5100))
+    poco = calendario.colocacion_de(poco_arte)
+    e = calendario.elegir_disposicion(2027, 3, fiestas, poco)
+    assert not e.disposicion.partir and e.disposicion.desplazamiento > 0 and e.deficit == 0
 
 
 def test_icono_audifonos():

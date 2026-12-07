@@ -1,6 +1,6 @@
 # 0008 · Cuadrícula sin tapar el arte
 
-Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revisado el 2026-12-07 para que el encabezado sea igual en los 12 meses, pendiente de su visto bueno) · Issue: MAT-89 · Reemplaza la parte del panel de [0007](0007-arte-a-pagina-completa-y-cuadricula-compacta.md)
+Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revisado el 2026-12-07 para que el encabezado sea igual en los 12 meses y, de nuevo, para tapar el velo de mayo y dejar 0.5″ bajo la cuadrícula; pendiente de su visto bueno) · Issue: MAT-89 · Reemplaza la parte del panel de [0007](0007-arte-a-pagina-completa-y-cuadricula-compacta.md)
 
 ## Contexto
 
@@ -28,13 +28,15 @@ Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revi
 - **Panel mínimo y a sangre por abajo** (bordes redondeados solo arriba, x 269–3503): título a
   58 px (≈ 14 pt), DOM–SÁB a 28 px, encabezado de 104 px, **idéntico en los 12 meses** (ver
   «Revisión» abajo); filas de 191 px (QR de 185 px + 3 px de margen); la última fila acaba en
-  y 5088, dentro de la zona segura. Celdas de 453 × 191 px; números a 44 px; etiquetas a 28 px
-  (6.7 pt) en las 12 páginas, mínimo 27 px (6.5 pt). 5 filas = 22.5 % del corte; 4 = 18.8 %;
-  6 = 26.2 %.
+  y 5026, a 0.5″ (150 px) de la línea de corte inferior (ver «Revisión 2»). Celdas de 453 × 191 px; números a 44 px; etiquetas a 28 px
+  (6.7 pt) en las 12 páginas, mínimo 27 px (6.5 pt). 5 filas = 23.7 % del corte; 4 = 20.0 %;
+  6 = 27.4 %.
 - **`inicio_arte` y `fin_arte`** por ilustración (`scripts/arte-2027.json`), medidos sobre cada
   imagen. Para cada mes `elegir_disposicion` prueba, en este orden, y se queda con la primera con
-  la que el panel queda al menos 8 px por debajo de `fin_arte`:
+  la que el panel queda al menos 8 px (o su `holgura`) por debajo de `fin_arte`:
   1. tal cual;
+  1b. subiendo la ilustración lo justo, como en el punto 3 (desde la «Revisión 2»: el cliente
+     prefiere subir antes que partir celdas);
   2. última semana en **celdas partidas «23/30»** con la anterior (ahorra una fila), solo si en
      cada celda partida caben los dos números, sus etiquetas (≤ 2 líneas, ≥ 6.5 pt) y sus QR.
      Con un QR: el QR a la derecha y los audífonos junto al número de su día; los dos días
@@ -45,24 +47,25 @@ Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revi
      superior. Lo que queda sin arte abajo va tras el panel y, en las franjas de 35 px a sus
      lados, se rellena en espejo del borde inferior.
   Si nada basta, la opción que menos tapa, avisando; `bajo_panel` explica qué queda debajo.
+- **`velo`** (mayo): ver «Revisión 2».
 - Las casi cuadradas (octubre, diciembre) no suben: el panel sube hasta donde acaba el arte
   (y ≈ 3650) y sus filas crecen (222 y 267 px), sin hueco entre ambos.
 
-Resultado con el arte actual:
+Resultado con el arte actual (tras la «Revisión 2»; la última fila acaba en y 5026):
 
 | Mes | Filas | Panel (px / % corte) | Palancas | Sube | ¿Tapa arte? |
 |---|---|---|---|---|---|
-| Ene | 6 | 1339 / 26.2 % | — | 0 | No (fin 0.73: rosas desenfocadas debajo) |
-| Feb | 4 | 957 / 18.8 % | «21/28» | 115 px (fondo turquesa liso) | Solo el manto con estrellas bajo la pancarta (llega al borde) |
-| Mar | 5 | 1148 / 22.5 % | — | 0 | No |
-| Abr | 5 | 1148 / 22.5 % | — | 0 | No |
-| May | 5 | 1227 / 24.0 % | «23/30» (2 QR), «24/31» | 0 | No (el contorno de los botones de rosa acaba ≈ 6 px sobre el panel) |
-| Jun | 5 | 1148 / 22.5 % | — | 0 | No |
-| Jul | 5 | 1148 / 22.5 % | — | 0 | **Sí**: mitad baja del petate y tramo bajo de los arcos (743 px) |
-| Ago | 5 | 1148 / 22.5 % | — | 0 | No |
-| Sep | 4 | 957 / 18.8 % | 5 celdas partidas | 0 | Extremo de la punta del rayo más bajo (≈ 6 px de su contorno negro), contornos bajos de nubes y la firma original (en el borde inferior); la firma se repite encima del panel |
+| Ene | 5 | 1210 / 23.7 % | «24/31» | 0 (halo dorado con contorno hasta el borde) | No («Gracia y Virtud» entero, ≈ 300 px sobre el panel) |
+| Feb | 4 | 1019 / 20.0 % | «21/28» | 215 px | Solo el manto con estrellas bajo la pancarta; arriba se recortan ≈ 23 px del pico central del halo (≈ 8–10 px de los dos de al lado) |
+| Mar | 5 | 1210 / 23.7 % | — | 0 | No |
+| Abr | 5 | 1210 / 23.7 % | — | 0 | No |
+| May | 6 | 1533 / 30.0 % | panel desde el velo, de lado a lado | 0 | Solo el velo (y lo que la artista pintó bajo él) |
+| Jun | 5 | 1210 / 23.7 % | — | 0 | No |
+| Jul | 5 | 1210 / 23.7 % | — | 0 | **Sí**: mitad baja del petate y tramo bajo de los arcos (805 px; 62 más que antes) |
+| Ago | 5 | 1210 / 23.7 % | — | 0 | No |
+| Sep | 4 | 1019 / 20.0 % | 5 celdas partidas | 0 | Puntas de los dos rayos más bajos (≈ 67 y ≈ 30 px), contornos bajos de nubes y la firma original; la firma se repite encima |
 | Oct | 6 | 1528 / 29.9 % | panel hasta el fin del arte | 0 | No |
-| Nov | 5 | 1148 / 22.5 % | — | 0 | **Sí**: cinturón, lazo y parte baja del vestido (≈ 1040 px) |
+| Nov | 5 | 1210 / 23.7 % | — | 0 | **Sí**: cinturón, lazo y parte baja del vestido (≈ 1100 px; 62 más que antes) |
 | Dic | 5 | 1527 / 29.9 % | panel hasta el fin del arte | 0 | No |
 
 ## Consecuencias
@@ -105,3 +108,39 @@ línea de 18 a 16; DOM–SÁB sigue a 28 px). Así, respecto a la versión anter
 el borde de arriba); julio tapa 50 px más del petate; septiembre sube 50 px, tapa ≈ 6 px del
 contorno de la punta del rayo más bajo (el dorado queda a la vista) y la firma se reubicó (ver
 arriba). Los demás meses bajan el panel 15 px (tapan menos fondo; febrero sube 15 px menos).
+
+## Revisión 2 (2026-12-07): velo de mayo y margen inferior
+
+Cliente, textual: «Solo en mayo sigo viendo como un cosito con transparency alrededor de los
+días. Y además de esto sí me gustaría subir un poco el calendario, los días, para que no queden
+tan al filo de abajo. Que no sea justo sin margen por el corte. Y ahí es importante que no corte
+el dibujo; por ejemplo en febrero sería subir todo para que no corte la pancarta.»
+
+- **Mayo.** La artista pintó un velo azul grisáceo translúcido de lado a lado desde la fila 3570
+  del original (0.70; borde horizontal nítido, una fila de antialias). El panel empezaba más abajo
+  y dejaba ver una franja de velo, y también los 35 px de velo a cada lado del panel y en sus
+  esquinas redondeadas. Nuevo campo `velo` en `scripts/arte-2027.json`: el panel empieza 3 px
+  (`SOLAPE_VELO`) por encima del borde del velo (y 3644; el borde cae en 3647.6 de la página) y va
+  de lado a lado de la página con esquinas rectas. Ya no hacen falta celdas partidas: 6 filas
+  normales de 213 px, con el encabezado igual al de los demás meses. Comprobado en el PNG final:
+  la fila 3643 coincide con el arte sin velo (sin rastro de aclarado).
+- **Margen inferior.** La última fila acaba en y 5026 (`MARGEN_INFERIOR` = 150 px = 0.5″ de la
+  línea de corte) en los 12 meses, en vez de 5088 (88 px). El crema sigue hasta el sangrado. El
+  panel sube 62 px en todos los meses; se compensó así:
+  - subir la ilustración antes que partir celdas (nuevo orden de `elegir_disposicion`);
+  - febrero: `holgura` 20 (aire mínimo entre la pancarta y el panel; la pancarta, con su sombra,
+    acaba en 0.838) y `respiro` −0.005 (acepta perder el extremo del halo). Sube 215 px (antes
+    115): la pancarta queda entera con 20 px de aire; del halo se recortan ≈ 23 px del pico
+    central (contorno incluido) y ≈ 8–10 px de los dos picos vecinos;
+  - enero, julio, septiembre y noviembre no pueden subir (halo con contorno, arcos, estrellas y
+    rayos tocan el borde de arriba). Enero pasa a «24/31» (5 filas) y no tapa nada nuevo. Julio y
+    noviembre no admiten celdas partidas (no caben las etiquetas): tapan 62 px más del petate y
+    del vestido. Septiembre ya estaba al mínimo: tapa ≈ 67 px de la punta del rayo más bajo (antes
+    ≈ 6) y ≈ 30 px de la punta del rayo de su izquierda;
+  - la firma de septiembre ya no cabía sobre la nube (el panel pasa a y 4158 y ninguna zona de
+    nube por encima tiene sitio sin pisar contornos): va en el cielo, entre el rayo más bajo y la
+    nube grande de la derecha, al 90 %, a ≥ 20 px de cualquier contorno (trazo en la página
+    x ≈ 2714–3105, y ≈ 3898–4015: ≈ 143 px sobre el panel, dentro de la zona segura).
+  - Marzo, abril, junio, agosto, octubre y diciembre no tapan arte nuevo.
+- Los 61 QR se decodifican en los PNG finales (cada uno aislado en una ventana de 240 px
+  ampliada ×3, opencv). Septiembre pesa ≈ 30 MB aun con la máxima compresión.
