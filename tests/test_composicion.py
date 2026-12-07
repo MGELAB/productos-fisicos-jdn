@@ -133,8 +133,9 @@ def test_solo_los_meses_sin_salida_tapan_algo(artes, fiestas):
 
 def test_medidas_de_las_ilustraciones_reales():
     assert colocar((3300, 5100)).escala == pytest.approx(3305 / 3300, abs=5e-4)
-    col = colocar((2116, 3325))  # noviembre
-    assert col.modo == composicion.CUBRIR and 185 <= col.dpi <= 195
+    col = colocar((3300, 5100))  # noviembre (2.ª versión, antes 2116 × 3325 a ≈ 192 DPI)
+    assert col.modo == composicion.CUBRIR and 299 <= col.dpi <= 300
+    assert colocar((2116, 3325)).dpi < 200  # el original anterior no llegaba
     abril = colocar((3307, 5100))
     assert abril.modo == composicion.CUBRIR and abril.ancho - ANCHO_CORTE <= 6
     assert colocar((3300, 3570)).modo == composicion.ARRIBA  # octubre
@@ -142,6 +143,16 @@ def test_medidas_de_las_ilustraciones_reales():
     julio = colocar((3371, 5171), recorte=(35, 35, 36, 36))
     assert julio.escala == pytest.approx(3305 / 3300, abs=1e-3)
     assert julio.x < calendario.CORTE[0] - 30  # su sangrado propio cae fuera del corte
+
+
+def test_las_ilustraciones_a_pagina_completa_van_a_300_dpi(artes):
+    # Desde que noviembre llegó en 3300 × 5100, ninguna se amplía para cubrir el corte.
+    for a in artes.values():
+        col = calendario.colocacion_de(a)
+        if col.modo == composicion.CUBRIR:
+            assert col.dpi >= 299, a.archivo
+    nov = next(a for a in artes.values() if a.mes == 11)
+    assert nov.tamano == (3300, 5100)
 
 
 def arte_de_prueba(tamano=(660, 1020), semilla=1):

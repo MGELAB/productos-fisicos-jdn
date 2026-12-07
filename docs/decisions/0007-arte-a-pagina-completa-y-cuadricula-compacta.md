@@ -35,7 +35,8 @@ Opción 2 (`scripts/composicion.py`, `scripts/calendario.py`):
 - **Casos especiales.** Julio (3371 × 5171) trae sangrado propio: la parte útil de 3300 × 5100
   cubre el corte y su sangrado real cae en el sangrado de la página. Abril (3307 × 5100) cubre
   el corte con 2 px de sobra a los lados. Noviembre (2116 × 3325) se escala ×1.56 para cubrir el
-  corte: **~192 DPI efectivos**. Octubre (3300 × 3570) y diciembre (2904 × 3142) no llegan al
+  corte: **~192 DPI efectivos** (superado: el cliente envió después un original de 3300 × 5100,
+  ≈ 300 DPI; ver ADR 0008, revisión 3). Octubre (3300 × 3570) y diciembre (2904 × 3142) no llegan al
   alto: van a todo el ancho del corte, pegadas arriba, y bajan hasta y ≈ 3650, por debajo del
   borde superior del panel (3484 en octubre, 6 semanas; 3654 en diciembre, 5 semanas: quedan
   4 px que se rellenan continuando el color del borde inferior, invisibles). Lo que queda debajo
@@ -70,4 +71,5 @@ Opción 2 (`scripts/composicion.py`, `scripts/calendario.py`):
   reducir el arte es una versión del artista con la pancarta más arriba, o aceptarlo.
 - El QR es más pequeño (5 px/módulo): los 61 se decodifican en los archivos generados (opencv),
   pero no se ha probado una impresión real.
-- Noviembre sigue a ~192 DPI: mejor con un original de más resolución.
+- Noviembre sigue a ~192 DPI: mejor con un original de más resolución (resuelto: ADR 0008,
+  revisión 3).

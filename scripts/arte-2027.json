@@ -147,15 +147,15 @@
     },
     {
       "mes": 11,
-      "archivo": "img_6441.png",
+      "archivo": "noviembre_hd.png",
       "tamano": [
-        2116,
-        3325
+        3300,
+        5100
       ],
       "inicio_arte": 0.0,
-      "fin_arte": 0.97,
-      "notas": "Baja resolución: escalada ×1.56 para cubrir el corte (≈192 DPI efectivos). Retrato hasta el borde: los rayos tocan el borde de arriba (no puede subir sin cortarlos) y el lazo negro llega a 0.97.",
-      "bajo_panel": "Cinturón y lazo negro y la parte baja del vestido rosa y del manto (desde ≈ 0.75): la figura llega hasta el borde inferior y no puede subir (los rayos tocan el borde de arriba); rostro, cabello y hombros a la vista."
+      "fin_arte": 0.99,
+      "notas": "Original del cliente en alta resolución (PDF 11×17 in con un JPEG CMYK de 3300×5100 incrustado, extraído sin recomprimir y pasado a sRGB con su perfil ICC «Generic CMYK Profile»; sin otros ajustes): cubre el corte a ×1.0015 (≈300 DPI efectivos). Misma ilustración que la versión anterior (img_6441.png, 2116×3325), con un encuadre algo más ceñido: le faltan ≈ 0.6 % arriba y ≈ 2 % abajo de lo que mostraba aquella. Retrato hasta el borde: los rayos tocan el borde de arriba (no puede subir sin cortarlos); el cinturón negro empieza hacia 0.78–0.79 y las puntas del lazo llegan a 0.99.",
+      "bajo_panel": "Franja baja del vestido rosa (desde ≈ 0.76, unos 90 px por encima del cinturón), el cinturón y el lazo negros, el final del cabello, la manga izquierda y el manto verde: la figura llega hasta el borde inferior y no puede subir (los rayos tocan el borde de arriba); rostro, cabello, cuello y hombros a la vista."
     },
     {
       "mes": 12,

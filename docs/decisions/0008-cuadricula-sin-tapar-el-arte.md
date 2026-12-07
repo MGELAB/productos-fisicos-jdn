@@ -144,3 +144,28 @@ el dibujo; por ejemplo en febrero sería subir todo para que no corte la pancart
   - Marzo, abril, junio, agosto, octubre y diciembre no tapan arte nuevo.
 - Los 61 QR se decodifican en los PNG finales (cada uno aislado en una ventana de 240 px
   ampliada ×3, opencv). Septiembre pesa ≈ 30 MB aun con la máxima compresión.
+
+## Revisión 3 (2026-12-07): noviembre en alta resolución
+
+El cliente envió la ilustración de noviembre en mejor resolución: un PDF de 11×17 in con un
+único JPEG CMYK de 3300 × 5100 px (perfil ICC «Generic CMYK Profile», marcador Adobe). Sustituye
+a `img_6441.png` (2116 × 3325, escalada ×1.56: ≈ 192 DPI efectivos).
+
+- **Extracción y color.** `pdfimages -all` extrae el JPEG tal cual (sin recomprimir). Se pasa a
+  sRGB con su propio perfil ICC (Pillow ImageCms, intención perceptual) y se guarda como
+  `noviembre_hd.png`, sin nitidez ni otros ajustes. Pillow ya interpreta el CMYK invertido de
+  Adobe: los colores coinciden con la versión anterior (cielo azul claro, vestido rosa, manto
+  verde; diferencia media por canal ≈ 7/255, algo más saturado el rojo).
+- **Encuadre.** Es la misma ilustración, registrada sobre la anterior a escala 0.634: el
+  encuadre nuevo es algo más ceñido (le falta ≈ 0.6 % de arriba, ≈ 2 % de abajo y ≈ 0.5–0.7 % de
+  cada lado de lo que mostraba la anterior). Con la proporción 11×17 cubre el corte a ×1.0015,
+  como las demás: **≈ 300 DPI efectivos**. Lleva visible la firma «@hechosparaelcielo11» sobre
+  el manto, a la izquierda, que la versión anterior no tenía.
+- **Cuadrícula.** No cambia (5 filas, panel desde y 3967 de la página). Los rayos tocan el borde
+  de arriba: no puede subir. El panel tapa desde ≈ 0.76 del original: la franja baja del vestido
+  (≈ 90 px por encima del cinturón), el cinturón, el lazo (sus puntas llegan a 0.99), el final del
+  cabello, la manga izquierda y el manto. Respecto a la versión anterior, se ven ≈ 43 px más de
+  rayos y cielo arriba y el panel tapa ≈ 58 px más de vestido liso (sin cinturón ni lazo, que ya
+  quedaban debajo). Rostro, cuello, lazo del cuello y hombros a la vista.
+- Los 6 QR de noviembre se decodifican en el PNG final (ventana de 240 px ampliada ×3, opencv);
+  los otros 12 PNG son idénticos byte a byte.
