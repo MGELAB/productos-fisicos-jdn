@@ -11,6 +11,9 @@ debajo, se continúa el color de su borde inferior: esa zona queda tras el panel
 esencial. Si el panel de la cuadrícula taparía el final, la ilustración puede subir (misma escala)
 hasta dejar `inicio_arte` a un respiro del corte: arriba solo se pierde fondo, y lo que queda sin
 arte abajo (tras el panel y en sus bordes) se rellena en espejo del borde inferior.
+
+Si la firma del artista queda bajo el panel, `firma` la copia (solo el trazo, como capa con
+transparencia) a otra zona del fondo que sí queda a la vista (ver `aplicar_firma`).
 """
 
 from __future__ import annotations
@@ -20,7 +23,23 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
+
+
+@dataclass(frozen=True)
+class Firma:
+    """Firma del artista que se copia a una zona visible: px del original (antes de escalarlo)."""
+
+    origen: tuple[int, int, int, int]  # caja de la firma en el original (con algo de fondo alrededor)
+    destino: tuple[int, int]  # esquina superior izquierda donde va la caja `origen` ya escalada
+    escala: float = 1.0
+
+    def __post_init__(self) -> None:
+        x0, y0, x1, y1 = self.origen
+        if x1 <= x0 or y1 <= y0 or min(self.origen) < 0:
+            raise ValueError(f"firma: caja de origen no válida {self.origen}")
+        if not 0.5 <= self.escala <= 1.5:
+            raise ValueError(f"firma: escala {self.escala} fuera de 0.5–1.5")
 
 
 @dataclass(frozen=True)
@@ -33,6 +52,7 @@ class Arte:
     mes: int | None = None
     bajo_panel: str = ""  # qué arte (no fondo) queda bajo el panel aunque se respete fin_arte, o por qué
     notas: str = ""
+    firma: Firma | None = None  # firma que queda bajo el panel y se repite en una zona visible
 
     def __post_init__(self) -> None:
         if not 0 < self.fin_arte <= 1:
@@ -68,6 +88,7 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
             mes=e.get("mes"),
             bajo_panel=e.get("bajo_panel", ""),
             notas=e.get("notas", ""),
+            firma=_leer_firma(e["firma"]) if e.get("firma") else None,
         )
         if a.archivo in artes:
             raise ValueError(f"ilustración repetida en {archivo}: {a.archivo}")
@@ -76,6 +97,63 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
     if len(meses) != len(set(meses)):
         raise ValueError(f"dos ilustraciones con el mismo mes en {archivo}")
     return artes
+
+
+def _leer_firma(e: dict) -> Firma:
+    return Firma(origen=tuple(e["origen"]), destino=tuple(e["destino"]), escala=e.get("escala", 1.0))
+
+
+# ---------------------------------------------------------------- firma
+
+
+def capa_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Image:
+    """Trazo oscuro de la caja `origen` como capa RGBA: color liso del trazo y alfa según cuánto
+    más oscuro es cada píxel que el fondo local. Así no arrastra el fondo (ni halo ni rectángulo).
+
+    El fondo local se estima con un cierre (máximo y luego mínimo) más ancho que el trazo, que
+    borra lo oscuro y fino y conserva las manchas del papel; el alfa va de 0 (ruido del fondo) a
+    255 (trazo pleno) con una rampa entre ambos, que deja los bordes suaves."""
+    caja = img.crop(origen).convert("RGB")
+    luz = caja.convert("L")
+    fondo = luz.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)).filter(ImageFilter.GaussianBlur(4))
+    oscuro = ImageChops.subtract(fondo, luz)
+    histo = oscuro.histogram()
+    # Trazo pleno: lo que oscurece el 0.5 % más oscuro de la caja (la firma ocupa bastante más).
+    total, acumulado, pleno = sum(histo), 0, 255
+    for valor in range(255, -1, -1):
+        acumulado += histo[valor]
+        if acumulado >= 0.005 * total:
+            pleno = valor
+            break
+    ruido = max(8, round(pleno * 0.25))
+    pleno = max(ruido + 8, round(pleno * 0.8))
+    alfa = oscuro.point(lambda v: max(0, min(255, round((v - ruido) * 255 / (pleno - ruido)))))
+    # Fuera de los alrededores del trazo, nada: quita las motas sueltas del papel.
+    cerca = alfa.point(lambda v: 255 if v >= 128 else 0).filter(ImageFilter.MaxFilter(9))
+    alfa = ImageChops.multiply(alfa, cerca)
+    # Color del trazo: media de los píxeles plenamente opacos.
+    nucleo = alfa.point(lambda v: 255 if v == 255 else 0)
+    if nucleo.getbbox() is None:
+        raise ValueError(f"firma: no se encuentra un trazo oscuro en {origen}")
+    color = tuple(round(c) for c in ImageStat.Stat(caja, nucleo).mean)
+    capa = Image.new("RGBA", caja.size, color + (0,))
+    capa.putalpha(alfa)
+    return capa
+
+
+def aplicar_firma(img: Image.Image, firma: Firma) -> Image.Image:
+    """Copia del original con la firma de `firma.origen` repetida, escalada, en `firma.destino`.
+    Solo cambian los píxeles bajo el trazo; el original no se toca."""
+    capa = capa_firma(img, firma.origen)
+    if firma.escala != 1:
+        tam = (round(capa.width * firma.escala), round(capa.height * firma.escala))
+        capa = capa.resize(tam, Image.Resampling.LANCZOS)
+    x, y = firma.destino
+    if x < 0 or y < 0 or x + capa.width > img.width or y + capa.height > img.height:
+        raise ValueError(f"firma: el destino {firma.destino} se sale de la ilustración")
+    salida = img.convert("RGB")
+    salida.paste(capa.convert("RGB"), (x, y), capa.getchannel("A"))
+    return salida
 
 
 @dataclass(frozen=True)
@@ -287,4 +365,25 @@ def componer(
 ) -> tuple[Image.Image, Colocacion]:
     col = colocar_arte(img.size, config, corte, desplazamiento)
     arte = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
-    return rellenar(arte, col, lienzo), col
+    pagina = rellenar(arte, col, lienzo)
+    if config.firma is not None:
+        _pegar_firma(pagina, img, config.firma, col)
+    return pagina, col
+
+
+def _pegar_firma(pagina: Image.Image, img: Image.Image, firma: Firma, col: Colocacion) -> None:
+    """Pega en la página solo la zona de la firma copiada, después del sangrado en espejo: así la
+    firma no se refleja en el sangrado si cae cerca de un borde."""
+    con_firma = aplicar_firma(img, firma).resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
+    sx, sy = col.ancho / img.width, col.alto / img.height
+    x0, y0 = firma.destino
+    ancho = (firma.origen[2] - firma.origen[0]) * firma.escala
+    alto = (firma.origen[3] - firma.origen[1]) * firma.escala
+    margen = math.ceil(3 * max(sx, sy)) + 2  # alcance del filtro de escalado (Lanczos: 3 px del original)
+    caja = (
+        max(0, math.floor(x0 * sx) - margen),
+        max(0, math.floor(y0 * sy) - margen),
+        min(col.ancho, math.ceil((x0 + ancho) * sx) + margen),
+        min(col.alto, math.ceil((y0 + alto) * sy) + margen),
+    )
+    pagina.paste(con_firma.crop(caja), (col.x + caja[0], col.y + caja[1]))

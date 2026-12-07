@@ -1,5 +1,5 @@
 {
-  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). Fracciones de la altura del original sin su sangrado propio («recorte»): inicio_arte, dónde empieza el arte esencial (lo de arriba es fondo que puede perderse si la ilustración sube); fin_arte, dónde termina (lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula). scripts/calendario.py elige por mes la disposición menos intrusiva con la que el panel no tapa nada hasta fin_arte. bajo_panel: qué arte que no es fondo queda aun así bajo el panel (los tests lo exigen si el panel no llega a respetar fin_arte). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). Fracciones de la altura del original sin su sangrado propio («recorte»): inicio_arte, dónde empieza el arte esencial (lo de arriba es fondo que puede perderse si la ilustración sube); fin_arte, dónde termina (lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula). scripts/calendario.py elige por mes la disposición menos intrusiva con la que el panel no tapa nada hasta fin_arte. bajo_panel: qué arte que no es fondo queda aun así bajo el panel (los tests lo exigen si el panel no llega a respetar fin_arte). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. firma (opcional): la firma del artista que quedaría bajo el panel se copia a una zona visible; origen, caja en px del original; destino, esquina superior izquierda donde va esa caja ya escalada (px del original); escala. Solo se copia el trazo oscuro, sin su fondo. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
   "portada": {
     "archivo": "portada.png",
     "tamano": [
@@ -116,7 +116,20 @@
       "inicio_arte": 0.0,
       "fin_arte": 0.813,
       "notas": "Estrellas hasta el borde de arriba: no puede subir. La punta del rayo dorado más bajo llega a 0.813; debajo, nubes rosas.",
-      "bajo_panel": "Los contornos bajos de las nubes y la firma «ro Noueras» (abajo a la derecha, 0.965–0.99): están en el borde inferior, siempre bajo el panel."
+      "bajo_panel": "Los contornos bajos de las nubes y la firma original «ro Noueras» (abajo a la derecha, 0.965–0.99), en el borde inferior. La firma se repite por encima del panel (ver «firma»): su trazo, extraído sin fondo y al 90 %, va en la nube rosa de abajo a la derecha (x 2838–3230, y 4024–4143 del original), a ≈ 49 px del panel y 40 px bajo el pico de la nube.",
+      "firma": {
+        "origen": [
+          2770,
+          4885,
+          3230,
+          5040
+        ],
+        "destino": [
+          2827,
+          4014
+        ],
+        "escala": 0.9
+      }
     },
     {
       "mes": 10,

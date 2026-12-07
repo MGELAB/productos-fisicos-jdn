@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
@@ -232,3 +232,84 @@ def test_pagina_mes_solo_dibuja_dentro_del_panel(tmp_path, fiestas, mes):
     assert x0 >= g.panel[0] and y0 >= g.panel[1] and x1 <= g.panel[2] + 1 and y1 <= g.panel[3] + 1
     if mes == 2:  # febrero: 4 filas con «21/28» y la ilustración subida
         assert g.filas == 4 and e.disposicion.desplazamiento > 0
+
+
+def papel_con_trazo(tamano=(400, 300), semilla=5):
+    """Fondo claro con textura suave y un trazo oscuro de 6 px en la caja (40, 40)–(160, 100)."""
+    rng = random.Random(semilla)
+    img = Image.new("RGB", tamano)
+    img.putdata([(225 + rng.randrange(-6, 7), 190 + rng.randrange(-6, 7), 200) for _ in range(tamano[0] * tamano[1])])
+    ImageDraw.Draw(img).line((50, 90, 90, 50, 150, 90), fill=(120, 90, 80), width=6)
+    return img
+
+
+def test_aplicar_firma_copia_solo_el_trazo_al_destino():
+    img = papel_con_trazo()
+    firma = composicion.Firma(origen=(40, 40, 160, 100), destino=(220, 180), escala=0.8)
+    salida = composicion.aplicar_firma(img, firma)
+    assert salida.size == img.size and img.getpixel((70, 70)) == papel_con_trazo().getpixel((70, 70))
+    destino = (220, 180, 220 + 96, 180 + 48)  # caja de origen (120 × 60) al 80 %
+    cambio = ImageChops.difference(salida, img).getbbox()
+    assert cambio is not None
+    # Nada cambia fuera de la caja de destino (ni el trazo original ni el resto del fondo).
+    assert cambio[0] >= destino[0] and cambio[1] >= destino[1]
+    assert cambio[2] <= destino[2] and cambio[3] <= destino[3]
+    # El trazo aparece en el destino, casi tan oscuro como el original (el escalado lo suaviza):
+    # el punto medio del tramo (50, 90)–(90, 50) del origen cae en (220 + 24, 180 + 24).
+    oscuro_original = img.convert("L").crop((40, 40, 160, 100)).getextrema()[0]
+    oscuro_copia = salida.convert("L").crop(destino).getextrema()[0]
+    assert oscuro_copia <= oscuro_original + 15
+    assert salida.convert("L").getpixel((244, 204)) < img.convert("L").getpixel((244, 204)) - 50
+    # Sin halo ni rectángulo: el fondo del destino lejos del trazo queda intacto.
+    for punto in ((224, 184), (312, 184), (264, 224)):
+        assert salida.getpixel(punto) == img.getpixel(punto), punto
+
+
+def test_firma_rechaza_errores():
+    for malo in ({"origen": (10, 10, 5, 20)}, {"origen": (-1, 0, 5, 5)}, {"escala": 0.2}):
+        with pytest.raises(ValueError):
+            composicion.Firma(**{"origen": (0, 0, 10, 10), "destino": (0, 0), **malo})
+    img = papel_con_trazo()
+    with pytest.raises(ValueError):  # el destino se sale de la ilustración
+        composicion.aplicar_firma(img, composicion.Firma(origen=(40, 40, 160, 100), destino=(350, 280)))
+    with pytest.raises(ValueError):  # caja sin trazo
+        liso = Image.new("RGB", (100, 100), (230, 200, 200))
+        composicion.aplicar_firma(liso, composicion.Firma((0, 0, 50, 50), (50, 50)))
+
+
+def test_componer_aplica_la_firma():
+    img = papel_con_trazo((330, 510))
+    # Destino pegado al borde derecho del original: la firma no debe reflejarse en el sangrado.
+    firma = composicion.Firma(origen=(40, 40, 160, 100), destino=(205, 350), escala=1.0)
+    sin, col = composicion.componer(img, composicion.Arte(archivo="f.png", fin_arte=0.7), LIENZO, calendario.CORTE)
+    con, _ = composicion.componer(
+        img, composicion.Arte(archivo="f.png", fin_arte=0.7, firma=firma), LIENZO, calendario.CORTE
+    )
+    cambio = ImageChops.difference(con, sin).getbbox()
+    assert cambio is not None
+    # Solo cambia la zona de destino (en la página, con el margen del escalado ×10 de la prueba).
+    margen = 3 * col.escala + 2
+    assert cambio[0] >= col.x + 205 * col.escala - margen and cambio[1] >= col.y + 350 * col.escala - margen
+    assert cambio[3] <= col.y + 410 * col.escala + margen
+    assert cambio[2] <= col.x + col.ancho  # el sangrado de la derecha no cambia
+
+
+def test_la_firma_de_septiembre_queda_a_la_vista(artes, fiestas):
+    con_firma = [a for a in artes.values() if a.firma]
+    assert [a.mes for a in con_firma] == [9]
+    a = con_firma[0]
+    f = a.firma
+    col = calendario.colocacion_de(a)
+    e = calendario.elegir_disposicion(2027, a.mes, fiestas, col)
+    ancho, alto = f.origen[2] - f.origen[0], f.origen[3] - f.origen[1]
+    x0, y0 = f.destino
+    x1, y1 = x0 + ancho * f.escala, y0 + alto * f.escala
+    assert x1 <= a.tamano[0] and y1 <= a.tamano[1]
+    # En la página: dentro de la zona segura y por encima del panel, con aire (la caja incluye
+    # ≈ 12 px de fondo alrededor del trazo, así que el trazo queda a ≥ 40 px del panel).
+    pagina_x1 = col.x + x1 * col.escala
+    pagina_y1 = col.y - e.disposicion.desplazamiento + y1 * col.escala
+    assert col.x + x0 * col.escala >= calendario.SEGURO[0]
+    assert pagina_x1 <= calendario.SEGURO[2]
+    assert pagina_y1 <= e.geometria.panel[1] - 32
+    assert 0.75 <= f.escala <= 1

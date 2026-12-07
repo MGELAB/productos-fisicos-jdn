@@ -54,7 +54,9 @@ celdas partidas «23/30»; y, si aún falta, la ilustración sube lo justo (mism
 se pierde fondo, hasta dejar `inicio_arte` a ≈ 1.2 % del corte). La salida dice qué eligió en
 cada mes. Si ni así se puede (julio y noviembre, cuyo arte llega hasta abajo), lo avisa con ⚠ y
 `bajo_panel` explica qué queda tapado; los tests lo exigen. Una ilustración nueva necesita su
-entrada en ese archivo; sin ella se trata entera como arte esencial.
+entrada en ese archivo; sin ella se trata entera como arte esencial. Si la firma del artista queda
+bajo el panel, `firma` (caja `origen`, `destino` y `escala`, en px del original) copia solo su
+trazo a una zona visible del fondo; hoy solo la usa septiembre.
 
 La portada es arte final del cliente (logo, título y créditos ya puestos): la entrada
 `portada` de `scripts/arte-2027.json` da su archivo (`portada.png`) y cuántos px se

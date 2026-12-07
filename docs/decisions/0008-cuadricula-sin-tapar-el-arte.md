@@ -61,7 +61,7 @@ Resultado con el arte actual:
 | Jun | 5 | 1163 / 22.8 % | — | 0 | No |
 | Jul | 5 | 1098 / 21.5 % | título en celdas | 0 | **Sí**: mitad baja del petate (693 px) |
 | Ago | 5 | 1163 / 22.8 % | — | 0 | No |
-| Sep | 4 | 907 / 17.8 % | título en celdas, 5 celdas partidas | 0 | Contornos bajos de nubes y la firma (en el borde inferior) |
+| Sep | 4 | 907 / 17.8 % | título en celdas, 5 celdas partidas | 0 | Contornos bajos de nubes y la firma original (en el borde inferior); la firma se repite encima del panel |
 | Oct | 6 | 1528 / 29.9 % | panel hasta el fin del arte | 0 | No |
 | Nov | 5 | 1163 / 22.8 % | — | 0 | **Sí**: cinturón, lazo y parte baja del vestido (≈ 1050 px) |
 | Dic | 5 | 1527 / 29.9 % | panel hasta el fin del arte | 0 | No |
@@ -70,6 +70,10 @@ Resultado con el arte actual:
 
 - Diez meses sin arte esencial tapado; febrero y septiembre solo tapan lo que está en el borde
   inferior (manto con estrellas; nubes y firma), que ningún panel abajo puede evitar.
+- Septiembre (petición del cliente al aprobar el diseño): la firma «ro Noueras», que queda bajo el
+  panel, se repite encima. `firma` en `scripts/arte-2027.json` copia solo su trazo (alfa según
+  cuánto más oscuro es que el fondo local, sin fondo ni halo) al 90 % sobre la nube rosa de abajo
+  a la derecha, a ≈ 49 px del panel y dentro de la zona segura; el resto de la ilustración no cambia.
 - Julio y noviembre tienen figura u objeto hasta el borde inferior: no hay solución sin otra
   versión del arte. Propuesta: pedir a los artistas una versión con ≈ 1100 px (≈ 3.7 in) de
   fondo abajo, o con la figura más arriba; si no, aceptarlo (el rostro y las figuras quedan a la
