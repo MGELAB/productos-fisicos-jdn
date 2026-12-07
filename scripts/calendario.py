@@ -5,11 +5,13 @@ Uso:
     python scripts/calendario.py --imagenes assets/calendario-2027 --salida dist/calendario-2027
     python scripts/calendario.py --mes 12 --imagen-mes ruta/ilustracion.png   # solo un mes
 
-Imágenes esperadas en --imagenes: 00-portada.*, 01-enero.*, 02-febrero.*, … 12-diciembre.*
-(jpg o png). Las que falten se dejan con fondo liso para poder revisar el diseño.
+Ilustración de cada mes: la que `scripts/arte-2027.json` asigna a ese mes (campo «mes») si está en
+--imagenes; si no, el archivo que empiece por 01-…12- (jpg o png). La portada: 00-portada.*.
+Las que falten se dejan con fondo liso para poder revisar el diseño.
 
-Cada ilustración cubre la página entera (con sangrado) y la cuadrícula va encima de la
-mitad inferior, sobre un panel crema semitransparente.
+La ilustración ocupa la parte de arriba sin que el panel crema de la cuadrícula tape su arte
+esencial (ver composicion.py); su fondo se extiende hasta el sangrado. Debajo de la cuadrícula
+va el logo de JDN.
 """
 
 from __future__ import annotations
@@ -22,35 +24,52 @@ from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
+import composicion
 import segno
+from composicion import Colocacion
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 # Medidas de la plantilla oficial de Printful (3772 × 5250 px a 300 DPI).
 ANCHO, ALTO = 3772, 5250
-# Línea de corte del 11″×17″, centrada (la más estrecha de los dos tamaños):
-# nada importante fuera de este margen.
+# Línea de corte del 11″×17″ (3305 × 5103 px), centrada: la más estrecha de los dos tamaños.
+CORTE = (234, 74, 3539, 5177)
+# Nada importante fuera de este margen.
 SEGURO = (289, 281, 3483, 5090)
-ZONA_CUADRICULA = (289, 2560, 3483, 5090)
-# El panel crema sobresale un poco de la zona segura (sigue dentro del corte de 11″×17″).
-PANEL = (269, 2535, 3503, 5115)
+
+# Panel crema de la cuadrícula: 2190 px (41.7 % del alto). Arriba de él solo hay ilustración;
+# el arte esencial de cada ilustración termina como muy abajo en LIMITE_ARTE (ver composicion.py).
+PANEL = (269, 2920, 3503, 5110)
 RADIO_PANEL = 56
-OPACIDAD_PANEL = 248  # de 255: apenas deja intuir la ilustración; el texto pequeño necesita fondo limpio
+OPACIDAD_PANEL = 255  # opaco: el texto pequeño necesita fondo limpio y no se debe intuir arte detrás
+HOLGURA_ARTE = 30
+LIMITE_ARTE = PANEL[1] - HOLGURA_ARTE
+ZONA_CUADRICULA = (289, 2940, 3483, 5090)
 
-# Cuadrícula (todo dentro de ZONA_CUADRICULA).
-MARGEN_X = 40
+# Cuadrícula (todo dentro de ZONA_CUADRICULA). 6 filas de 285 px = 0.95″.
+MARGEN_X = 30
 X0, X1 = ZONA_CUADRICULA[0] + MARGEN_X, ZONA_CUADRICULA[2] - MARGEN_X
-Y_TITULO = 2585
-Y_CABECERA = 2800
-Y_REJILLA, Y_FIN_REJILLA = 2885, 4990
-Y_PIE = 5040
+Y_TITULO = 2945
+TAM_TITULO = 110
+Y_CABECERA = 3095
+Y_REJILLA, Y_FIN_REJILLA = 3140, 4850
+Y_PIE = 4880
+# Logo de JDN centrado bajo la cuadrícula: 1.1″ de ancho.
+LOGO = Path(__file__).resolve().parents[1] / "assets/marca/jdn-logo-color.png"
+ANCHO_LOGO = 330
+Y_LOGO = 4903
 
-# QR: 6 px por módulo (0.02″) y 3 módulos de zona de silencio sobre fondo blanco.
-# Con URLs de Spotify (versión 4, 33 módulos) el símbolo mide 198 px (0.66″) y el recuadro 234 px.
+# QR: 6 px por módulo (0.02″) y 2 módulos de zona de silencio en blanco (alrededor la celda es clara).
+# Con URLs de Spotify (versión 4, 33 módulos) el símbolo mide 198 px (0.66″) y el recuadro 222 px.
 PX_MODULO = 6
-ZONA_SILENCIO = 3
-RELLENO_CELDA = 16
+ZONA_SILENCIO = 2
+RELLENO_CELDA = 12
+MARGEN_QR = 6  # el QR se acerca más al borde de la celda que el texto
 TAM_ETIQUETA = (38, 36, 34, 32, 30, 29)  # px a 300 DPI; 29 px ≈ 7 pt reales
 TAM_ETIQUETA_MIN = TAM_ETIQUETA[-1]
+TAM_NUMERO = 64
+TAM_LEYENDA = 28
+MAX_LINEAS_CON_QR = 5  # columna estrecha a la izquierda del QR
+MAX_LINEAS_SIN_QR = 3
 
 MESES = [
     "Enero",
@@ -247,27 +266,32 @@ def interlineado(tamano: int) -> int:
 def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] = TAM_ETIQUETA) -> MaquetaCelda:
     """Coloca número, QR, leyenda «Escucha» y etiqueta dentro de la celda.
 
-    Prueba los tamaños de letra de mayor a menor y se queda con el primero que cabe en 3 líneas.
+    Con QR: el QR arriba a la derecha, la leyenda con los audífonos debajo de él y la etiqueta en la
+    columna de la izquierda, bajo el número. Sin QR: la etiqueta a todo el ancho bajo el número.
+    Prueba los tamaños de letra de mayor a menor y se queda con el primero que cabe.
     """
     p = RELLENO_CELDA
-    f_num = fuente("numero", 68)
+    f_num = fuente("numero", TAM_NUMERO)
     alto_num = f_num.getbbox("28")[3]
-    numero = Caja(celda.x0 + p + 4, celda.y0 + p, celda.x0 + p + 4 + f_num.getlength("28"), celda.y0 + p + alto_num)
+    numero = Caja(celda.x0 + p + 2, celda.y0 + p, celda.x0 + p + 2 + f_num.getlength("28"), celda.y0 + p + alto_num)
     if fiesta is None:
         return MaquetaCelda(numero, None, None, None, [], 0, 0, True)
 
     qr = leyenda = None
-    y_texto = numero.y1 + 14
+    x_fin_texto = celda.x1 - p
+    max_lineas = MAX_LINEAS_SIN_QR
     if fiesta.qr:
         lado = lado_qr(fiesta.url)
-        qr = Caja(celda.x1 - p - lado, celda.y0 + p, celda.x1 - p, celda.y0 + p + lado)
-        f_ley = fuente("texto_negrita", 30)
-        alto_ley = f_ley.getbbox("Escucha")[3]
-        ancho_ley = 30 + f_ley.getlength("Escucha")
-        leyenda = Caja(numero.x0, qr.y1 - alto_ley - 4, numero.x0 + ancho_ley, qr.y1 - 4)
-        y_texto = qr.y1 + 10
+        qr = Caja(celda.x1 - MARGEN_QR - lado, celda.y0 + MARGEN_QR, celda.x1 - MARGEN_QR, celda.y0 + MARGEN_QR + lado)
+        f_ley = fuente("texto_negrita", TAM_LEYENDA)
+        ancho_ley = TAM_LEYENDA * 1.25 + 8 + f_ley.getlength("Escucha")
+        x_medio = (qr.x0 + qr.x1) / 2
+        leyenda = Caja(x_medio - ancho_ley / 2, qr.y1 + 4, x_medio + ancho_ley / 2, qr.y1 + 4 + TAM_LEYENDA * 1.25)
+        x_fin_texto = qr.x0 - 7
+        max_lineas = MAX_LINEAS_CON_QR
+    y_texto = numero.y1 + 12
 
-    ancho = celda.x1 - celda.x0 - 2 * p
+    ancho = x_fin_texto - (celda.x0 + p)
     alto_disponible = celda.y1 - p - y_texto
     for tamano in tamanos:
         f = fuente(estilo_etiqueta(fiesta.rango), tamano)
@@ -276,12 +300,13 @@ def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] 
         alto = interlineado(tamano) * (len(lineas) + len(nota))
         cabe = (
             alto <= alto_disponible
-            and len(lineas) + len(nota) <= 3
+            and len(lineas) + len(nota) <= max_lineas
             and all(f.getlength(linea) <= ancho for linea in lineas)
+            and all(fuente("texto_cursiva", tamano).getlength(linea) <= ancho for linea in nota)
         )
         if cabe:
             break
-    etiqueta = Caja(celda.x0 + p, y_texto, celda.x1 - p, y_texto + alto)
+    etiqueta = Caja(celda.x0 + p, y_texto, x_fin_texto, y_texto + alto)
     return MaquetaCelda(numero, qr, leyenda, etiqueta, lineas + nota, len(nota), tamano, cabe)
 
 
@@ -315,7 +340,7 @@ def celdas_mes(anio: int, mes: int, empieza_domingo: bool = True) -> list[tuple[
 
 
 def cubrir(ruta: Path | None, tamano: tuple[int, int] = (ANCHO, ALTO)) -> Image.Image:
-    """Ilustración escalada tipo «cover» y centrada; fondo crema si no hay imagen."""
+    """Ilustración escalada tipo «cover» y centrada (portada); fondo crema si no hay imagen."""
     if ruta is None:
         return Image.new("RGB", tamano, CREMA_VACIA)
     with Image.open(ruta) as img:
@@ -326,6 +351,15 @@ def cubrir(ruta: Path | None, tamano: tuple[int, int] = (ANCHO, ALTO)) -> Image.
         return ImageOps.fit(img.convert("RGB"), tamano, method=Image.Resampling.LANCZOS)
 
 
+def fondo_mes(ruta: Path | None, config: composicion.Arte | None = None) -> tuple[Image.Image, Colocacion | None]:
+    """Ilustración colocada sin pasar de LIMITE_ARTE y con el fondo extendido hasta el sangrado."""
+    if ruta is None:
+        return Image.new("RGB", (ANCHO, ALTO), CREMA_VACIA), None
+    config = config or composicion.ARTE_POR_DEFECTO
+    img = composicion.abrir_arte(ruta, config)
+    return composicion.componer(img, config, (ANCHO, ALTO), CORTE, LIMITE_ARTE)
+
+
 def _panel(pagina: Image.Image) -> Image.Image:
     capa = Image.new("RGBA", pagina.size, (0, 0, 0, 0))
     ImageDraw.Draw(capa).rounded_rectangle(PANEL, radius=RADIO_PANEL, fill=CREMA + (OPACIDAD_PANEL,))
@@ -333,13 +367,13 @@ def _panel(pagina: Image.Image) -> Image.Image:
 
 
 def _titulo(draw: ImageDraw.ImageDraw, anio: int, mes: int) -> None:
-    f_mes, f_anio = fuente("titulo", 150), fuente("anio", 150)
+    f_mes, f_anio = fuente("titulo", TAM_TITULO), fuente("anio", TAM_TITULO)
     nombre, cifra = MESES[mes - 1], f"  {anio}"
     ancho = f_mes.getlength(nombre) + f_anio.getlength(cifra)
     x = (X0 + X1) / 2 - ancho / 2
     draw.text((x, Y_TITULO), nombre, font=f_mes, fill=MARRON, anchor="la")
     draw.text((x + f_mes.getlength(nombre), Y_TITULO), cifra, font=f_anio, fill=DORADO, anchor="la")
-    y_linea = Y_TITULO + 100
+    y_linea = Y_TITULO + round(TAM_TITULO * 0.67)
     draw.line([(X0 + 20, y_linea), (x - 60, y_linea)], fill=DORADO, width=4)
     draw.line([(x + ancho + 60, y_linea), (X1 - 20, y_linea)], fill=DORADO, width=4)
 
@@ -347,21 +381,34 @@ def _titulo(draw: ImageDraw.ImageDraw, anio: int, mes: int) -> None:
 def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool) -> None:
     nombres = DIAS_DOMINGO if empieza_domingo else DIAS_LUNES
     ancho = (X1 - X0) / 7
-    f = fuente("cabecera", 46)
+    f = fuente("cabecera", 42)
     for i, nombre in enumerate(nombres):
         color = TURQUESA if nombre == "Dom" else MARRON
-        draw.text((X0 + ancho * i + ancho / 2, Y_CABECERA + 30), nombre.upper(), font=f, fill=color, anchor="mm")
-    draw.line([(X0, Y_REJILLA - 12), (X1, Y_REJILLA - 12)], fill=DORADO, width=5)
+        draw.text((X0 + ancho * i + ancho / 2, Y_CABECERA), nombre.upper(), font=f, fill=color, anchor="mm")
+    draw.line([(X0, Y_REJILLA - 10), (X1, Y_REJILLA - 10)], fill=DORADO, width=5)
 
 
-def _icono_play(draw: ImageDraw.ImageDraw, caja: Caja) -> None:
-    alto = caja.y1 - caja.y0
-    lado = alto * 0.9
-    y_medio = (caja.y0 + caja.y1) / 2
-    draw.polygon(
-        [(caja.x0, y_medio - lado / 2), (caja.x0, y_medio + lado / 2), (caja.x0 + lado * 0.85, y_medio)],
-        fill=TURQUESA,
-    )
+@cache
+def icono_audifonos(alto: int, color: tuple[int, int, int] = TURQUESA) -> Image.Image:
+    """Audífonos de diadema dibujados con Pillow (a 4× y reducidos, para que el borde salga suave)."""
+    k = 4
+    lado = alto * k
+    capa = Image.new("L", (lado, lado), 0)
+    d = ImageDraw.Draw(capa)
+    grosor = round(lado * 0.11)
+    # Diadema: semicírculo grueso.
+    d.arc((grosor // 2, round(lado * 0.04), lado - grosor // 2, lado * 0.98), 180, 360, fill=255, width=grosor)
+    # Cables cortos de la diadema a las orejeras.
+    d.rectangle((grosor // 2, lado * 0.5, grosor // 2 + grosor, lado * 0.62), fill=255)
+    d.rectangle((lado - grosor // 2 - grosor, lado * 0.5, lado - grosor // 2, lado * 0.62), fill=255)
+    # Orejeras.
+    ancho_ore = lado * 0.27
+    d.rounded_rectangle((0, lado * 0.55, ancho_ore, lado), radius=lado * 0.09, fill=255)
+    d.rounded_rectangle((lado - ancho_ore, lado * 0.55, lado, lado), radius=lado * 0.09, fill=255)
+    mascara = capa.resize((alto, alto), Image.Resampling.LANCZOS)
+    icono = Image.new("RGBA", (alto, alto), color + (0,))
+    icono.putalpha(mascara)
+    return icono
 
 
 def _dibujar_celda(
@@ -373,19 +420,25 @@ def _dibujar_celda(
         draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_DOMINGO)
     if solemne:
         draw.rectangle((celda.x0 + 2, celda.y0 + 2, celda.x1 - 2, celda.y1 - 2), fill=CREMA_SOLEMNIDAD)
-        draw.rectangle((celda.x0 + 2, celda.y0 + 2, celda.x1 - 2, celda.y0 + 9), fill=DORADO)
+        draw.rectangle((celda.x0 + 2, celda.y0 + 2, celda.x1 - 2, celda.y0 + 7), fill=DORADO)
 
     color_num = OCRE_OSCURO if solemne else TURQUESA if d.weekday() == 6 else MARRON
-    draw.text((m.numero.x0, m.numero.y0), str(d.day), font=fuente("numero", 68), fill=color_num, anchor="la")
+    draw.text((m.numero.x0, m.numero.y0), str(d.day), font=fuente("numero", TAM_NUMERO), fill=color_num, anchor="la")
     if fiesta is None:
         return
 
     if m.qr is not None:
-        qr = imagen_qr(fiesta.url)
-        pagina.paste(qr, (round(m.qr.x0), round(m.qr.y0)))
-        f_ley = fuente("texto_negrita", 30)
-        _icono_play(draw, m.leyenda)
-        draw.text((m.leyenda.x0 + 30, m.leyenda.y1), "Escucha", font=f_ley, fill=TURQUESA, anchor="ls")
+        pagina.paste(imagen_qr(fiesta.url), (round(m.qr.x0), round(m.qr.y0)))
+        alto_icono = round(m.leyenda.y1 - m.leyenda.y0)
+        icono = icono_audifonos(alto_icono)
+        pagina.paste(icono, (round(m.leyenda.x0), round(m.leyenda.y0)), icono)
+        draw.text(
+            (m.leyenda.x0 + alto_icono + 8, (m.leyenda.y0 + m.leyenda.y1) / 2 + 2),
+            "Escucha",
+            font=fuente("texto_negrita", TAM_LEYENDA),
+            fill=TURQUESA,
+            anchor="lm",
+        )
 
     color = {"S": OCRE_OSCURO, "F": TURQUESA}.get(fiesta.rango, MARRON)
     f = fuente(estilo_etiqueta(fiesta.rango), m.tamano_etiqueta)
@@ -400,6 +453,21 @@ def _dibujar_celda(
         y += interlineado(m.tamano_etiqueta)
 
 
+@cache
+def _logo() -> Image.Image | None:
+    if not LOGO.exists():
+        return None
+    with Image.open(LOGO) as img:
+        img = img.convert("RGBA")
+    return img.resize((ANCHO_LOGO, round(img.height * ANCHO_LOGO / img.width)), Image.Resampling.LANCZOS)
+
+
+def caja_logo() -> Caja:
+    alto = round(870 * ANCHO_LOGO / 1588)
+    x = round((X0 + X1) / 2 - ANCHO_LOGO / 2)
+    return Caja(x, Y_LOGO, x + ANCHO_LOGO, Y_LOGO + alto)
+
+
 def pagina_mes(
     anio: int,
     mes: int,
@@ -407,8 +475,10 @@ def pagina_mes(
     fiestas: dict[date, Fiesta],
     empieza_domingo: bool = True,
     tamano_etiqueta: int | None = None,
+    arte: composicion.Arte | None = None,
 ) -> Image.Image:
-    pagina = _panel(cubrir(imagen))
+    fondo, _ = fondo_mes(imagen, arte)
+    pagina = _panel(fondo)
     draw = ImageDraw.Draw(pagina)
     _titulo(draw, anio, mes)
     _cabecera(draw, empieza_domingo)
@@ -424,7 +494,11 @@ def pagina_mes(
     for _dia, celda in celdas_mes(anio, mes, empieza_domingo):
         draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
 
-    draw.text(((X0 + X1) / 2, Y_PIE), PIE, font=fuente("texto_cursiva", 36), fill=MARRON, anchor="mm")
+    draw.text(((X0 + X1) / 2, Y_PIE), PIE, font=fuente("texto_cursiva", 32), fill=MARRON, anchor="mm")
+    logo = _logo()
+    if logo is not None:
+        c = caja_logo()
+        pagina.paste(logo, (round(c.x0), round(c.y0)), logo)
     return pagina
 
 
@@ -446,12 +520,30 @@ def buscar_imagen(carpeta: Path, prefijo: str) -> Path | None:
     return None
 
 
+def imagen_y_arte(
+    mes: int, carpeta: Path, artes: dict[str, composicion.Arte], imagen: Path | None = None
+) -> tuple[Path | None, composicion.Arte | None]:
+    """Ilustración del mes: la indicada, la asignada al mes en arte-2027.json o la que empiece por «MM»."""
+    if imagen is None:
+        asignada = next((a for a in artes.values() if a.mes == mes), None)
+        if asignada is not None and (carpeta / asignada.archivo).exists():
+            return carpeta / asignada.archivo, asignada
+        imagen = buscar_imagen(carpeta, f"{mes:02d}")
+    if imagen is None:
+        return None, None
+    arte = artes.get(imagen.name)
+    if arte is None:
+        print(f"⚠ {imagen.name} no está en la configuración de arte: se trata entera como arte esencial")
+    return imagen, arte
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--anio", type=int, default=2027)
     parser.add_argument("--imagenes", type=Path, default=Path("assets/calendario-2027"))
     parser.add_argument("--salida", type=Path, default=Path("dist/calendario-2027"))
     parser.add_argument("--fiestas", type=Path, default=Path(__file__).with_name("fiestas-2027.json"))
+    parser.add_argument("--arte", type=Path, default=Path(__file__).with_name("arte-2027.json"))
     parser.add_argument("--semana", choices=["domingo", "lunes"], default="domingo")
     parser.add_argument("--mes", type=int, choices=range(1, 13), help="genera solo este mes (sin portada)")
     parser.add_argument("--imagen-mes", type=Path, help="ilustración para --mes (si no, se busca en --imagenes)")
@@ -460,6 +552,7 @@ def main() -> None:
 
     args.salida.mkdir(parents=True, exist_ok=True)
     fiestas = cargar_fiestas(args.fiestas)
+    artes = composicion.cargar_artes(args.arte)
     empieza_domingo = args.semana == "domingo"
 
     paginas = []
@@ -467,8 +560,8 @@ def main() -> None:
         paginas.append(("00-portada", pagina_portada(args.anio, buscar_imagen(args.imagenes, "00"))))
     for mes in [args.mes] if args.mes else range(1, 13):
         nombre = f"{mes:02d}-{MESES[mes - 1].lower()}"
-        img = args.imagen_mes if args.mes and args.imagen_mes else buscar_imagen(args.imagenes, f"{mes:02d}")
-        paginas.append((nombre, pagina_mes(args.anio, mes, img, fiestas, empieza_domingo)))
+        img, arte = imagen_y_arte(mes, args.imagenes, artes, args.imagen_mes if args.mes else None)
+        paginas.append((nombre, pagina_mes(args.anio, mes, img, fiestas, empieza_domingo, arte=arte)))
 
     for nombre, pagina in paginas:
         pagina.save(args.salida / f"{nombre}.png", dpi=(300, 300))

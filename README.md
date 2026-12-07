@@ -27,17 +27,26 @@ Dependencias: Pillow (dibujar las páginas), segno (códigos QR), pytest y ruff
 pip install -r requirements.txt
 ```
 
-Generar las 13 páginas (imágenes en `assets/calendario-2027/` con nombres
-`00-portada`, `01-enero` … `12-diciembre`):
+Generar las 13 páginas (imágenes en `assets/calendario-2027/`, no versionadas: los
+archivos de `scripts/arte-2027.json` con su mes asignado, o nombres `00-portada`,
+`01-enero` … `12-diciembre`):
 
 ```bash
 python scripts/calendario.py --semana domingo --vista-previa
 ```
 
 Salen en `dist/calendario-2027/` (3772 × 5250 px, 300 DPI, medidas de la
-plantilla de Printful). Cada ilustración cubre la página entera y la cuadrícula
-(semana de domingo a sábado) va encima de la mitad inferior, con las fiestas y un
-código QR al episodio de Spotify en los días marcados.
+plantilla de Printful). Arriba va la ilustración y abajo un panel crema (41.7 % del
+alto) con la cuadrícula (semana de domingo a sábado), las fiestas, un código QR al
+episodio de Spotify en los días marcados y el logo de JDN (`assets/marca/`).
+
+El panel nunca tapa el arte: en `scripts/arte-2027.json` cada ilustración tiene su
+mes y su `fin_arte` (fracción de la altura donde termina el arte esencial; lo de
+debajo es fondo). `scripts/composicion.py` la coloca arriba, a todo el ancho del
+corte si cabe o más pequeña si no, y extiende su propio fondo (reflejo, estiramiento
+de los bordes y degradado desenfocado, todo con Pillow) hasta el sangrado. Una
+ilustración nueva necesita su entrada en ese archivo; sin ella se trata entera como
+arte esencial.
 
 Las fiestas, etiquetas y enlaces están en `scripts/fiestas-2027.json`, sacado de
 `docs/calendario/fiestas-liturgicas-2027.md` y `docs/calendario/enlaces-spotify-2027.tsv`;
@@ -55,7 +64,7 @@ Tests y lint:
 python -m pytest
 ```
 
-Si `opencv-python-headless` está instalado, un test además decodifica un QR
+Si `opencv-python-headless` está instalado, dos tests además decodifican los QR
 (si no, se salta; no es dependencia del proyecto).
 
 ```bash

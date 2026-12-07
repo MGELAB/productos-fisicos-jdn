@@ -50,7 +50,7 @@ def test_cargar_fiestas(fiestas):
     assert guadalupe.etiqueta == "Ntra. Sra. de Guadalupe"
     assert guadalupe.qr and guadalupe.url == URL
     assert not fiestas[date(2027, 12, 28)].qr
-    assert sum(f.qr for f in fiestas.values()) == 51
+    assert sum(f.qr for f in fiestas.values()) == 61
 
 
 def test_cargar_fiestas_rechaza_fechas_repetidas(tmp_path):
@@ -119,3 +119,65 @@ def test_pagina_mes_tamano_printful_y_qr_en_su_sitio(fiestas):
     m = calendario.maquetar_celda(celda, fiestas[date(2027, 12, 12)])
     recorte = pagina.crop((round(m.qr.x0), round(m.qr.y0), round(m.qr.x1), round(m.qr.y1)))
     assert recorte.tobytes() == calendario.imagen_qr(URL).tobytes()
+
+
+def test_medidas_del_panel_y_la_cuadricula():
+    alto_panel = calendario.PANEL[3] - calendario.PANEL[1]
+    assert 0.38 <= alto_panel / calendario.ALTO <= 0.42
+    alto_fila = (calendario.Y_FIN_REJILLA - calendario.Y_REJILLA) / 6
+    assert alto_fila >= 0.95 * 300
+    assert calendario.PANEL[3] <= calendario.CORTE[3]  # el panel no se sale del corte
+
+
+def test_logo_bajo_la_cuadricula_y_en_zona_segura():
+    logo = calendario.caja_logo()
+    x0, y0, x1, y1 = calendario.SEGURO
+    assert logo.dentro_de(calendario.Caja(x0, y0, x1, y1))
+    assert logo.y0 > calendario.Y_PIE > calendario.Y_FIN_REJILLA
+    assert logo.x1 - logo.x0 >= 1.1 * 300
+    assert abs((logo.x0 + logo.x1) / 2 - (calendario.X0 + calendario.X1) / 2) <= 1
+    assert calendario.LOGO.exists()
+
+
+def test_icono_audifonos():
+    icono = calendario.icono_audifonos(35)
+    assert icono.size == (35, 35) and icono.mode == "RGBA"
+    alfa = icono.getchannel("A")
+    assert alfa.getextrema() == (0, 255)
+    # Dos orejeras abajo y hueco en medio.
+    assert alfa.getpixel((4, 30)) > 200 and alfa.getpixel((30, 30)) > 200 and alfa.getpixel((17, 30)) == 0
+
+
+def test_qr_y_leyenda_tamanos_minimos(fiestas):
+    celda = dict(calendario.celdas_mes(2027, 5))[2]  # mayo tiene 6 filas
+    m = calendario.maquetar_celda(celda, fiestas[date(2027, 5, 2)])
+    simbolo = m.qr.x1 - m.qr.x0 - 2 * calendario.ZONA_SILENCIO * calendario.PX_MODULO
+    assert simbolo >= 0.6 * 300
+    assert celda.y1 - celda.y0 >= 0.95 * 300
+    assert m.tamano_etiqueta >= 29  # ≈ 7 pt
+
+
+def test_domingos_con_santo_llevan_el_domingo_y_el_qr(fiestas):
+    for d, etiqueta in [
+        (date(2027, 5, 2), "VI Domingo de Pascua"),
+        (date(2027, 7, 25), "XVII Domingo del T. Ordinario"),
+        (date(2027, 9, 5), "XXIII Domingo del T. Ordinario"),
+        (date(2027, 10, 17), "XXIX Domingo del T. Ordinario"),
+    ]:
+        assert d.weekday() == 6
+        assert fiestas[d].etiqueta == etiqueta and fiestas[d].rango == "T" and fiestas[d].qr
+
+
+def test_qr_impreso_se_decodifica(fiestas):
+    cv2 = pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    pagina = calendario.pagina_mes(2027, 5, None, fiestas)
+    detector = cv2.QRCodeDetector()
+    for dia, celda in calendario.celdas_mes(2027, 5):
+        f = fiestas.get(date(2027, 5, dia)) if dia else None
+        if f is None or not f.qr:
+            continue
+        m = calendario.maquetar_celda(celda, f)
+        recorte = pagina.crop((round(m.qr.x0) - 6, round(m.qr.y0) - 6, round(m.qr.x1) + 6, round(m.qr.y1) + 6))
+        texto, _, _ = detector.detectAndDecode(np.array(recorte.convert("L")))
+        assert texto == f.url, dia

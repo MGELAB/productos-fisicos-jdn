@@ -1,0 +1,104 @@
+{
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). fin_arte: fracción de la altura del original (tras «recorte») donde termina el arte esencial; lo de debajo es fondo y puede quedar bajo el panel de la cuadrícula. fondo: cómo se extiende el fondo fuera de la ilustración (reflejo | degradado | color). desenfoque y fundido en px de la página. tamano: medidas del original, para comprobar que es el archivo correcto. Los archivos de arte no están en el repo.",
+  "ilustraciones": [
+    {
+      "mes": 1,
+      "archivo": "juan_diego.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.72,
+      "fondo": "reflejo",
+      "notas": "Rosas desenfocadas en primer plano hasta abajo; el arte esencial (manos y rosas nítidas) acaba hacia el 72 %."
+    },
+    {
+      "mes": 2,
+      "archivo": "guadalupe13.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.85,
+      "fondo": "reflejo",
+      "notas": "Sin zona libre: el manto llega hasta abajo. Se reduce mucho y se extienden los laterales."
+    },
+    {
+      "mes": 3,
+      "archivo": "patrona_de_america.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.7,
+      "fondo": "reflejo",
+      "notas": "Rasterizado del PDF. Bruma blanca y franja turquesa bajo el lazo."
+    },
+    {
+      "mes": 4,
+      "archivo": "pequenaovejita.png",
+      "tamano": [3307, 5100],
+      "fin_arte": 0.72,
+      "fondo": "reflejo",
+      "notas": "Suelo gris liso bajo la tilma y el nopal."
+    },
+    {
+      "mes": 5,
+      "archivo": "untitled_artwork.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.71,
+      "fondo": "color",
+      "color": [120, 135, 161],
+      "fundido": 24,
+      "notas": "Rasterizado del PDF. Marco decorativo a los lados hasta el 70 %; debajo, franja azul estrellada. Estirar el marco deja rayas: los laterales van en el azul de la franja inferior, como un cuadro sobre fondo liso."
+    },
+    {
+      "mes": 6,
+      "archivo": "img_6440.jpg",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.7,
+      "fondo": "reflejo",
+      "notas": "Bruma clara bajo las figuras; la firma queda por encima del límite."
+    },
+    {
+      "mes": 7,
+      "archivo": "julio_flordesierto.png",
+      "tamano": [3371, 5171],
+      "recorte": [35, 35, 36, 36],
+      "fin_arte": 0.75,
+      "fondo": "reflejo",
+      "notas": "Trae sangrado propio (se recorta). Fondo oscuro con bokeh bajo el petate."
+    },
+    {
+      "mes": 8,
+      "archivo": "img_6447.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.66,
+      "fondo": "reflejo",
+      "notas": "Camino de tierra bajo los pies."
+    },
+    {
+      "mes": 9,
+      "archivo": "img_1304.png",
+      "tamano": [3300, 5100],
+      "fin_arte": 0.8,
+      "fondo": "reflejo",
+      "notas": "Nubes rosas bajo el manto; la firma (abajo a la derecha) queda bajo el panel."
+    },
+    {
+      "mes": 10,
+      "archivo": "ilustracion_b.png",
+      "tamano": [3300, 3570],
+      "fin_arte": 0.95,
+      "fondo": "reflejo",
+      "notas": "Casi cuadrada: arriba, casi a todo el ancho; fondo extendido abajo."
+    },
+    {
+      "mes": 11,
+      "archivo": "img_6441.png",
+      "tamano": [2116, 3325],
+      "fin_arte": 0.66,
+      "fondo": "reflejo",
+      "notas": "Baja resolución; retrato hasta el borde."
+    },
+    {
+      "mes": 12,
+      "archivo": "ilustracion_a.png",
+      "tamano": [2904, 3142],
+      "fin_arte": 0.92,
+      "fondo": "reflejo",
+      "notas": "Casi cuadrada (pintura clásica): arriba, casi a todo el ancho; fondo extendido abajo."
+    }
+  ]
+}
