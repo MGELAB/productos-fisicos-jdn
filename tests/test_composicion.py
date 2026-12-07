@@ -3,10 +3,11 @@
 import json
 import random
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
@@ -374,6 +375,72 @@ def test_firma_con_color_propio():
     assert img.getpixel((70, 70)) == salida.getpixel((70, 70))  # el original no cambia
 
 
+def papel_con_textura(tamano=(400, 300), semilla=7):
+    """Fondo con manchas (bloques de 6 px de dos tonos de rosa) más grano por píxel, y el trazo
+    oscuro de `papel_con_trazo` en la caja (40, 40)–(160, 100)."""
+    rng = random.Random(semilla)
+    img = Image.new("RGB", tamano)
+    manchas = [rng.random() < 0.4 for _ in range((tamano[0] // 6 + 1) * (tamano[1] // 6 + 1))]
+    fila = tamano[0] // 6 + 1
+    img.putdata(
+        [
+            ((214, 170, 185) if manchas[(y // 6) * fila + x // 6] else (232, 210, 205))[:2]
+            + (200 + rng.randrange(-5, 6),)
+            for y in range(tamano[1])
+            for x in range(tamano[0])
+        ]
+    )
+    ImageDraw.Draw(img).line((50, 90, 90, 50, 150, 90), fill=(120, 90, 80), width=6)
+    return img
+
+
+def test_borrar_firma_quita_el_trazo_y_no_toca_nada_mas():
+    img = papel_con_textura()
+    origen = (40, 40, 160, 100)
+    mascara = composicion.mascara_firma(img, origen)
+    salida = composicion.borrar_firma(img, origen)
+    assert salida.size == img.size
+    # Fuera de la máscara (trazo ensanchado 3 px) no cambia ni un píxel.
+    en_pagina = Image.new("L", img.size, 0)
+    en_pagina.paste(mascara, origen[:2])
+    cambio = ImageChops.difference(salida, img).convert("L").point(lambda v: 255 if v else 0)
+    assert cambio.getbbox() is not None
+    assert ImageChops.subtract(cambio, en_pagina).getbbox() is None
+    # La máscara cubre el trazo con su borde, sin pasar de 3 px más allá.
+    trazo = Image.new("L", img.size, 0)
+    ImageDraw.Draw(trazo).line((50, 90, 90, 50, 150, 90), fill=255, width=6)
+    assert ImageChops.subtract(trazo, en_pagina).getbbox() is None
+    assert ImageChops.subtract(en_pagina, trazo.filter(ImageFilter.MaxFilter(11))).getbbox() is None
+    # El trazo desaparece: bajo él, la luz y los tonos son los del fondo de alrededor.
+    luz_fondo = ImageStat.Stat(img.convert("L"), ImageChops.invert(en_pagina)).mean[0]
+    luz_borrado = ImageStat.Stat(salida.convert("L"), trazo)
+    assert abs(luz_borrado.mean[0] - luz_fondo) < 6
+    assert luz_borrado.extrema[0][0] > 160  # el trazo tenía luz ≈ 98; el fondo, ≥ 180
+    # …y conserva la textura (no es un parche liso): la variación se parece a la del fondo.
+    assert luz_borrado.stddev[0] > 0.5 * ImageStat.Stat(img.convert("L"), ImageChops.invert(en_pagina)).stddev[0]
+    # Sin `borrar_origen`, `aplicar_firma` deja el original; con él, también lo borra.
+    firma = composicion.Firma(origen=origen, destino=(220, 180))
+    assert composicion.aplicar_firma(img, firma).getpixel((70, 70)) == img.getpixel((70, 70))
+    borrada = composicion.aplicar_firma(img, replace(firma, borrar_origen=True))
+    assert borrada.crop(origen).tobytes() == salida.crop(origen).tobytes()
+
+
+def test_componer_borra_la_firma_original():
+    img = papel_con_textura((330, 510))
+    firma = composicion.Firma(origen=(40, 40, 160, 100), destino=(150, 350), borrar_origen=True)
+    config = composicion.Arte(archivo="f.png", fin_arte=0.7, firma=firma)
+    pagina, col = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    esperado, _ = composicion.componer(
+        composicion.borrar_firma(img, firma.origen), replace(config, firma=None), LIENZO, calendario.CORTE
+    )
+    # En la zona de origen, la página es la del original ya borrado (sin rastro del trazo).
+    caja = tuple(
+        round(v)
+        for v in (col.x + 40 * col.escala, col.y + 40 * col.escala, col.x + 160 * col.escala, col.y + 100 * col.escala)
+    )
+    assert pagina.crop(caja).tobytes() == esperado.crop(caja).tobytes()
+
+
 def test_firma_rechaza_errores():
     for malo in (
         {"origen": (10, 10, 5, 20)},
@@ -428,5 +495,6 @@ def test_la_firma_de_septiembre_queda_a_la_vista(artes, fiestas):
     assert pagina_x1 <= calendario.SEGURO[2]
     assert pagina_y_trazo <= e.geometria.panel[1] - 30
     assert 0.75 <= f.escala <= 1
+    assert f.borrar_origen  # la original asomaría partida bajo el panel: se borra de su sitio
     # Clara para leerse sobre el cielo azul verdoso (cliente: «ponla más clara para que se lea»).
     assert f.color is not None and min(f.color) >= 225

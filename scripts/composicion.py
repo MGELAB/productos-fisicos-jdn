@@ -16,7 +16,8 @@ arte abajo (tras el panel y en sus bordes) se rellena en espejo del borde inferi
 Si el artista pintó un velo para la cuadrícula (`velo`), el panel lo tapa entero (ver calendario.py).
 
 Si la firma del artista queda bajo el panel, `firma` la copia (solo el trazo, como capa con
-transparencia) a otra zona del fondo que sí queda a la vista (ver `aplicar_firma`).
+transparencia) a otra zona del fondo que sí queda a la vista (ver `aplicar_firma`); con
+`borrar_origen`, además la borra de su sitio (ver `borrar_firma`).
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ class Firma:
     # Color RGB del trazo copiado; None: el del trazo original. Sirve para aclararlo cuando el
     # fondo de destino es más oscuro que el papel de origen (septiembre: trazo crema sobre cielo).
     color: tuple[int, int, int] | None = None
+    # Borra el trazo original de su sitio (septiembre: asomaba partido bajo el panel, duplicado).
+    borrar_origen: bool = False
 
     def __post_init__(self) -> None:
         x0, y0, x1, y1 = self.origen
@@ -125,7 +128,13 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
 
 def _leer_firma(e: dict) -> Firma:
     color = tuple(e["color"]) if e.get("color") else None
-    return Firma(origen=tuple(e["origen"]), destino=tuple(e["destino"]), escala=e.get("escala", 1.0), color=color)
+    return Firma(
+        origen=tuple(e["origen"]),
+        destino=tuple(e["destino"]),
+        escala=e.get("escala", 1.0),
+        color=color,
+        borrar_origen=e.get("borrar_origen", False),
+    )
 
 
 # ---------------------------------------------------------------- firma
@@ -170,9 +179,82 @@ def capa_firma(
     return capa
 
 
+DILATAR_BORRADO = 3  # px que se ensancha el trazo al borrarlo: cubre su borde antialias y el halo
+
+
+def mascara_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Image:
+    """Máscara (L, 0/255, del tamaño de la caja `origen`) del trazo que extrae `capa_firma`,
+    ensanchada `DILATAR_BORRADO` px: lo único que `borrar_firma` repinta."""
+    alfa = capa_firma(img, origen).getchannel("A")
+    return alfa.point(lambda v: 255 if v else 0).filter(ImageFilter.MaxFilter(2 * DILATAR_BORRADO + 1))
+
+
+def _membrana(dif: Image.Image, mascara: Image.Image) -> Image.Image:
+    """Rellena la máscara de `dif` interpolando suavemente sus valores del borde (difusión de
+    gruesa a fina); fuera de la máscara no cambia nada."""
+    fuera = ImageChops.invert(mascara)
+    anillo = ImageChops.multiply(fuera, mascara.filter(ImageFilter.MaxFilter(5)))
+    cur = dif.copy()
+    cur.paste(
+        tuple(round(c) for c in ImageStat.Stat(dif, anillo).mean), mascara.getbbox(), mascara.crop(mascara.getbbox())
+    )
+    for radio, veces in ((16, 20), (8, 30), (4, 40), (2, 60), (1, 80)):
+        for _ in range(veces):
+            cur.paste(cur.filter(ImageFilter.GaussianBlur(radio)), (0, 0), mascara)
+    return cur
+
+
+def _fuente_de_relleno(img: Image.Image, caja: tuple[int, int, int, int], mascara: Image.Image) -> tuple[int, int]:
+    """Desplazamiento (dx, dy) de la zona vecina, del mismo tamaño que `caja`, cuyo fondo más se
+    parece al de alrededor del trazo, sin tocar el trazo (ni a 8 px de él)."""
+    x0, y0, x1, y1 = caja
+    ancho, alto = x1 - x0, y1 - y0
+    zona = img.crop(caja)
+    anillo = ImageChops.subtract(mascara.filter(ImageFilter.MaxFilter(9)), mascara)
+    ancha = mascara.filter(ImageFilter.MaxFilter(17))
+
+    def coste(dx: int, dy: int) -> float | None:
+        if x0 + dx < 0 or y0 + dy < 0 or x1 + dx > img.width or y1 + dy > img.height:
+            return None
+        if abs(dx) < ancho and abs(dy) < alto:
+            movida = Image.new("L", mascara.size, 0)
+            movida.paste(ancha, (-dx, -dy))
+            if ImageChops.multiply(movida, ancha).getbbox() is not None:
+                return None
+        fuente = img.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+        return sum(v * v for v in ImageStat.Stat(ImageChops.difference(zona, fuente), anillo).rms)
+
+    def mejor(candidatos):
+        costes = [(c, d) for d in candidatos if (c := coste(*d)) is not None]
+        if not costes:
+            raise ValueError(f"firma: no hay fondo vecino libre para borrar {caja}")
+        return min(costes)[1]
+
+    dx, dy = mejor((dx, dy) for dy in range(-2 * alto, 2 * alto + 1, 8) for dx in range(-ancho, ancho + 1, 8))
+    return mejor((dx + i, dy + j) for j in range(-6, 7, 2) for i in range(-6, 7, 2))
+
+
+def borrar_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Image:
+    """Copia del original sin el trazo de la firma de la caja `origen`. Solo se repintan los píxeles
+    de `mascara_firma`: con la textura de una zona vecina sin trazo (la que mejor encaja con el fondo
+    de alrededor) más una corrección suave que la empalma, sin costura, con el borde de la máscara
+    (clonado con ajuste de color, tipo Poisson). Ningún píxel fuera de la máscara cambia."""
+    mascara = mascara_firma(img, origen)
+    rgb = img.convert("RGB")
+    dx, dy = _fuente_de_relleno(rgb, origen, mascara)
+    zona = rgb.crop(origen)
+    fuente = rgb.crop((origen[0] + dx, origen[1] + dy, origen[2] + dx, origen[3] + dy))
+    correccion = _membrana(ImageChops.subtract(zona, fuente, 1.0, 128), mascara)
+    relleno = ImageChops.add(fuente, correccion, 1.0, -128)
+    salida = rgb.copy()
+    salida.paste(relleno, origen[:2], mascara)
+    return salida
+
+
 def aplicar_firma(img: Image.Image, firma: Firma) -> Image.Image:
-    """Copia del original con la firma de `firma.origen` repetida, escalada, en `firma.destino`.
-    Solo cambian los píxeles bajo el trazo; el original no se toca."""
+    """Copia del original con la firma de `firma.origen` repetida, escalada, en `firma.destino`
+    (y, con `borrar_origen`, borrada de su sitio). Solo cambian los píxeles bajo el trazo copiado
+    (y bajo el borrado); el original no se toca."""
     capa = capa_firma(img, firma.origen, firma.color)
     if firma.escala != 1:
         tam = (round(capa.width * firma.escala), round(capa.height * firma.escala))
@@ -180,9 +262,16 @@ def aplicar_firma(img: Image.Image, firma: Firma) -> Image.Image:
     x, y = firma.destino
     if x < 0 or y < 0 or x + capa.width > img.width or y + capa.height > img.height:
         raise ValueError(f"firma: el destino {firma.destino} se sale de la ilustración")
-    salida = img.convert("RGB")
+    salida = borrar_firma(img, firma.origen) if firma.borrar_origen else img.convert("RGB")
     salida.paste(capa.convert("RGB"), (x, y), capa.getchannel("A"))
     return salida
+
+
+def sin_firma_original(img: Image.Image, config: Arte) -> Image.Image:
+    """El original, sin su firma si la configuración pide borrarla de su sitio."""
+    if config.firma is not None and config.firma.borrar_origen:
+        return borrar_firma(img, config.firma.origen)
+    return img
 
 
 @dataclass(frozen=True)
@@ -419,7 +508,7 @@ def componer(
     desplazamiento: int = 0,
 ) -> tuple[Image.Image, Colocacion]:
     col = colocar_arte(img.size, config, corte, desplazamiento)
-    arte = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
+    arte = sin_firma_original(img, config).resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
     pagina = rellenar(arte, col, lienzo)
     if config.firma is not None:
         _pegar_firma(pagina, img, config.firma, col)
@@ -452,7 +541,7 @@ def franja_bajo_panel(
         baja = colocar_arte(img.size, config, corte)
     else:
         return None
-    arte = img.resize((baja.ancho, baja.alto), Image.Resampling.LANCZOS)
+    arte = sin_firma_original(img, config).resize((baja.ancho, baja.alto), Image.Resampling.LANCZOS)
     return rellenar(arte, baja, lienzo)
 
 

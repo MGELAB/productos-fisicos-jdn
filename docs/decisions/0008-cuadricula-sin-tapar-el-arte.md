@@ -214,3 +214,9 @@ aparezca el diseño mismo del ilustrador para que haga sentido.»
   línea de corte; ya se veía en las franjas laterales y ahora también bajo el panel.
 - Los 61 QR se decodifican en los PNG finales (ventana de 240 px ampliada ×3, opencv).
   Septiembre sigue pesando ≈ 31 MB aun con la máxima compresión.
+- **Firma original de septiembre borrada** (cliente: «subir solo la firma»): `"borrar_origen": true`
+  en `firma` repinta solo el trazo original (la máscara de `capa_firma`, ensanchada 3 px) con la
+  nube rosa de una zona vecina (28 px a la derecha, 142 px arriba; la que mejor encaja con el fondo
+  de alrededor), empalmada con una corrección suave tipo Poisson (`borrar_firma`, solo Pillow:
+  opencv no está en `requirements.txt`). Ningún píxel fuera de la máscara cambia; bajo el panel ya
+  no asoma la firma partida y solo queda la copia en crema.

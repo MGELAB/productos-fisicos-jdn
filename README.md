@@ -67,7 +67,7 @@ noviembre, cuyo arte llega hasta abajo, y septiembre, que tapa la punta de un ra
 entrada en ese archivo; sin ella se trata entera como arte esencial. Si la firma del artista queda
 bajo el panel, `firma` (caja `origen`, `destino` y `escala`, en px del original; `color`
 opcional) copia solo su trazo a una zona visible del fondo; hoy solo la usa septiembre, en
-crema. Los PNG que pasen de 29 MB se vuelven a guardar con la máxima compresión sin pérdida; si aun así pasan, la salida lo avisa
+crema, con `borrar_origen` (borra la firma de su sitio rellenando solo su trazo con el fondo vecino). Los PNG que pasen de 29 MB se vuelven a guardar con la máxima compresión sin pérdida; si aun así pasan, la salida lo avisa
 (hoy septiembre, ≈ 31 MB).
 
 La portada es arte final del cliente (logo, título y créditos ya puestos): la entrada
