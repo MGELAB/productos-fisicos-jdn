@@ -7,13 +7,16 @@ guillotina, se rellena reflejando en espejo los bordes de la propia ilustración
 Las casi cuadradas (que no llegan al alto del corte) van arriba a todo el ancho del corte y,
 debajo, se continúa el color de su borde inferior: esa zona queda tras el panel de la cuadrícula.
 
-`fin_arte` (scripts/arte-2027.json) marca dónde termina el arte esencial; los tests comprueban
-que el panel no lo tapa o que la entrada explica en `bajo_panel` qué queda debajo.
+`inicio_arte` y `fin_arte` (scripts/arte-2027.json) marcan dónde empieza y dónde termina el arte
+esencial. Si el panel de la cuadrícula taparía el final, la ilustración puede subir (misma escala)
+hasta dejar `inicio_arte` a un respiro del corte: arriba solo se pierde fondo, y lo que queda sin
+arte abajo (tras el panel y en sus bordes) se rellena en espejo del borde inferior.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,15 +27,18 @@ from PIL import Image, ImageFilter, ImageOps
 class Arte:
     archivo: str
     fin_arte: float
+    inicio_arte: float = 0.0  # dónde empieza el arte esencial; lo de arriba es fondo que puede perderse
     recorte: tuple[int, int, int, int] = (0, 0, 0, 0)  # sangrado propio del original: izq, arriba, der, abajo
     tamano: tuple[int, int] | None = None  # tamaño del original, para comprobarlo y para los tests
     mes: int | None = None
-    bajo_panel: str = ""  # qué parte del arte queda bajo el panel, si fin_arte baja más que él
+    bajo_panel: str = ""  # qué arte (no fondo) queda bajo el panel aunque se respete fin_arte, o por qué
     notas: str = ""
 
     def __post_init__(self) -> None:
         if not 0 < self.fin_arte <= 1:
             raise ValueError(f"{self.archivo}: fin_arte debe estar entre 0 y 1")
+        if not 0 <= self.inicio_arte < self.fin_arte:
+            raise ValueError(f"{self.archivo}: inicio_arte debe estar entre 0 y fin_arte")
         if any(r < 0 for r in self.recorte):
             raise ValueError(f"{self.archivo}: recorte negativo")
 
@@ -56,6 +62,7 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
         a = Arte(
             archivo=e["archivo"],
             fin_arte=e["fin_arte"],
+            inicio_arte=e.get("inicio_arte", 0.0),
             recorte=tuple(e.get("recorte", (0, 0, 0, 0))),
             tamano=tuple(e["tamano"]) if e.get("tamano") else None,
             mes=e.get("mes"),
@@ -132,10 +139,16 @@ class Colocacion:
     fin_arte: float
     util: tuple[float, float, float, float]  # caja en la página de la parte útil (sin sangrado propio)
     modo: str = CUBRIR  # cubrir: tapa todo el corte | arriba: a todo el ancho, pegada arriba
+    inicio_arte: float = 0.0
+    desplazamiento: int = 0  # px que se subió la ilustración (ya descontados de y y util)
 
     @property
     def y_fin_arte(self) -> float:
         return self.util[1] + self.fin_arte * (self.util[3] - self.util[1])
+
+    @property
+    def y_inicio_arte(self) -> float:
+        return self.util[1] + self.inicio_arte * (self.util[3] - self.util[1])
 
     @property
     def dpi(self) -> float:
@@ -152,11 +165,14 @@ def colocar(
     corte: tuple[int, int, int, int],
     fin_arte: float = 1.0,
     recorte: tuple[int, int, int, int] = (0, 0, 0, 0),
+    inicio_arte: float = 0.0,
+    desplazamiento: int = 0,
 ) -> Colocacion:
     """Escala uniforme y posición para que la parte útil del original cubra el corte, centrada.
 
     Si a todo el ancho del corte se queda lejos del alto (ilustraciones casi cuadradas), va a todo
-    el ancho y pegada arriba (modo «arriba»)."""
+    el ancho y pegada arriba (modo «arriba»). `desplazamiento` sube la ilustración esos px sin
+    cambiar la escala (ver `desplazamiento_maximo`)."""
     ancho, alto = tamano
     izq, arriba, der, abajo = recorte
     uw, uh = ancho - izq - der, alto - arriba - abajo
@@ -175,8 +191,19 @@ def colocar(
         cubre_x = util[0] <= x0 and util[2] >= x1
         cubre_y = util[1] <= y0 and (util[3] >= y1 or modo == ARRIBA)
         if cubre_x and cubre_y:
-            return Colocacion(x, y, w, h, escala, fin_arte, util, modo)
+            d = desplazamiento
+            util = (util[0], util[1] - d, util[2], util[3] - d)
+            return Colocacion(x, y - d, w, h, escala, fin_arte, util, modo, inicio_arte, d)
         escala *= 1.0002  # el redondeo dejó 1 px sin cubrir
+
+
+def desplazamiento_maximo(col: Colocacion, corte: tuple[int, int, int, int], respiro: float) -> int:
+    """Cuánto puede subir la ilustración: hasta que su arte esencial (`inicio_arte`) quede a
+    `respiro` (fracción del alto del corte) del borde superior del corte. Las casi cuadradas no suben."""
+    if col.modo != CUBRIR:
+        return 0
+    limite = corte[1] + respiro * (corte[3] - corte[1])
+    return max(0, math.floor(col.y_inicio_arte - limite))
 
 
 # ---------------------------------------------------------------- sangrado
@@ -244,9 +271,20 @@ def abrir_arte(ruta: Path, config: Arte) -> Image.Image:
         return img.convert("RGB")
 
 
+def colocar_arte(
+    tamano: tuple[int, int], config: Arte, corte: tuple[int, int, int, int], desplazamiento: int = 0
+) -> Colocacion:
+    """`colocar` con los datos de la configuración de la ilustración."""
+    return colocar(tamano, corte, config.fin_arte, config.recorte, config.inicio_arte, desplazamiento)
+
+
 def componer(
-    img: Image.Image, config: Arte, lienzo: tuple[int, int], corte: tuple[int, int, int, int]
+    img: Image.Image,
+    config: Arte,
+    lienzo: tuple[int, int],
+    corte: tuple[int, int, int, int],
+    desplazamiento: int = 0,
 ) -> tuple[Image.Image, Colocacion]:
-    col = colocar(img.size, corte, config.fin_arte, config.recorte)
+    col = colocar_arte(img.size, config, corte, desplazamiento)
     arte = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
     return rellenar(arte, col, lienzo), col

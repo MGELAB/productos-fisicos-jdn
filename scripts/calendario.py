@@ -10,10 +10,11 @@ Ilustración de cada mes: la que `scripts/arte-2027.json` asigna a ese mes (camp
 entrada «portada» de arte-2027.json (solo se recorta, sin dibujar encima); si no está, 00-portada.*.
 Las que falten se dejan con fondo liso para poder revisar el diseño.
 
-La ilustración ocupa la página completa: cubre la línea de corte sin reducirse ni recortarse, y el
-sangrado se rellena en espejo de sus bordes (ver composicion.py). Encima, abajo, un panel crema
-compacto con la cuadrícula (≤ 32 % del alto del corte), sobre el fondo que los artistas dejaron
-para ella. Debajo de la cuadrícula va el logo de JDN.
+La ilustración ocupa la página completa: cubre la línea de corte sin reducirse, y el sangrado se
+rellena en espejo de sus bordes (ver composicion.py). Encima, abajo y a sangre, un panel crema con la
+cuadrícula, lo más bajo posible y sin tapar el arte esencial: cada mes elige su disposición (título
+en las celdas vacías, última semana en celdas partidas «23/30», ilustración subida unos px; ver
+`elegir_disposicion`).
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ from __future__ import annotations
 import argparse
 import calendar
 import json
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
@@ -38,76 +40,107 @@ CORTE = (234, 74, 3539, 5177)
 # Nada importante fuera de este margen.
 SEGURO = (289, 281, 3483, 5090)
 
-# Panel crema de la cuadrícula, abajo y opaco (el texto pequeño necesita fondo limpio). Su parte
-# de abajo es fija; su borde superior depende de las filas del mes (ver `geometria`).
+# Panel crema de la cuadrícula, opaco (el texto pequeño necesita fondo limpio) y a sangre por abajo:
+# así no queda bajo él una franja de arte que la guillotina pudiera dejar a medias. Su borde
+# superior depende de las filas del mes (ver `geometria`).
 PANEL_X = (269, 3503)
-PANEL_FONDO = 5110
-RADIO_PANEL = 56
-ALTO_PANEL_MAX = 0.32  # fracción del alto del corte
+RADIO_PANEL = 48
 
-MARGEN_X = 30
-X0, X1 = SEGURO[0] + MARGEN_X, SEGURO[2] - MARGEN_X
-# Filas: 210 px (0.70″) en los meses de 6 semanas; en los de 5, algo más altas y el panel más bajo.
-ALTO_FILA = {4: 218, 5: 218, 6: 210}
-TAM_TITULO = 80
-TAM_CABECERA = 36
+X0, X1 = SEGURO[0] + 10, SEGURO[2] - 10
+Y_FIN_REJILLA = SEGURO[3] - 2
+
+# Encabezado: título y, en la misma línea, el pie «Escanea…»; debajo DOM…SÁB.
+TAM_TITULO = 64
+TAM_CABECERA = 28
 TAM_PIE = 28  # ≈ 6.7 pt
-# Logo de JDN centrado bajo la cuadrícula: 0.9″ de ancho, dentro de la zona segura.
-LOGO = Path(__file__).resolve().parents[1] / "assets/marca/jdn-logo-color.png"
-ANCHO_LOGO = 270
-ALTO_LOGO = round(870 * ANCHO_LOGO / 1588)
-Y_LOGO = SEGURO[3] - 2 - ALTO_LOGO
-Y_PIE = Y_LOGO - 22  # centro de la línea «Escanea…»
-Y_FIN_REJILLA = Y_PIE - 25
+MARGEN_SUP = 16
+ALTO_MAYUS_TITULO = round(TAM_TITULO * 0.73)
+SEP_TITULO_CABECERA = 32  # de la línea base del título al centro de DOM…SÁB
+MEDIA_CABECERA = 14
+SEP_CABECERA_LINEA = 18
+SEP_LINEA_REJILLA = 6
+ENCABEZADO_SIN_TITULO = MARGEN_SUP + MEDIA_CABECERA + SEP_CABECERA_LINEA + SEP_LINEA_REJILLA
+ENCABEZADO = MARGEN_SUP + ALTO_MAYUS_TITULO + SEP_TITULO_CABECERA + SEP_CABECERA_LINEA + SEP_LINEA_REJILLA
+MIN_VACIAS_TITULO = 3  # celdas vacías al inicio del mes para llevar ahí el título
 
 # QR a 5 px por módulo y 2 módulos de zona de silencio en blanco. Con URLs de Spotify (versión 4,
-# 33 módulos) el símbolo mide 165 px y, con la zona de silencio, 185 px (0.62″).
+# 33 módulos) el símbolo mide 165 px y, con la zona de silencio, 185 px (0.62″). Fija el alto de fila.
 PX_MODULO = 5
 ZONA_SILENCIO = 2
-RELLENO_CELDA = 10
-MARGEN_QR = 6  # el QR se acerca más al borde de la celda que el texto
-TAM_ICONO = 34  # audífonos, a la izquierda del QR
-TAM_ETIQUETA = (32, 31, 30, 29, 28, 27)  # px a 300 DPI; 27 px ≈ 6.5 pt
+LADO_QR = (33 + 2 * ZONA_SILENCIO) * PX_MODULO
+MARGEN_QR = 3
+ALTO_FILA = LADO_QR + 2 * MARGEN_QR  # 191 px (0.64″)
+RELLENO_CELDA = 8
+TAM_ICONO = 30  # audífonos, a la izquierda del QR
+TAM_ETIQUETA = (30, 29, 28, 27)  # px a 300 DPI; 27 px ≈ 6.5 pt
 TAM_ETIQUETA_MIN = TAM_ETIQUETA[-1]
-TAM_NUMERO = 50
+TAM_NUMERO = 44
+TAM_NUMERO_PARTIDA = 36
 MAX_LINEAS_CON_QR = 4  # columna estrecha a la izquierda del QR
 MAX_LINEAS_SIN_QR = 3
+MAX_LINEAS_PARTIDA = 2
+# Celda partida con QR en los dos días: números y etiquetas arriba, los dos QR debajo, lado a lado.
+ALTO_FILA_DOBLE = RELLENO_CELDA + 2 * round(TAM_ETIQUETA[0] * 1.18) + 4 + LADO_QR + MARGEN_QR
+
+HOLGURA_ARTE = 8  # px mínimos entre el final del arte esencial y el panel
+RESPIRO_ARRIBA = 0.012  # al subir la ilustración, aire mínimo sobre su arte esencial (fracción del corte, ≈ 61 px)
+
+
+@dataclass(frozen=True)
+class Disposicion:
+    """Cómo se compone un mes para que el panel no tape el arte (de menos a más intrusivo)."""
+
+    titulo_en_celdas: bool = False  # el título va en las celdas vacías del inicio del mes
+    partir: bool = False  # la última semana va en celdas partidas «23/30» con la anterior
+    desplazamiento: int = 0  # px que sube la ilustración (misma escala)
+
+
+NORMAL = Disposicion()
 
 
 @dataclass(frozen=True)
 class Geometria:
-    """Posiciones verticales del panel de un mes (depende de cuántas semanas tiene)."""
+    """Posiciones verticales del panel de un mes."""
 
-    filas: int
+    altos: tuple[float, ...]  # alto de cada fila
     panel: tuple[int, int, int, int]
-    y_titulo: int  # línea base del título
+    y_titulo: int | None  # línea base del título; None si va en las celdas vacías
     y_cabecera: int  # centro de DOM…SÁB
     y_rejilla: int
     y_fin_rejilla: int
 
     @property
-    def alto_fila(self) -> float:
-        return (self.y_fin_rejilla - self.y_rejilla) / self.filas
+    def filas(self) -> int:
+        return len(self.altos)
+
+    def y_fila(self, i: int) -> float:
+        return self.y_rejilla + sum(self.altos[:i])
 
     @property
     def fraccion_corte(self) -> float:
         """Alto del panel dentro del corte, como fracción del alto del corte."""
-        return (min(self.panel[3], CORTE[3]) - self.panel[1]) / (CORTE[3] - CORTE[1])
+        return (CORTE[3] - self.panel[1]) / (CORTE[3] - CORTE[1])
 
 
 @cache
-def geometria(filas: int) -> Geometria:
-    y_rejilla = Y_FIN_REJILLA - filas * ALTO_FILA[filas]
-    y_cabecera = y_rejilla - 33
-    y_titulo = y_cabecera - 38
-    arriba = y_titulo - round(TAM_TITULO * 0.73) - 20
-    return Geometria(
-        filas, (PANEL_X[0], arriba, PANEL_X[1], PANEL_FONDO), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA
-    )
-
-
-def geometria_mes(anio: int, mes: int, empieza_domingo: bool = True) -> Geometria:
-    return geometria(len(semanas(anio, mes, empieza_domingo)))
+def geometria(altos: tuple[float, ...], titulo_en_celdas: bool = False, tope: float | None = None) -> Geometria:
+    """Panel pegado abajo con filas de `altos`. Si `tope` (fin de una ilustración casi cuadrada)
+    queda por encima, el panel sube hasta él y las filas crecen, para no dejar hueco entre ambos."""
+    encabezado = ENCABEZADO_SIN_TITULO if titulo_en_celdas else ENCABEZADO
+    arriba = Y_FIN_REJILLA - sum(altos) - encabezado
+    if tope is not None and tope < arriba:
+        arriba = math.ceil(tope)
+        k = (Y_FIN_REJILLA - arriba - encabezado) / sum(altos)
+        altos = tuple(a * k for a in altos)
+    arriba = math.floor(arriba)
+    y_rejilla = arriba + encabezado
+    if titulo_en_celdas:
+        y_titulo, y_cabecera = None, arriba + MARGEN_SUP + MEDIA_CABECERA
+    else:
+        y_titulo = arriba + MARGEN_SUP + ALTO_MAYUS_TITULO
+        y_cabecera = y_titulo + SEP_TITULO_CABECERA
+    altos = tuple(a * (Y_FIN_REJILLA - y_rejilla) / sum(altos) for a in altos)
+    return Geometria(altos, (PANEL_X[0], arriba, PANEL_X[1], ALTO), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA)
 
 
 MESES = [
@@ -268,15 +301,33 @@ class Caja:
 
 
 @dataclass
-class MaquetaCelda:
+class MaquetaDia:
+    """Dónde va cada cosa de un día: en su celda o en su mitad de una celda partida (`zona`)."""
+
+    zona: Caja
     numero: Caja
     qr: Caja | None
-    leyenda: Caja | None
+    leyenda: Caja | None  # audífonos
     etiqueta: Caja | None
     lineas: list[str]
     lineas_nota: int
     tamano_etiqueta: int
     cabe: bool
+
+
+MaquetaCelda = MaquetaDia
+
+
+@dataclass
+class MaquetaPartida:
+    """Celda partida «23/30»: dos días de la misma columna en una sola celda."""
+
+    dias: tuple[MaquetaDia, MaquetaDia]
+    separador: tuple[float, float, float, float]
+
+    @property
+    def cabe(self) -> bool:
+        return all(d.cabe for d in self.dias)
 
 
 def partir_lineas(texto: str, ancho: float, f: ImageFont.FreeTypeFont) -> list[str]:
@@ -302,7 +353,27 @@ def interlineado(tamano: int) -> int:
     return round(tamano * 1.18)
 
 
-def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] = TAM_ETIQUETA) -> MaquetaCelda:
+def _texto_etiqueta(
+    fiesta: Fiesta, ancho: float, alto_disponible: float, max_lineas: int, tamanos: tuple[int, ...]
+) -> tuple[list[str], int, int, float, bool]:
+    """Etiqueta (y nota) partida en líneas con el mayor tamaño de `tamanos` que cabe."""
+    for tamano in tamanos:
+        f, f_nota = fuente(estilo_etiqueta(fiesta.rango), tamano), fuente("texto_cursiva", tamano)
+        lineas = partir_lineas(fiesta.etiqueta, ancho, f)
+        nota = partir_lineas(fiesta.nota, ancho, f_nota) if fiesta.nota else []
+        alto = interlineado(tamano) * (len(lineas) + len(nota))
+        cabe = (
+            alto <= alto_disponible
+            and len(lineas) + len(nota) <= max_lineas
+            and all(f.getlength(linea) <= ancho for linea in lineas)
+            and all(f_nota.getlength(linea) <= ancho for linea in nota)
+        )
+        if cabe:
+            break
+    return lineas + nota, len(nota), tamano, alto, cabe
+
+
+def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] = TAM_ETIQUETA) -> MaquetaDia:
     """Coloca número, QR, audífonos y etiqueta dentro de la celda.
 
     Con QR: el QR a la derecha, los audífonos a su izquierda a la altura del número, y número y
@@ -314,7 +385,7 @@ def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] 
     alto_num = f_num.getbbox("28")[3]
     numero = Caja(celda.x0 + p + 2, celda.y0 + p, celda.x0 + p + 2 + f_num.getlength("28"), celda.y0 + p + alto_num)
     if fiesta is None:
-        return MaquetaCelda(numero, None, None, None, [], 0, 0, True)
+        return MaquetaDia(celda, numero, None, None, None, [], 0, 0, True)
 
     qr = leyenda = None
     x_fin_texto = celda.x1 - p
@@ -322,36 +393,158 @@ def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] 
     if fiesta.qr:
         lado = lado_qr(fiesta.url)
         qr = Caja(celda.x1 - MARGEN_QR - lado, celda.y0 + MARGEN_QR, celda.x1 - MARGEN_QR, celda.y0 + MARGEN_QR + lado)
-        y_icono = celda.y0 + p + 2
+        y_icono = celda.y0 + p + 4
         leyenda = Caja(qr.x0 - 4 - TAM_ICONO, y_icono, qr.x0 - 4, y_icono + TAM_ICONO)
         x_fin_texto = qr.x0 - 7
         max_lineas = MAX_LINEAS_CON_QR
-    y_texto = max(numero.y1, leyenda.y1 if leyenda else 0) + 8
-
+    y_texto = max(numero.y1, leyenda.y1 if leyenda else 0) + 6
     ancho = x_fin_texto - (celda.x0 + p)
-    alto_disponible = celda.y1 - p - y_texto
-    for tamano in tamanos:
-        f = fuente(estilo_etiqueta(fiesta.rango), tamano)
-        lineas = partir_lineas(fiesta.etiqueta, ancho, f)
-        nota = partir_lineas(fiesta.nota, ancho, fuente("texto_cursiva", tamano)) if fiesta.nota else []
-        alto = interlineado(tamano) * (len(lineas) + len(nota))
-        cabe = (
-            alto <= alto_disponible
-            and len(lineas) + len(nota) <= max_lineas
-            and all(f.getlength(linea) <= ancho for linea in lineas)
-            and all(fuente("texto_cursiva", tamano).getlength(linea) <= ancho for linea in nota)
-        )
-        if cabe:
-            break
+    lineas, n_nota, tamano, alto, cabe = _texto_etiqueta(fiesta, ancho, celda.y1 - p - y_texto, max_lineas, tamanos)
     etiqueta = Caja(celda.x0 + p, y_texto, x_fin_texto, y_texto + alto)
-    return MaquetaCelda(numero, qr, leyenda, etiqueta, lineas + nota, len(nota), tamano, cabe)
+    return MaquetaDia(celda, numero, qr, leyenda, etiqueta, lineas, n_nota, tamano, cabe)
+
+
+def _junto_al_numero(
+    zona: Caja, mitad: Caja, x_fin_texto: float, fiesta: Fiesta | None, tamanos: tuple[int, ...]
+) -> MaquetaDia:
+    """Día de una celda partida: número arriba a la izquierda de `zona` y etiqueta a su derecha."""
+    f_num = fuente("numero", TAM_NUMERO_PARTIDA)
+    numero = Caja(zona.x0, zona.y0, zona.x0 + f_num.getlength("28"), zona.y0 + f_num.getbbox("28")[3])
+    if fiesta is None:
+        return MaquetaDia(mitad, numero, None, None, None, [], 0, 0, True)
+    x_texto = numero.x1 + 8
+    lineas, n_nota, tamano, alto, cabe = _texto_etiqueta(
+        fiesta, x_fin_texto - x_texto, zona.y1 - zona.y0, MAX_LINEAS_PARTIDA, tamanos
+    )
+    etiqueta = Caja(x_texto, zona.y0, x_fin_texto, zona.y0 + alto)
+    return MaquetaDia(mitad, numero, None, None, etiqueta, lineas, n_nota, tamano, cabe)
+
+
+def maquetar_partida(
+    celda: Caja, fiestas_dias: tuple[Fiesta | None, Fiesta | None], tamanos: tuple[int, ...] = TAM_ETIQUETA
+) -> MaquetaPartida:
+    """Celda partida: el primer día en la mitad de arriba y el segundo en la de abajo.
+
+    Si uno de los dos tiene QR, el QR ocupa la derecha (como en una celda normal) y los audífonos
+    van junto a él a la altura del número de su día. Si los dos tienen QR, la celda se parte en
+    vertical: cada mitad lleva su número, su etiqueta y, debajo, su QR (fila más alta).
+    """
+    p = RELLENO_CELDA
+    con_qr = [f is not None and f.qr for f in fiestas_dias]
+    if all(con_qr):
+        xm = (celda.x0 + celda.x1) / 2
+        dias = []
+        for fiesta, mitad in zip(
+            fiestas_dias, (Caja(celda.x0, celda.y0, xm, celda.y1), Caja(xm, celda.y0, celda.x1, celda.y1)), strict=True
+        ):
+            lado = lado_qr(fiesta.url)
+            qr = Caja(
+                mitad.x1 - MARGEN_QR - lado, mitad.y1 - MARGEN_QR - lado, mitad.x1 - MARGEN_QR, mitad.y1 - MARGEN_QR
+            )
+            zona = Caja(mitad.x0 + p, mitad.y0 + p, mitad.x1 - p, qr.y0 - 4)
+            d = _junto_al_numero(zona, mitad, zona.x1, fiesta, tamanos)
+            d.qr = qr
+            d.leyenda = Caja(qr.x0 - 3 - TAM_ICONO, qr.y0 + 2, qr.x0 - 3, qr.y0 + 2 + TAM_ICONO)
+            dias.append(d)
+        return MaquetaPartida((dias[0], dias[1]), (xm, celda.y0 + p, xm, celda.y1 - p))
+
+    ym = (celda.y0 + celda.y1) / 2
+    qr = None
+    x_fin = celda.x1 - p
+    if any(con_qr):
+        lado = lado_qr(next(f.url for f in fiestas_dias if f is not None and f.qr))
+        qr = Caja(celda.x1 - MARGEN_QR - lado, celda.y0 + MARGEN_QR, celda.x1 - MARGEN_QR, celda.y0 + MARGEN_QR + lado)
+        x_fin = qr.x0 - 7
+    dias = []
+    mitades = (Caja(celda.x0, celda.y0, celda.x1, ym), Caja(celda.x0, ym, celda.x1, celda.y1))
+    for i, (fiesta, mitad) in enumerate(zip(fiestas_dias, mitades, strict=True)):
+        zona = Caja(celda.x0 + p, mitad.y0 + (p if i == 0 else 5), x_fin, mitad.y1 - (5 if i == 0 else p))
+        leyenda = None
+        x_fin_texto = x_fin
+        if con_qr[i]:
+            leyenda = Caja(qr.x0 - 4 - TAM_ICONO, zona.y0 + 2, qr.x0 - 4, zona.y0 + 2 + TAM_ICONO)
+            x_fin_texto = leyenda.x0 - 6
+        d = _junto_al_numero(zona, mitad, x_fin_texto, fiesta, tamanos)
+        if con_qr[i]:
+            d.qr, d.leyenda = qr, leyenda
+        dias.append(d)
+    return MaquetaPartida((dias[0], dias[1]), (celda.x0 + p, ym, x_fin + 3, ym))
+
+
+# ---------------------------------------------------------------- disposición del mes
+
+
+def semanas_dispuestas(
+    anio: int, mes: int, partir: bool = False, empieza_domingo: bool = True
+) -> list[list[tuple[int, ...]]]:
+    """Filas de la cuadrícula: () celda vacía, (día,) o (día, día + 7) si la celda va partida."""
+    filas = [[(d,) if d else () for d in s] for s in semanas(anio, mes, empieza_domingo)]
+    if partir and len(filas) > 1:
+        ultima = filas.pop()
+        for c, dias in enumerate(ultima):
+            if dias:
+                filas[-1][c] += dias
+    return filas
+
+
+def vacias_al_inicio(anio: int, mes: int, empieza_domingo: bool = True) -> int:
+    primera = semanas(anio, mes, empieza_domingo)[0]
+    return next(i for i, d in enumerate(primera) if d)
+
+
+def _doble_qr(anio: int, mes: int, dias: tuple[int, ...], fiestas: dict[date, Fiesta]) -> bool:
+    return len(dias) == 2 and all((f := fiestas.get(date(anio, mes, d))) is not None and f.qr for d in dias)
+
+
+def geometria_mes(
+    anio: int,
+    mes: int,
+    fiestas: dict[date, Fiesta],
+    disposicion: Disposicion = NORMAL,
+    empieza_domingo: bool = True,
+    tope: float | None = None,
+) -> Geometria:
+    filas = semanas_dispuestas(anio, mes, disposicion.partir, empieza_domingo)
+    altos = tuple(
+        ALTO_FILA_DOBLE if any(_doble_qr(anio, mes, dias, fiestas) for dias in fila) else ALTO_FILA for fila in filas
+    )
+    return geometria(altos, disposicion.titulo_en_celdas, tope)
+
+
+def celdas(filas: list[list[tuple[int, ...]]], g: Geometria) -> list[tuple[tuple[int, ...], Caja]]:
+    ancho = (X1 - X0) / 7
+    return [
+        (dias, Caja(X0 + c * ancho, g.y_fila(f), X0 + (c + 1) * ancho, g.y_fila(f) + g.altos[f]))
+        for f, fila in enumerate(filas)
+        for c, dias in enumerate(fila)
+    ]
+
+
+def celdas_mes(
+    anio: int,
+    mes: int,
+    fiestas: dict[date, Fiesta],
+    disposicion: Disposicion = NORMAL,
+    empieza_domingo: bool = True,
+    tope: float | None = None,
+) -> list[tuple[tuple[int, ...], Caja]]:
+    filas = semanas_dispuestas(anio, mes, disposicion.partir, empieza_domingo)
+    return celdas(filas, geometria_mes(anio, mes, fiestas, disposicion, empieza_domingo, tope))
+
+
+def caja_titulo_en_celdas(anio: int, mes: int, g: Geometria, empieza_domingo: bool = True) -> Caja:
+    """Las celdas vacías del inicio del mes, donde va el título si la disposición lo pide."""
+    n = vacias_al_inicio(anio, mes, empieza_domingo)
+    return Caja(X0, g.y_rejilla, X0 + n * (X1 - X0) / 7, g.y_rejilla + g.altos[0])
 
 
 def tamano_etiqueta_mes(anio: int, mes: int, fiestas: dict[date, Fiesta], empieza_domingo: bool = True) -> int:
     """Mayor tamaño de etiqueta con el que caben todas las fiestas del mes (mismo tamaño en toda la página)."""
-    celdas = [(date(anio, mes, dia), celda) for dia, celda in celdas_mes(anio, mes, empieza_domingo) if dia]
+    lista = [
+        (date(anio, mes, d[0]), c) for d, c in celdas_mes(anio, mes, fiestas, empieza_domingo=empieza_domingo) if d
+    ]
     for tamano in TAM_ETIQUETA:
-        if all(maquetar_celda(c, fiestas.get(d), (tamano,)).cabe for d, c in celdas):
+        if all(maquetar_celda(c, fiestas.get(d), (tamano,)).cabe for d, c in lista):
             return tamano
     return TAM_ETIQUETA_MIN
 
@@ -361,16 +554,73 @@ def tamano_etiqueta_anio(anio: int, fiestas: dict[date, Fiesta], empieza_domingo
     return min(tamano_etiqueta_mes(anio, mes, fiestas, empieza_domingo) for mes in range(1, 13))
 
 
-def celdas_mes(anio: int, mes: int, empieza_domingo: bool = True) -> list[tuple[int, Caja]]:
-    filas = semanas(anio, mes, empieza_domingo)
-    g = geometria(len(filas))
-    ancho, alto = (X1 - X0) / 7, g.alto_fila
-    salida = []
-    for f, semana in enumerate(filas):
-        for c, dia in enumerate(semana):
-            caja = Caja(X0 + c * ancho, g.y_rejilla + f * alto, X0 + (c + 1) * ancho, g.y_rejilla + (f + 1) * alto)
-            salida.append((dia, caja))
-    return salida
+@dataclass(frozen=True)
+class Eleccion:
+    disposicion: Disposicion
+    geometria: Geometria
+    deficit: float  # px de arte esencial (hasta fin_arte) que quedan bajo el panel; 0 si ninguno
+    tope: float | None = None  # fin de una ilustración casi cuadrada: el panel sube hasta ahí
+
+
+def evaluar_disposicion(
+    anio: int,
+    mes: int,
+    fiestas: dict[date, Fiesta],
+    disposicion: Disposicion,
+    col: Colocacion | None,
+    empieza_domingo: bool = True,
+) -> Eleccion:
+    """Geometría del mes con esa disposición y cuánto arte esencial taparía (`col` sin subir)."""
+    tope = col.y + col.alto if col is not None and col.modo == composicion.ARRIBA else None
+    g = geometria_mes(anio, mes, fiestas, disposicion, empieza_domingo, tope)
+    deficit = 0.0 if col is None else max(0.0, col.y_fin_arte - disposicion.desplazamiento - g.panel[1])
+    return Eleccion(disposicion, g, deficit, tope)
+
+
+def caben_partidas(
+    anio: int, mes: int, fiestas: dict[date, Fiesta], disposicion: Disposicion, empieza_domingo: bool = True
+) -> bool:
+    """En cada celda partida caben los dos números y sus etiquetas (≥ 6.5 pt) y sus QR."""
+    for dias, celda in celdas_mes(anio, mes, fiestas, disposicion, empieza_domingo):
+        if len(dias) == 2:
+            fs = (fiestas.get(date(anio, mes, dias[0])), fiestas.get(date(anio, mes, dias[1])))
+            if not maquetar_partida(celda, fs).cabe:
+                return False
+    return True
+
+
+def elegir_disposicion(
+    anio: int, mes: int, fiestas: dict[date, Fiesta], col: Colocacion | None, empieza_domingo: bool = True
+) -> Eleccion:
+    """La disposición menos intrusiva con la que el panel no tapa el arte esencial (hasta `fin_arte`).
+
+    Orden: tal cual; título en las celdas vacías del inicio; última semana en celdas partidas; las
+    dos cosas (solo si en las celdas partidas cabe todo). Si nada basta, lo mismo subiendo la
+    ilustración lo justo (sin pasar de `desplazamiento_maximo`). Si aun así no basta, la que menos
+    tapa (y `deficit` dice cuánto).
+    """
+    base = NORMAL
+    if col is None:
+        return evaluar_disposicion(anio, mes, fiestas, base, None, empieza_domingo)
+    titulo = vacias_al_inicio(anio, mes, empieza_domingo) >= MIN_VACIAS_TITULO
+    candidatas = [base] + [Disposicion(titulo_en_celdas=True)] * titulo
+    if len(semanas(anio, mes, empieza_domingo)) > 4:
+        candidatas += [Disposicion(partir=True)] + [Disposicion(titulo_en_celdas=True, partir=True)] * titulo
+    candidatas = [d for d in candidatas if caben_partidas(anio, mes, fiestas, d, empieza_domingo)]
+    maximo = composicion.desplazamiento_maximo(col, CORTE, RESPIRO_ARRIBA)
+    for subir in (False, True):
+        for d in candidatas:
+            e = evaluar_disposicion(anio, mes, fiestas, d, col, empieza_domingo)
+            falta = math.ceil(col.y_fin_arte + HOLGURA_ARTE - e.geometria.panel[1])
+            if falta <= 0:
+                return e
+            if subir and falta <= maximo:
+                return evaluar_disposicion(anio, mes, fiestas, replace(d, desplazamiento=falta), col, empieza_domingo)
+    opciones = [
+        evaluar_disposicion(anio, mes, fiestas, replace(d, desplazamiento=maximo), col, empieza_domingo)
+        for d in candidatas
+    ]
+    return min(opciones, key=lambda e: e.deficit)
 
 
 # ---------------------------------------------------------------- dibujo
@@ -388,29 +638,88 @@ def cubrir(ruta: Path | None, tamano: tuple[int, int] = (ANCHO, ALTO)) -> Image.
         return ImageOps.fit(img.convert("RGB"), tamano, method=Image.Resampling.LANCZOS)
 
 
-def fondo_mes(ruta: Path | None, config: composicion.Arte | None = None) -> tuple[Image.Image, Colocacion | None]:
-    """Ilustración a página completa (cubre el corte) con el sangrado en espejo de sus bordes."""
-    if ruta is None:
-        return Image.new("RGB", (ANCHO, ALTO), CREMA_VACIA), None
-    config = config or composicion.ARTE_POR_DEFECTO
-    img = composicion.abrir_arte(ruta, config)
-    return composicion.componer(img, config, (ANCHO, ALTO), CORTE)
+def colocacion_de(arte: composicion.Arte | None) -> Colocacion | None:
+    """Colocación de una ilustración a partir de su configuración (sin abrir el archivo)."""
+    if arte is None or arte.tamano is None:
+        return None
+    return composicion.colocar_arte(arte.tamano, arte, CORTE)
+
+
+def fondo_y_disposicion(
+    anio: int,
+    mes: int,
+    imagen: Path | None,
+    fiestas: dict[date, Fiesta],
+    empieza_domingo: bool = True,
+    arte: composicion.Arte | None = None,
+    disposicion: Disposicion | None = None,
+) -> tuple[Image.Image, Eleccion]:
+    """Ilustración a página completa (sangrado en espejo) y la disposición del mes.
+
+    Sin imagen, fondo liso; si hay configuración de arte con su tamaño, la disposición es la misma
+    que con la imagen (sirve para revisar y probar sin los archivos de arte)."""
+    if imagen is None:
+        col = colocacion_de(arte)
+        pagina = Image.new("RGB", (ANCHO, ALTO), CREMA_VACIA)
+    else:
+        arte = arte or composicion.ARTE_POR_DEFECTO
+        img = composicion.abrir_arte(imagen, arte)
+        col = composicion.colocar_arte(img.size, arte, CORTE)
+    if disposicion is None:
+        e = elegir_disposicion(anio, mes, fiestas, col, empieza_domingo)
+    else:
+        e = evaluar_disposicion(anio, mes, fiestas, disposicion, col, empieza_domingo)
+    if imagen is not None:
+        pagina, _ = composicion.componer(img, arte, (ANCHO, ALTO), CORTE, e.disposicion.desplazamiento)
+    return pagina, e
 
 
 def _panel(pagina: Image.Image, g: Geometria) -> None:
-    ImageDraw.Draw(pagina).rounded_rectangle(g.panel, radius=RADIO_PANEL, fill=CREMA)
+    ImageDraw.Draw(pagina).rounded_rectangle(
+        g.panel, radius=RADIO_PANEL, fill=CREMA, corners=(True, True, False, False)
+    )
 
 
-def _titulo(draw: ImageDraw.ImageDraw, anio: int, mes: int, g: Geometria) -> None:
+def _pie(pagina: Image.Image, draw: ImageDraw.ImageDraw, x_der: float, y_base: float) -> float:
+    """Audífonos y «Escanea…» terminando en `x_der`; devuelve dónde empieza (el icono)."""
+    f = fuente("texto_cursiva", TAM_PIE)
+    draw.text((x_der, y_base), PIE, font=f, fill=MARRON, anchor="rs")
+    x_icono = round(x_der - f.getlength(PIE) - 10 - TAM_ICONO)
+    icono = icono_audifonos(TAM_ICONO)
+    pagina.paste(icono, (x_icono, round(y_base - TAM_ICONO + 3)), icono)
+    return x_icono
+
+
+def ancho_pie() -> float:
+    return fuente("texto_cursiva", TAM_PIE).getlength(PIE) + 10 + TAM_ICONO
+
+
+def _texto_titulo(draw: ImageDraw.ImageDraw, x: float, y_base: float, anio: int, mes: int) -> float:
     f_mes, f_anio = fuente("titulo", TAM_TITULO), fuente("anio", TAM_TITULO)
     nombre, cifra = MESES[mes - 1], f"  {anio}"
-    ancho = f_mes.getlength(nombre) + f_anio.getlength(cifra)
-    x = (X0 + X1) / 2 - ancho / 2
-    draw.text((x, g.y_titulo), nombre, font=f_mes, fill=MARRON, anchor="ls")
-    draw.text((x + f_mes.getlength(nombre), g.y_titulo), cifra, font=f_anio, fill=DORADO, anchor="ls")
+    draw.text((x, y_base), nombre, font=f_mes, fill=MARRON, anchor="ls")
+    x += f_mes.getlength(nombre)
+    draw.text((x, y_base), cifra, font=f_anio, fill=DORADO, anchor="ls")
+    return x + f_anio.getlength(cifra)
+
+
+def ancho_titulo(anio: int, mes: int) -> float:
+    return fuente("titulo", TAM_TITULO).getlength(MESES[mes - 1]) + fuente("anio", TAM_TITULO).getlength(f"  {anio}")
+
+
+def _titulo(pagina: Image.Image, draw: ImageDraw.ImageDraw, anio: int, mes: int, g: Geometria) -> None:
+    """Título a la izquierda y, en la misma línea, el pie «Escanea…» a la derecha."""
+    x_fin = _texto_titulo(draw, X0 + 6, g.y_titulo, anio, mes)
+    x_pie = _pie(pagina, draw, X1 - 6, g.y_titulo)
     y_linea = g.y_titulo - round(TAM_TITULO * 0.3)
-    draw.line([(X0 + 20, y_linea), (x - 50, y_linea)], fill=DORADO, width=4)
-    draw.line([(x + ancho + 50, y_linea), (X1 - 20, y_linea)], fill=DORADO, width=4)
+    draw.line([(x_fin + 40, y_linea), (x_pie - 40, y_linea)], fill=DORADO, width=4)
+
+
+def _titulo_en_celdas(pagina: Image.Image, draw: ImageDraw.ImageDraw, anio: int, mes: int, caja: Caja) -> None:
+    cx = (caja.x0 + caja.x1) / 2
+    y_base = caja.y0 + (caja.y1 - caja.y0) / 2 + 2
+    _texto_titulo(draw, cx - ancho_titulo(anio, mes) / 2, y_base, anio, mes)
+    _pie(pagina, draw, cx + ancho_pie() / 2, y_base + 52)
 
 
 def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool, g: Geometria) -> None:
@@ -420,7 +729,8 @@ def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool, g: Geometria) ->
     for i, nombre in enumerate(nombres):
         color = TURQUESA if nombre == "Dom" else MARRON
         draw.text((X0 + ancho * i + ancho / 2, g.y_cabecera), nombre.upper(), font=f, fill=color, anchor="mm")
-    draw.line([(X0, g.y_rejilla - 9), (X1, g.y_rejilla - 9)], fill=DORADO, width=4)
+    y = g.y_rejilla - SEP_LINEA_REJILLA + 1
+    draw.line([(X0, y), (X1, y)], fill=DORADO, width=3)
 
 
 @cache
@@ -446,27 +756,22 @@ def icono_audifonos(alto: int, color: tuple[int, int, int] = TURQUESA) -> Image.
     return icono
 
 
-def _dibujar_celda(
-    pagina: Image.Image, draw: ImageDraw.ImageDraw, d: date, celda: Caja, fiesta: Fiesta | None, tamano: int
+def _dibujar_dia(
+    pagina: Image.Image, draw: ImageDraw.ImageDraw, d: date, m: MaquetaDia, fiesta: Fiesta | None, tam_numero: int
 ) -> None:
-    m = maquetar_celda(celda, fiesta, (tamano,))
     solemne = fiesta is not None and fiesta.rango == "S"
-    if d.weekday() == 6 and not solemne:
-        draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_DOMINGO)
     if solemne:
-        draw.rectangle((celda.x0 + 2, celda.y0 + 2, celda.x1 - 2, celda.y1 - 2), fill=CREMA_SOLEMNIDAD)
-        draw.rectangle((celda.x0 + 2, celda.y0 + 2, celda.x1 - 2, celda.y0 + 7), fill=DORADO)
-
+        z = m.zona
+        draw.rectangle((z.x0 + 2, z.y0 + 2, z.x1 - 2, z.y1 - 2), fill=CREMA_SOLEMNIDAD)
+        draw.rectangle((z.x0 + 2, z.y0 + 2, z.x1 - 2, z.y0 + 7), fill=DORADO)
     color_num = OCRE_OSCURO if solemne else TURQUESA if d.weekday() == 6 else MARRON
-    draw.text((m.numero.x0, m.numero.y0), str(d.day), font=fuente("numero", TAM_NUMERO), fill=color_num, anchor="la")
+    draw.text((m.numero.x0, m.numero.y0), str(d.day), font=fuente("numero", tam_numero), fill=color_num, anchor="la")
     if fiesta is None:
         return
-
     if m.qr is not None:
         pagina.paste(imagen_qr(fiesta.url), (round(m.qr.x0), round(m.qr.y0)))
         icono = icono_audifonos(round(m.leyenda.y1 - m.leyenda.y0))
         pagina.paste(icono, (round(m.leyenda.x0), round(m.leyenda.y0)), icono)
-
     color = {"S": OCRE_OSCURO, "F": TURQUESA}.get(fiesta.rango, MARRON)
     f = fuente(estilo_etiqueta(fiesta.rango), m.tamano_etiqueta)
     f_nota = fuente("texto_cursiva", m.tamano_etiqueta)
@@ -480,18 +785,34 @@ def _dibujar_celda(
         y += interlineado(m.tamano_etiqueta)
 
 
-@cache
-def _logo() -> Image.Image | None:
-    if not LOGO.exists():
-        return None
-    with Image.open(LOGO) as img:
-        img = img.convert("RGBA")
-    return img.resize((ANCHO_LOGO, round(img.height * ANCHO_LOGO / img.width)), Image.Resampling.LANCZOS)
+def _fondo_domingo(draw: ImageDraw.ImageDraw, d: date, celda: Caja, solemne: bool) -> None:
+    if d.weekday() == 6 and not solemne:
+        draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_DOMINGO)
 
 
-def caja_logo() -> Caja:
-    x = round((X0 + X1) / 2 - ANCHO_LOGO / 2)
-    return Caja(x, Y_LOGO, x + ANCHO_LOGO, Y_LOGO + ALTO_LOGO)
+def _dibujar_celda(
+    pagina: Image.Image, draw: ImageDraw.ImageDraw, d: date, celda: Caja, fiesta: Fiesta | None, tamano: int
+) -> None:
+    _fondo_domingo(draw, d, celda, fiesta is not None and fiesta.rango == "S")
+    _dibujar_dia(pagina, draw, d, maquetar_celda(celda, fiesta, (tamano,)), fiesta, TAM_NUMERO)
+
+
+def _dibujar_partida(
+    pagina: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    dias: tuple[date, date],
+    celda: Caja,
+    fiestas: dict[date, Fiesta],
+    tamano: int,
+) -> None:
+    tamanos = tuple(t for t in TAM_ETIQUETA if t <= tamano)
+    fs = (fiestas.get(dias[0]), fiestas.get(dias[1]))
+    m = maquetar_partida(celda, fs, tamanos)
+    _fondo_domingo(draw, dias[0], celda, False)
+    for d, md, f in zip(dias, m.dias, fs, strict=True):
+        _dibujar_dia(pagina, draw, d, md, f, TAM_NUMERO_PARTIDA)
+    x0, y0, x1, y1 = m.separador
+    draw.line([(x0, y0), (x1, y1)], fill=LINEA, width=3)
 
 
 def pagina_mes(
@@ -502,30 +823,35 @@ def pagina_mes(
     empieza_domingo: bool = True,
     tamano_etiqueta: int | None = None,
     arte: composicion.Arte | None = None,
+    disposicion: Disposicion | None = None,
 ) -> Image.Image:
-    pagina, _ = fondo_mes(imagen, arte)
-    g = geometria_mes(anio, mes, empieza_domingo)
+    pagina, e = fondo_y_disposicion(anio, mes, imagen, fiestas, empieza_domingo, arte, disposicion)
+    g = e.geometria
     _panel(pagina, g)
     draw = ImageDraw.Draw(pagina)
-    _titulo(draw, anio, mes, g)
+    if g.y_titulo is not None:
+        _titulo(pagina, draw, anio, mes, g)
     _cabecera(draw, empieza_domingo, g)
 
     tamano = tamano_etiqueta or tamano_etiqueta_anio(anio, fiestas, empieza_domingo)
-    for dia, celda in celdas_mes(anio, mes, empieza_domingo):
-        if not dia:
-            draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_VACIA)
+    lista = celdas(semanas_dispuestas(anio, mes, e.disposicion.partir, empieza_domingo), g)
+    zona_titulo = caja_titulo_en_celdas(anio, mes, g, empieza_domingo) if e.disposicion.titulo_en_celdas else None
+    en_titulo = [zona_titulo is not None and not dias and celda.dentro_de(zona_titulo) for dias, celda in lista]
+    for (dias, celda), titulo in zip(lista, en_titulo, strict=True):
+        if titulo:
             continue
-        d = date(anio, mes, dia)
-        _dibujar_celda(pagina, draw, d, celda, fiestas.get(d), tamano)
-
-    for _dia, celda in celdas_mes(anio, mes, empieza_domingo):
-        draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
-
-    draw.text(((X0 + X1) / 2, Y_PIE), PIE, font=fuente("texto_cursiva", TAM_PIE), fill=MARRON, anchor="mm")
-    logo = _logo()
-    if logo is not None:
-        c = caja_logo()
-        pagina.paste(logo, (round(c.x0), round(c.y0)), logo)
+        if not dias:
+            draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_VACIA)
+        elif len(dias) == 1:
+            d = date(anio, mes, dias[0])
+            _dibujar_celda(pagina, draw, d, celda, fiestas.get(d), tamano)
+        else:
+            _dibujar_partida(pagina, draw, (date(anio, mes, dias[0]), date(anio, mes, dias[1])), celda, fiestas, tamano)
+    for (_dias, celda), titulo in zip(lista, en_titulo, strict=True):
+        if not titulo:
+            draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
+    if zona_titulo is not None:
+        _titulo_en_celdas(pagina, draw, anio, mes, zona_titulo)
     return pagina
 
 
@@ -604,6 +930,18 @@ def main() -> None:
         nombre = f"{mes:02d}-{MESES[mes - 1].lower()}"
         img, arte = imagen_y_arte(mes, args.imagenes, artes, args.imagen_mes if args.mes else None)
         paginas.append((nombre, pagina_mes(args.anio, mes, img, fiestas, empieza_domingo, arte=arte)))
+        col = (
+            composicion.colocar_arte(Image.open(img).size, arte or composicion.ARTE_POR_DEFECTO, CORTE) if img else None
+        )
+        e = elegir_disposicion(args.anio, mes, fiestas, col, empieza_domingo)
+        d, g = e.disposicion, e.geometria
+        print(
+            f"  {nombre}: {g.filas} filas, panel {g.fraccion_corte:.1%} del corte"
+            + (", título en celdas" if d.titulo_en_celdas else "")
+            + (", celdas partidas" if d.partir else "")
+            + (f", ilustración subida {d.desplazamiento} px" if d.desplazamiento else "")
+            + (f" ⚠ tapa {e.deficit:.0f} px de arte esencial" if e.deficit else "")
+        )
 
     for nombre, pagina in paginas:
         pagina.save(args.salida / f"{nombre}.png", dpi=(300, 300))

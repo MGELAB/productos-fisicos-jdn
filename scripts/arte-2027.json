@@ -1,5 +1,5 @@
 {
-  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). fin_arte: fracción de la altura del original (sin su sangrado propio, «recorte») donde termina el arte esencial; lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula. bajo_panel: si fin_arte baja más que el panel, qué parte del arte queda tapada (los tests lo exigen). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). Fracciones de la altura del original sin su sangrado propio («recorte»): inicio_arte, dónde empieza el arte esencial (lo de arriba es fondo que puede perderse si la ilustración sube); fin_arte, dónde termina (lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula). scripts/calendario.py elige por mes la disposición menos intrusiva con la que el panel no tapa nada hasta fin_arte. bajo_panel: qué arte que no es fondo queda aun así bajo el panel (los tests lo exigen si el panel no llega a respetar fin_arte). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
   "portada": {
     "archivo": "portada.png",
     "tamano": [
@@ -17,9 +17,9 @@
         3300,
         5100
       ],
-      "fin_arte": 0.7,
-      "notas": "Mes de 6 semanas (panel más alto). Debajo, rosas desenfocadas en primer plano.",
-      "bajo_panel": "Rosas nítidas al pie de la imagen de la tilma y la palabra «Virtud» del rótulo «Gracia y Virtud» (y 0.67–0.70); queda a la vista «Gracia y»."
+      "inicio_arte": 0.0,
+      "fin_arte": 0.73,
+      "notas": "Mes de 6 semanas. Arriba, el resplandor dorado toca el borde. Abajo, desde 0.73, rosas desenfocadas en primer plano y el manto, también desenfocado."
     },
     {
       "mes": 2,
@@ -28,9 +28,10 @@
         3300,
         5100
       ],
-      "fin_arte": 0.8,
-      "notas": "El manto con estrellas llega hasta abajo; no hay zona libre.",
-      "bajo_panel": "La pancarta «Abrazar la vida como viene» (y 0.66–0.80) queda casi entera bajo el panel; se ve solo el borde superior de las letras. Sin solución sin reducir el arte: pedir al artista o aceptarlo."
+      "inicio_arte": 0.038,
+      "fin_arte": 0.833,
+      "notas": "El halo naranja empieza en 0.038 (arriba, fondo turquesa liso). La pancarta «Abrazar la vida como viene» termina en 0.833; debajo, el manto con estrellas llega hasta abajo: no hay zona libre.",
+      "bajo_panel": "Franja baja del manto turquesa con estrellas y su ribete amarillo (desde ≈ 0.84 hasta el borde): el arte llega hasta abajo y no hay otra salida sin reducirlo."
     },
     {
       "mes": 3,
@@ -39,8 +40,9 @@
         3300,
         5100
       ],
+      "inicio_arte": 0.0,
       "fin_arte": 0.69,
-      "notas": "Bruma blanca y franja turquesa bajo el lazo."
+      "notas": "Bruma blanca y franja turquesa bajo el lazo; a los lados siguen las bandas del fondo."
     },
     {
       "mes": 4,
@@ -49,8 +51,9 @@
         3307,
         5100
       ],
-      "fin_arte": 0.69,
-      "notas": "Suelo gris liso bajo la tilma y el nopal."
+      "inicio_arte": 0.035,
+      "fin_arte": 0.7,
+      "notas": "Cielo arriba (los rayos empiezan en 0.035). Suelo gris liso bajo la tilma y el nopal."
     },
     {
       "mes": 5,
@@ -59,9 +62,9 @@
         3300,
         5100
       ],
-      "fin_arte": 0.7,
-      "notas": "Mes de 6 semanas. Debajo del marco, franja azul estrellada.",
-      "bajo_panel": "Base del emblema de la carpa (franjas azules) y las rosas más bajas del marco (y 0.67–0.70)."
+      "inicio_arte": 0.0,
+      "fin_arte": 0.757,
+      "notas": "El marco decorativo toca el borde de arriba. Desde 0.703 la artista dejó un velo azul translúcido para la cuadrícula; los botones de rosa que cuelgan bajo él llegan a 0.757."
     },
     {
       "mes": 6,
@@ -70,8 +73,9 @@
         3300,
         5100
       ],
-      "fin_arte": 0.67,
-      "notas": "Bruma clara bajo las figuras; la firma queda justo por encima del panel."
+      "inicio_arte": 0.1,
+      "fin_arte": 0.68,
+      "notas": "Arriba, resplandor difuso; el manto empieza en 0.10. Bruma clara bajo las figuras; la firma termina en 0.68."
     },
     {
       "mes": 7,
@@ -86,8 +90,10 @@
         36,
         36
       ],
-      "fin_arte": 0.68,
-      "notas": "Trae sangrado propio (35–36 px), que se aprovecha en el sangrado. Fondo oscuro con bokeh y petate bajo las figuras."
+      "inicio_arte": 0.0,
+      "fin_arte": 0.92,
+      "notas": "Trae sangrado propio (35–36 px), que se aprovecha en el sangrado. Los arcos naranjas tocan el borde de arriba. Figuras hasta 0.72; el petate llega a 0.92.",
+      "bajo_panel": "Mitad baja del petate (su borde delantero y los flecos) y el tramo bajo de los arcos naranjas de la izquierda: el arte llega casi hasta abajo; las figuras quedan a la vista."
     },
     {
       "mes": 8,
@@ -96,8 +102,9 @@
         3300,
         5100
       ],
-      "fin_arte": 0.65,
-      "notas": "Camino de tierra bajo los pies."
+      "inicio_arte": 0.03,
+      "fin_arte": 0.66,
+      "notas": "Cielo arriba (cabeza de la Virgen en 0.03). Camino de tierra bajo los pies."
     },
     {
       "mes": 9,
@@ -106,9 +113,10 @@
         3300,
         5100
       ],
-      "fin_arte": 0.8,
-      "notas": "Nubes rosas bajo el manto.",
-      "bajo_panel": "Punta del manto y de los rayos dorados (y 0.70–0.80); figura y rostro a la vista. La firma (abajo a la derecha) también queda bajo el panel."
+      "inicio_arte": 0.0,
+      "fin_arte": 0.813,
+      "notas": "Estrellas hasta el borde de arriba: no puede subir. La punta del rayo dorado más bajo llega a 0.813; debajo, nubes rosas.",
+      "bajo_panel": "Los contornos bajos de las nubes y la firma «ro Noueras» (abajo a la derecha, 0.965–0.99): están en el borde inferior, siempre bajo el panel."
     },
     {
       "mes": 10,
@@ -117,9 +125,9 @@
         3300,
         3570
       ],
+      "inicio_arte": 0.0,
       "fin_arte": 1.0,
-      "notas": "Casi cuadrada (3300×3570): a todo el ancho del corte, pegada arriba; llega hasta y≈3649, por debajo del borde del panel (3484). Mes de 6 semanas.",
-      "bajo_panel": "Franja inferior del pedestal de piedra y los nopales (último 5 % de la ilustración)."
+      "notas": "Casi cuadrada (3300×3570): a todo el ancho del corte, pegada arriba; llega hasta y≈3649 y el panel empieza ahí, con las filas algo más altas."
     },
     {
       "mes": 11,
@@ -128,9 +136,10 @@
         2116,
         3325
       ],
-      "fin_arte": 0.92,
-      "notas": "Baja resolución: escalada ×1.56 para cubrir el corte (≈192 DPI efectivos). Retrato hasta el borde.",
-      "bajo_panel": "Lazo negro y parte baja del vestido rosa (y 0.70–0.92); rostro, cabello y hombros a la vista."
+      "inicio_arte": 0.0,
+      "fin_arte": 0.97,
+      "notas": "Baja resolución: escalada ×1.56 para cubrir el corte (≈192 DPI efectivos). Retrato hasta el borde: los rayos tocan el borde de arriba (no puede subir sin cortarlos) y el lazo negro llega a 0.97.",
+      "bajo_panel": "Cinturón y lazo negro y la parte baja del vestido rosa y del manto (desde ≈ 0.77): la figura llega hasta el borde inferior; rostro, cabello y hombros a la vista."
     },
     {
       "mes": 12,
@@ -139,8 +148,9 @@
         2904,
         3142
       ],
+      "inicio_arte": 0.04,
       "fin_arte": 0.92,
-      "notas": "Casi cuadrada (2904×3142): a todo el ancho del corte (≈264 DPI), pegada arriba; llega hasta y≈3650 y el panel empieza en 3654: los 4 px de en medio continúan el color del borde inferior."
+      "notas": "Casi cuadrada (2904×3142): a todo el ancho del corte (≈264 DPI), pegada arriba; llega hasta y≈3650 y el panel empieza ahí."
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""La ilustración cubre el corte a página completa, el sangrado es su reflejo y el panel no tapa su arte esencial."""
+"""La ilustración cubre el corte, el sangrado es su reflejo, puede subir sin alterarse y el panel no tapa su arte."""
 
 import json
 import random
@@ -35,6 +35,7 @@ def test_configuracion_un_mes_por_ilustracion(artes):
     for a in artes.values():
         assert a.tamano is not None, a.archivo
         assert 0.5 <= a.fin_arte <= 1, a.archivo
+        assert 0 <= a.inicio_arte <= 0.15, a.archivo
 
 
 def test_configuracion_rechaza_errores(tmp_path):
@@ -49,7 +50,13 @@ def test_configuracion_rechaza_errores(tmp_path):
     )
     with pytest.raises(ValueError):
         composicion.cargar_artes(archivo)
-    for malo in ({"fin_arte": 0}, {"fin_arte": 1.2}, {"recorte": (-1, 0, 0, 0)}):
+    for malo in (
+        {"fin_arte": 0},
+        {"fin_arte": 1.2},
+        {"recorte": (-1, 0, 0, 0)},
+        {"inicio_arte": 0.7},
+        {"inicio_arte": -0.1},
+    ):
         with pytest.raises(ValueError):
             composicion.Arte(**{"archivo": "x.png", "fin_arte": 0.7, **malo})
 
@@ -78,17 +85,36 @@ def test_cada_ilustracion_cubre_el_corte_sin_reducirse(archivo, artes):
         assert abs(col.util[2] - col.util[0] - ANCHO_CORTE) <= 2
 
 
+@pytest.fixture(scope="module")
+def fiestas():
+    return calendario.cargar_fiestas(RAIZ / "scripts/fiestas-2027.json")
+
+
 @pytest.mark.parametrize("archivo", json.loads(ARTE_JSON.read_text(encoding="utf-8"))["ilustraciones"])
-def test_el_panel_no_tapa_el_arte_esencial_o_queda_explicado(archivo, artes):
+def test_el_panel_no_tapa_el_arte_esencial_o_queda_explicado(archivo, artes, fiestas):
     a = artes[archivo["archivo"]]
-    col = colocar(a.tamano, a.fin_arte, a.recorte)
-    g = calendario.geometria_mes(2027, a.mes)
-    if col.y_fin_arte > g.panel[1]:
+    col = calendario.colocacion_de(a)
+    e = calendario.elegir_disposicion(2027, a.mes, fiestas, col)
+    if e.deficit > 0:
         assert a.bajo_panel, f"{a.archivo}: el panel tapa arte esencial y no se explica en «bajo_panel»"
     else:
-        assert not a.bajo_panel, f"{a.archivo}: «bajo_panel» sobra"
+        assert col.y_fin_arte - e.disposicion.desplazamiento <= e.geometria.panel[1]
+    d = e.disposicion.desplazamiento
+    assert d <= composicion.desplazamiento_maximo(col, calendario.CORTE, calendario.RESPIRO_ARRIBA)
+    # Al subir, sobre el arte esencial queda al menos el respiro (≈ 1.2 % del alto del corte).
+    if d:
+        assert col.y_inicio_arte - d >= calendario.CORTE[1] + 0.012 * ALTO_CORTE - 1
     if col.modo == composicion.ARRIBA:  # entre el arte y el panel no queda hueco visible
-        assert col.y + col.alto >= g.panel[1] - 10
+        assert col.y + col.alto >= e.geometria.panel[1] - 1
+
+
+def test_solo_los_meses_sin_salida_tapan_algo(artes, fiestas):
+    tapan = {
+        a.mes
+        for a in artes.values()
+        if calendario.elegir_disposicion(2027, a.mes, fiestas, calendario.colocacion_de(a)).deficit
+    }
+    assert tapan == {7, 11}
 
 
 def test_medidas_de_las_ilustraciones_reales():
@@ -166,20 +192,43 @@ def test_abrir_arte_comprueba_tamano_y_conserva_el_sangrado(tmp_path):
         composicion.abrir_arte(ruta, composicion.Arte(archivo="a.png", fin_arte=0.5, tamano=(100, 100)))
 
 
-@pytest.fixture(scope="module")
-def fiestas():
-    return calendario.cargar_fiestas(RAIZ / "scripts/fiestas-2027.json")
+def test_desplazar_sube_la_ilustracion_sin_alterar_pixeles():
+    img = arte_de_prueba((330, 510), semilla=4)
+    config = composicion.Arte(archivo="p.png", fin_arte=0.8, inicio_arte=0.1)
+    normal, col = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    subida, col_s = composicion.componer(img, config, LIENZO, calendario.CORTE, desplazamiento=97)
+    assert (
+        col_s.escala == col.escala and col_s.y == col.y - 97 and col_s.y_fin_arte == pytest.approx(col.y_fin_arte - 97)
+    )
+    # El arte es el mismo, 97 px más arriba.
+    x0, y0, x1, y1 = calendario.CORTE
+    assert (
+        ImageChops.difference(subida.crop((x0, y0, x1, y1 - 200)), normal.crop((x0, y0 + 97, x1, y1 - 103))).getbbox()
+        is None
+    )
+    # Abajo, lo que queda sin arte es el espejo de su borde inferior.
+    fondo = col_s.y + col_s.alto
+    for d in (1, 30, 90):
+        assert subida.getpixel((1000, fondo - 1 + d)) == subida.getpixel((1000, fondo - d))
+    maximo = composicion.desplazamiento_maximo(col, calendario.CORTE, 0.012)
+    assert maximo == int(col.y_inicio_arte - (calendario.CORTE[1] + 0.012 * ALTO_CORTE))
+    casi_cuadrada = colocar((3300, 3570))
+    assert composicion.desplazamiento_maximo(casi_cuadrada, calendario.CORTE, 0.012) == 0
 
 
-@pytest.mark.parametrize("mes", [1, 5, 12])
+@pytest.mark.parametrize("mes", [1, 2, 5, 12])
 def test_pagina_mes_solo_dibuja_dentro_del_panel(tmp_path, fiestas, mes):
     ruta = tmp_path / "arte.png"
     arte_de_prueba((330, 510)).save(ruta)
-    config = composicion.Arte(archivo="arte.png", fin_arte=0.7, tamano=(330, 510))
-    fondo, _ = calendario.fondo_mes(ruta, config)
+    config = composicion.Arte(
+        archivo="arte.png", fin_arte=0.83 if mes == 2 else 0.7, inicio_arte=0.05, tamano=(330, 510)
+    )
+    fondo, e = calendario.fondo_y_disposicion(2027, mes, ruta, fiestas, arte=config)
     pagina = calendario.pagina_mes(2027, mes, ruta, fiestas, arte=config, tamano_etiqueta=30)
-    g = calendario.geometria_mes(2027, mes)
+    g = e.geometria
     diferencia = ImageChops.difference(pagina, fondo).getbbox()
     assert diferencia is not None
     x0, y0, x1, y1 = diferencia
     assert x0 >= g.panel[0] and y0 >= g.panel[1] and x1 <= g.panel[2] + 1 and y1 <= g.panel[3] + 1
+    if mes == 2:  # febrero: 4 filas con «21/28» y la ilustración subida
+        assert g.filas == 4 and e.disposicion.desplazamiento > 0

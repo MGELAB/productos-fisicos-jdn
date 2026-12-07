@@ -41,15 +41,20 @@ uniforme (≈1.0016 para las de 3300 × 5100) para cubrir exactamente la línea 
 reducirla ni recortarla ni tocar sus píxeles, y el sangrado que quita la guillotina se rellena
 en espejo de sus bordes (`scripts/composicion.py`, solo Pillow). Las dos casi cuadradas
 (octubre y diciembre) van a todo el ancho del corte, pegadas arriba, y el panel ocupa la
-parte de abajo. Encima, abajo, va un panel crema compacto con la cuadrícula (semana de
-domingo a sábado), las fiestas, un código QR al episodio de Spotify en los días marcados y el
-logo de JDN (`assets/marca/`): 31.9 % del alto del corte en los meses de 6 semanas y 28.5 %
-en los de 5 (ADR 0007).
+parte de abajo. Encima, abajo y a sangre, va un panel crema con la cuadrícula (semana de
+domingo a sábado), las fiestas y un código QR al episodio de Spotify en los días marcados; sin
+logo, y el pie «Escanea el código QR…» en la misma línea que el título. Filas de 191 px (lo que
+pide el QR de 185 px), así que el panel ocupa el 19–23 % del alto del corte (ADR 0008).
 
-En `scripts/arte-2027.json` cada ilustración tiene su mes y su `fin_arte` (fracción de la
-altura donde termina el arte esencial). Si el panel tapa algo de ese arte, la entrada lo
-explica en `bajo_panel`; los tests lo exigen. Una ilustración nueva necesita su entrada en
-ese archivo; sin ella se trata entera como arte esencial.
+El panel no debe tapar el arte. En `scripts/arte-2027.json` cada ilustración tiene su mes,
+`inicio_arte` y `fin_arte` (fracciones de la altura donde empieza y termina su arte esencial).
+Para cada mes el script elige la disposición menos intrusiva con la que el panel queda por debajo
+de `fin_arte`: tal cual; el título en las celdas vacías del principio del mes; la última semana en
+celdas partidas «23/30»; y, si aún falta, la ilustración sube lo justo (misma escala; arriba solo
+se pierde fondo, hasta dejar `inicio_arte` a ≈ 1.2 % del corte). La salida dice qué eligió en
+cada mes. Si ni así se puede (julio y noviembre, cuyo arte llega hasta abajo), lo avisa con ⚠ y
+`bajo_panel` explica qué queda tapado; los tests lo exigen. Una ilustración nueva necesita su
+entrada en ese archivo; sin ella se trata entera como arte esencial.
 
 La portada es arte final del cliente (logo, título y créditos ya puestos): la entrada
 `portada` de `scripts/arte-2027.json` da su archivo (`portada.png`) y cuántos px se

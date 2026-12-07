@@ -10,6 +10,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
 import calendario  # noqa: E402
+import composicion  # noqa: E402
 
 URL = "https://open.spotify.com/episode/3of0OJhv11rO2BHEQqyC91"
 
@@ -80,29 +81,62 @@ def test_qr_se_decodifica():
     assert texto == URL
 
 
+def test_todos_los_qr_miden_185(fiestas):
+    assert {calendario.lado_qr(f.url) for f in fiestas.values() if f.qr} == {calendario.LADO_QR}
+
+
 def test_tamano_etiqueta_legible(fiestas):
     # ≥ 6.5 pt a 300 DPI (27 px)
     assert calendario.tamano_etiqueta_anio(2027, fiestas) >= calendario.TAM_ETIQUETA_MIN >= 6.5 * 300 / 72 - 0.1
 
 
+@pytest.fixture(scope="module")
+def artes():
+    return {a.mes: a for a in composicion.cargar_artes(RAIZ / "scripts/arte-2027.json").values()}
+
+
+@pytest.fixture(scope="module")
+def elecciones(fiestas, artes):
+    """La disposición de cada mes con la configuración real de su ilustración (sin el archivo)."""
+    return {
+        m: calendario.elegir_disposicion(2027, m, fiestas, calendario.colocacion_de(artes[m])) for m in range(1, 13)
+    }
+
+
+def _cajas_sin_encimar(m, celda, contexto):
+    cajas = [c for c in (m.numero, m.qr, m.leyenda, m.etiqueta) if c is not None]
+    for caja in cajas:
+        assert caja.dentro_de(celda), (contexto, caja)
+    for i, a in enumerate(cajas):
+        for b in cajas[i + 1 :]:
+            assert not a.cruza(b), (contexto, a, b)
+
+
 @pytest.mark.parametrize("mes", range(1, 13))
-def test_celdas_sin_encimar_y_dentro_de_la_zona(mes, fiestas):
+def test_celdas_sin_encimar_y_dentro_de_la_zona(mes, fiestas, elecciones):
     tamano = calendario.tamano_etiqueta_anio(2027, fiestas)
+    e = elecciones[mes]
     x0, _, x1, y1 = calendario.SEGURO
-    zona = calendario.Caja(x0, calendario.geometria_mes(2027, mes).panel[1], x1, y1)
-    for dia, celda in calendario.celdas_mes(2027, mes):
+    zona = calendario.Caja(x0, e.geometria.panel[1], x1, y1)
+    for dias, celda in calendario.celdas_mes(2027, mes, fiestas, e.disposicion, tope=e.tope):
         assert celda.dentro_de(zona)
-        if not dia:
-            continue
-        fiesta = fiestas.get(date(2027, mes, dia))
-        m = calendario.maquetar_celda(celda, fiesta, (tamano,))
-        assert m.cabe, (mes, dia)
-        cajas = [c for c in (m.numero, m.qr, m.leyenda, m.etiqueta) if c is not None]
-        for caja in cajas:
-            assert caja.dentro_de(celda), (mes, dia, caja)
-        for i, a in enumerate(cajas):
-            for b in cajas[i + 1 :]:
-                assert not a.cruza(b), (mes, dia, a, b)
+        if len(dias) == 1:
+            m = calendario.maquetar_celda(celda, fiestas.get(date(2027, mes, dias[0])), (tamano,))
+            assert m.cabe, (mes, dias)
+            _cajas_sin_encimar(m, celda, (mes, dias))
+        elif len(dias) == 2:
+            fs = tuple(fiestas.get(date(2027, mes, d)) for d in dias)
+            p = calendario.maquetar_partida(celda, fs)
+            assert p.cabe, (mes, dias)
+            for m, f in zip(p.dias, fs, strict=True):
+                _cajas_sin_encimar(m, celda, (mes, dias))
+                assert m.tamano_etiqueta >= calendario.TAM_ETIQUETA_MIN or f is None
+                assert (m.qr is not None) == bool(f and f.qr)
+            a, b = p.dias
+            for ca in (a.numero, a.qr, a.leyenda, a.etiqueta):
+                for cb in (b.numero, b.qr, b.leyenda, b.etiqueta):
+                    if ca is not None and cb is not None and ca is not cb:
+                        assert not ca.cruza(cb), (mes, dias, ca, cb)
 
 
 def test_cubrir_llena_el_lienzo(tmp_path):
@@ -117,37 +151,102 @@ def test_cubrir_llena_el_lienzo(tmp_path):
 def test_pagina_mes_tamano_printful_y_qr_en_su_sitio(fiestas):
     pagina = calendario.pagina_mes(2027, 12, None, fiestas)
     assert pagina.size == (3772, 5250)
-    celda = dict(calendario.celdas_mes(2027, 12))[12]
+    celda = dict(calendario.celdas_mes(2027, 12, fiestas))[(12,)]
     m = calendario.maquetar_celda(celda, fiestas[date(2027, 12, 12)])
     recorte = pagina.crop((round(m.qr.x0), round(m.qr.y0), round(m.qr.x1), round(m.qr.y1)))
     assert recorte.tobytes() == calendario.imagen_qr(URL).tobytes()
 
 
-@pytest.mark.parametrize("filas", [5, 6])
+def test_sin_logo_de_jdn_y_pie_en_la_linea_del_titulo():
+    assert not hasattr(calendario, "LOGO") and not hasattr(calendario, "caja_logo")
+    g = calendario.geometria((calendario.ALTO_FILA,) * 5)
+    # El pie va a la derecha del título, en la misma línea: no ocupa alto propio.
+    assert calendario.X0 + 6 + calendario.ancho_titulo(2027, 9) + 80 < calendario.X1 - 6 - calendario.ancho_pie()
+    assert g.y_titulo < g.y_cabecera < g.y_rejilla
+    assert g.y_rejilla - g.panel[1] == calendario.ENCABEZADO <= 120
+
+
+@pytest.mark.parametrize("filas", [4, 5, 6])
 def test_medidas_del_panel_y_la_cuadricula(filas):
-    g = calendario.geometria(filas)
-    assert g.fraccion_corte <= calendario.ALTO_PANEL_MAX
-    assert 210 <= g.alto_fila <= 225
-    assert g.panel[3] <= calendario.CORTE[3]  # el panel no se sale del corte
+    g = calendario.geometria((calendario.ALTO_FILA,) * filas)
+    assert calendario.ALTO_FILA == 191 == calendario.LADO_QR + 2 * calendario.MARGEN_QR
+    assert all(a == calendario.ALTO_FILA for a in g.altos)
+    assert g.panel[3] == calendario.ALTO  # a sangre por abajo
     assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2]
-    assert g.panel[1] < g.y_titulo - calendario.TAM_TITULO * 0.73 < g.y_cabecera < g.y_rejilla
-    assert g.y_fin_rejilla < calendario.Y_PIE < calendario.Y_LOGO
+    assert g.y_fin_rejilla <= calendario.SEGURO[3]
+    assert g.fraccion_corte <= {4: 0.191, 5: 0.228, 6: 0.266}[filas]
+    sin_titulo = calendario.geometria((calendario.ALTO_FILA,) * filas, titulo_en_celdas=True)
+    assert sin_titulo.panel[1] - g.panel[1] == calendario.ENCABEZADO - calendario.ENCABEZADO_SIN_TITULO > 60
 
 
-def test_meses_de_cinco_semanas_tapan_menos():
-    assert calendario.geometria(5).panel[1] > calendario.geometria(6).panel[1]
-    assert calendario.geometria(6).fraccion_corte <= 0.32
-    assert calendario.geometria(5).fraccion_corte <= 0.29
+def test_casi_cuadradas_el_panel_sube_hasta_el_arte():
+    g = calendario.geometria((calendario.ALTO_FILA,) * 5, tope=3650)
+    assert g.panel[1] == 3650 and g.y_fin_rejilla == calendario.Y_FIN_REJILLA
+    assert sum(g.altos) == pytest.approx(g.y_fin_rejilla - g.y_rejilla) and g.altos[0] > calendario.ALTO_FILA
 
 
-def test_logo_bajo_la_cuadricula_y_en_zona_segura():
-    logo = calendario.caja_logo()
-    x0, y0, x1, y1 = calendario.SEGURO
-    assert logo.dentro_de(calendario.Caja(x0, y0, x1, y1))
-    assert logo.y0 > calendario.Y_PIE > calendario.Y_FIN_REJILLA
-    assert logo.x1 - logo.x0 >= 0.9 * 300
-    assert abs((logo.x0 + logo.x1) / 2 - (calendario.X0 + calendario.X1) / 2) <= 1
-    assert calendario.LOGO.exists()
+def test_semanas_partidas():
+    assert calendario.semanas_dispuestas(2027, 2, partir=True)[-1] == [
+        (21, 28),
+        (22,),
+        (23,),
+        (24,),
+        (25,),
+        (26,),
+        (27,),
+    ]
+    mayo = calendario.semanas_dispuestas(2027, 5, partir=True)
+    assert len(mayo) == 5 and mayo[-1][:3] == [(23, 30), (24, 31), (25,)]
+    assert len(calendario.semanas_dispuestas(2027, 1, partir=True)) == 5
+
+
+def test_celda_partida_con_un_qr(fiestas):
+    celda = calendario.Caja(0, 0, (calendario.X1 - calendario.X0) / 7, calendario.ALTO_FILA)
+    # 22/29 de septiembre: el QR es del 29 (abajo); los audífonos, junto a su número.
+    p = calendario.maquetar_partida(celda, (None, fiestas[date(2027, 9, 29)]))
+    arriba, abajo = p.dias
+    assert p.cabe and arriba.qr is None and abajo.qr is not None
+    assert abajo.qr.x1 - abajo.qr.x0 == 185 and abajo.qr.x1 > celda.x1 - 10
+    assert abajo.leyenda.y0 >= abajo.zona.y0 and abajo.leyenda.x1 <= abajo.qr.x0
+    assert abs(abajo.leyenda.y0 - abajo.numero.y0) <= 5
+    assert arriba.numero.y1 <= p.separador[1] <= abajo.numero.y0
+
+
+def test_celda_partida_con_dos_qr(fiestas):
+    ancho = (calendario.X1 - calendario.X0) / 7
+    celda = calendario.Caja(0, 0, ancho, calendario.ALTO_FILA_DOBLE)
+    p = calendario.maquetar_partida(celda, (fiestas[date(2027, 5, 23)], fiestas[date(2027, 5, 30)]))
+    a, b = p.dias
+    assert p.cabe and a.qr is not None and b.qr is not None
+    assert a.qr.x1 <= p.separador[0] <= b.qr.x0  # cada QR en su mitad, bajo su número
+    for d in (a, b):
+        assert d.qr.y0 > d.etiqueta.y1 and d.zona.x0 <= d.numero.x0 < d.qr.x0
+    g = calendario.geometria_mes(2027, 5, fiestas, calendario.Disposicion(partir=True))
+    assert g.altos[-1] == calendario.ALTO_FILA_DOBLE and g.altos[0] == calendario.ALTO_FILA
+
+
+def test_disposiciones_elegidas(elecciones):
+    D = calendario.Disposicion
+    assert elecciones[2].disposicion.partir and elecciones[2].geometria.filas == 4
+    assert 0 < elecciones[2].disposicion.desplazamiento <= 130
+    assert elecciones[5].disposicion == D(titulo_en_celdas=True, partir=True)
+    assert elecciones[9].disposicion == D(titulo_en_celdas=True, partir=True)
+    for m in (3, 4, 6, 8):
+        assert elecciones[m].disposicion == D()
+    for m, e in elecciones.items():
+        assert e.geometria.y_fin_rejilla <= calendario.SEGURO[3], m
+
+
+def test_elegir_sube_la_ilustracion_solo_lo_justo(fiestas):
+    arte = composicion.Arte(archivo="x.png", fin_arte=0.83, inicio_arte=0.06, tamano=(3300, 5100))
+    col = calendario.colocacion_de(arte)
+    e = calendario.elegir_disposicion(2027, 3, fiestas, col)  # marzo: 5 semanas, 1 celda vacía al inicio
+    assert e.deficit == 0 and e.disposicion.partir and e.disposicion.desplazamiento > 0
+    assert col.y_fin_arte - e.disposicion.desplazamiento + calendario.HOLGURA_ARTE <= e.geometria.panel[1]
+    assert e.disposicion.desplazamiento <= composicion.desplazamiento_maximo(col, calendario.CORTE, 0.012)
+    # Si no basta con nada, la que menos tapa, y el déficit lo dice.
+    imposible = calendario.colocacion_de(composicion.Arte(archivo="y.png", fin_arte=1.0, tamano=(3300, 5100)))
+    assert calendario.elegir_disposicion(2027, 3, fiestas, imposible).deficit > 0
 
 
 def test_icono_audifonos():
@@ -160,13 +259,13 @@ def test_icono_audifonos():
 
 
 def test_qr_a_la_derecha_y_audifonos_junto_al_qr(fiestas):
-    celda = dict(calendario.celdas_mes(2027, 5))[2]  # mayo tiene 6 filas
+    celda = dict(calendario.celdas_mes(2027, 5, fiestas))[(2,)]
     m = calendario.maquetar_celda(celda, fiestas[date(2027, 5, 2)])
     assert m.qr.x1 - m.qr.x0 >= 0.6 * 300  # con la zona de silencio
     assert m.qr.x1 > celda.x1 - 10 and m.numero.x0 < celda.x0 + 20
     assert m.leyenda.x1 <= m.qr.x0 and m.qr.x0 - m.leyenda.x1 <= 10  # audífonos pegados al QR
     assert m.etiqueta.x1 <= m.qr.x0 and m.etiqueta.y0 >= m.numero.y1
-    assert celda.y1 - celda.y0 >= 210
+    assert celda.y1 - celda.y0 == calendario.ALTO_FILA
 
 
 def test_domingos_con_santo_llevan_el_domingo_y_el_qr(fiestas):
@@ -180,21 +279,29 @@ def test_domingos_con_santo_llevan_el_domingo_y_el_qr(fiestas):
         assert fiestas[d].etiqueta == etiqueta and fiestas[d].rango == "T" and fiestas[d].qr
 
 
-def test_los_61_qr_impresos_se_decodifican(fiestas):
+def test_los_61_qr_impresos_se_decodifican(fiestas, artes, elecciones):
+    """Con la disposición real de cada mes (celdas partidas incluidas)."""
     cv2 = pytest.importorskip("cv2")
     np = pytest.importorskip("numpy")
     detector = cv2.QRCodeDetector()
     tamano = calendario.tamano_etiqueta_anio(2027, fiestas)
     leidos = 0
     for mes in range(1, 13):
-        pagina = calendario.pagina_mes(2027, mes, None, fiestas, tamano_etiqueta=tamano)
-        for dia, celda in calendario.celdas_mes(2027, mes):
-            f = fiestas.get(date(2027, mes, dia)) if dia else None
-            if f is None or not f.qr:
+        e = elecciones[mes]
+        pagina = calendario.pagina_mes(2027, mes, None, fiestas, tamano_etiqueta=tamano, arte=artes[mes])
+        for dias, celda in calendario.celdas_mes(2027, mes, fiestas, e.disposicion, tope=e.tope):
+            fs = [fiestas.get(date(2027, mes, d)) for d in dias]
+            if len(dias) == 1:
+                maquetas = [calendario.maquetar_celda(celda, fs[0], (tamano,))]
+            elif len(dias) == 2:
+                maquetas = list(calendario.maquetar_partida(celda, tuple(fs)).dias)
+            else:
                 continue
-            m = calendario.maquetar_celda(celda, f, (tamano,))
-            recorte = pagina.crop((round(m.qr.x0) - 6, round(m.qr.y0) - 6, round(m.qr.x1) + 6, round(m.qr.y1) + 6))
-            texto, _, _ = detector.detectAndDecode(np.array(recorte.convert("L")))
-            assert texto == f.url, (mes, dia)
-            leidos += 1
+            for m, f in zip(maquetas, fs, strict=True):
+                if f is None or not f.qr:
+                    continue
+                caja = (round(m.qr.x0) - 6, round(m.qr.y0) - 6, round(m.qr.x1) + 6, round(m.qr.y1) + 6)
+                texto, _, _ = detector.detectAndDecode(np.array(pagina.crop(caja).convert("L")))
+                assert texto == f.url, (mes, dias)
+                leidos += 1
     assert leidos == 61

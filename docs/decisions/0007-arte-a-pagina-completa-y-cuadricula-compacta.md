@@ -1,6 +1,6 @@
 # 0007 · Arte a página completa y cuadrícula compacta
 
-Fecha: 2026-12-07 · Estado: **aceptada** (corrección del cliente del 7 dic 2026; pendiente de su visto bueno sobre la muestra) · Issue: MAT-89 · Reemplaza en parte a [0006](0006-composicion-de-las-paginas-del-calendario.md)
+Fecha: 2026-12-07 · Estado: **aceptada; el panel, reemplazado por [0008](0008-cuadricula-sin-tapar-el-arte.md)** · Issue: MAT-89 · Reemplaza en parte a [0006](0006-composicion-de-las-paginas-del-calendario.md)
 
 ## Contexto
 
