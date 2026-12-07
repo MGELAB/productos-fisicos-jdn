@@ -70,6 +70,9 @@
 .jdn-cal .jc-galeria figure:hover img{transform:translateY(-6px)}
 .jdn-cal .jc-galeria figcaption{font-size:13px;color:var(--gris);margin-top:10px}
 .jdn-cal .jc-desliza{font-size:13px;color:var(--gris);margin-top:-6px}
+.jdn-cal .jc-galeria figcaption{font-family:Fraunces,Georgia,serif;font-size:17px;color:var(--verde);font-weight:700}
+.jdn-cal .jc-creditos{margin-top:18px;font-size:14px;color:var(--gris);max-width:900px}
+.jdn-cal .jc-creditos b{color:var(--tinta)}
 
 /* QR */
 .jdn-cal .jc-qr{background:linear-gradient(180deg,#fff,var(--crema))}
@@ -108,8 +111,8 @@
 .jdn-cal .jc-regalo{margin-top:16px;padding:14px 16px;border-radius:14px;background:#fff4f6;color:#7d1f37;font-size:14px}
 
 /* Envíos y FAQ */
-.jdn-cal .jc-faq .jc-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px}
-.jdn-cal .jc-tabla{width:100%;border-collapse:collapse;font-size:15px;margin-top:22px;background:#fff;border-radius:16px;overflow:hidden}
+.jdn-cal .jc-faq-lista{max-width:760px;margin:0 auto}
+.jdn-cal .jc-tabla{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px;background:var(--crema);border-radius:12px;overflow:hidden}
 .jdn-cal .jc-tabla th,.jdn-cal .jc-tabla td{padding:11px 14px;text-align:left;border-bottom:1px solid #f0e8d8}
 .jdn-cal .jc-tabla th{background:#f5eedf;font-weight:600}
 .jdn-cal .jc-tabla td:last-child{text-align:right;font-weight:600}
@@ -136,7 +139,7 @@
 @media (max-width:900px){
   .jdn-cal section{padding:64px 0}
   .jdn-cal .jc-hero{padding:48px 0 72px}
-  .jdn-cal .jc-hero .jc-wrap,.jdn-cal .jc-qr .jc-wrap,.jdn-cal .jc-compra .jc-wrap,.jdn-cal .jc-faq .jc-wrap{grid-template-columns:1fr;gap:36px}
+  .jdn-cal .jc-hero .jc-wrap,.jdn-cal .jc-qr .jc-wrap,.jdn-cal .jc-compra .jc-wrap{grid-template-columns:1fr;gap:36px}
   .jdn-cal .jc-hero-img{max-width:340px;margin:0 auto}
   .jdn-cal .jc-sello{width:100px;height:100px;font-size:12px;left:-8px}
   .jdn-cal .jc-sello b{font-size:28px}
@@ -188,18 +191,22 @@
       <h2 id="jc-gal-titulo">Doce miradas a la Morenita del Tepeyac</h2>
       <p>Cada mes, una ilustración distinta hecha por artistas católicos. Para colgar en la cocina, en la oficina o en la parroquia, y quedártelas cuando termine el año.</p>
     </div>
-    <div class="jc-galeria" tabindex="0" aria-label="Algunas ilustraciones del calendario">
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-01.jpg?v=1796686295&width=540" alt="San Juan Diego y la Virgen de Guadalupe coronada, entre rosas"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-02.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe cobija a una comunidad bajo su manto: «Abrazar la vida como viene»"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-03.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe con una rosa, rodeada de rosas y estrellas"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-04.jpg?v=1796686295&width=540" alt="San Juan Diego abre su tilma llena de rosas ante la Virgen de Guadalupe"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-06.jpg?v=1796686295&width=540" alt="San Juan Diego ofrece rosas a la Virgen de Guadalupe junto a un nopal"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-07.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe visita a Juan Bernardino enfermo"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-08.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe camina con familias del campo"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-09.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe con manto de estrellas sobre las nubes"></figure>
-      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-11.jpg?v=1796686295&width=540" alt="Retrato de la Virgen de Guadalupe con rayos dorados"></figure>
+    <div class="jc-galeria" tabindex="0" aria-label="Ilustraciones del calendario, mes por mes">
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/portada.jpg?v=1796687524&width=540" alt="Portada del Calendario Guadalupano 2027"><figcaption>Portada</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-01.jpg?v=1796686295&width=540" alt="San Juan Diego y la Virgen de Guadalupe coronada, entre rosas"><figcaption>Enero</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-02.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe cobija a una comunidad bajo su manto: «Abrazar la vida como viene»"><figcaption>Febrero</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-03-marzo.jpg?v=1796687524&width=540" alt="La Virgen de Guadalupe en oración, con rayos de colores"><figcaption>Marzo</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-04.jpg?v=1796686295&width=540" alt="San Juan Diego abre su tilma llena de rosas ante la Virgen de Guadalupe"><figcaption>Abril</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-06.jpg?v=1796686295&width=540" alt="San Juan Diego ofrece rosas a la Virgen de Guadalupe junto a un nopal"><figcaption>Junio</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-07.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe visita a Juan Bernardino enfermo"><figcaption>Julio</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-08.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe camina con familias del campo"><figcaption>Agosto</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-09.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe con manto de estrellas sobre las nubes"><figcaption>Septiembre</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-10.jpg?v=1796686295&width=540" alt="La Virgen de Guadalupe con el Sagrado Corazón, rosas y nopales"><figcaption>Octubre</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-11.jpg?v=1796686295&width=540" alt="Retrato de la Virgen de Guadalupe con rayos dorados"><figcaption>Noviembre</figcaption></figure>
+      <figure><img loading="lazy" src="https://cdn.shopify.com/s/files/1/0865/3209/6229/files/arte-12.jpg?v=1796686295&width=540" alt="La Virgen orando entre ángeles, al estilo de la pintura clásica"><figcaption>Diciembre</figcaption></figure>
     </div>
     <p class="jc-desliza">Desliza para ver más →</p>
+    <p class="jc-creditos"><b>Ilustraciones de:</b> @graciayvirtud · @crisdibujante92 · @kevinquirozarte · @pequenaovejita_mx · @cdpelicano · @natiilustra.uy · @flordesierto_art · @pau.dibujante · @rolloverasart · @benedicta.atelier · @hechosparaelcielo21 · @Susanaalaman</p>
     <div class="jc-ctas" style="margin-top:26px">
       <a class="jc-btn jc-btn-verde" data-jdn-buy href="https://81nvqe-w1.myshopify.com/cart/68650386718949:1">Lo quiero en mi pared · 27 USD</a>
     </div>
@@ -262,25 +269,29 @@
   </div>
 </section>
 
-<!-- 6 · Envíos y preguntas -->
+<!-- 6 · Preguntas frecuentes -->
 <section class="jc-faq" aria-labelledby="jc-faq-titulo">
   <div class="jc-wrap">
-    <div>
-      <span class="jc-eyebrow">Envíos</span>
-      <h2 id="jc-faq-titulo" style="font-size:clamp(30px,3.2vw,40px);margin:12px 0 0">Te llega a casa</h2>
-      <table class="jc-tabla">
-        <thead><tr><th>Destino</th><th>Envío (1 calendario)</th></tr></thead>
-        <tbody>
-          <tr><td>Estados Unidos</td><td>9.19 USD</td></tr>
-          <tr><td>Canadá</td><td>19.69 USD</td></tr>
-          <tr><td>Europa</td><td>16.09 USD</td></tr>
-          <tr><td>México y resto del mundo</td><td>35.29 USD</td></tr>
-        </tbody>
-      </table>
-      <p class="jc-nota">El costo exacto, según tu país y la cantidad, aparece en el checkout antes de pagar.</p>
+    <div class="jc-head" style="text-align:center;margin:0 auto 32px">
+      <span class="jc-eyebrow">Preguntas frecuentes</span>
+      <h2 id="jc-faq-titulo">Todo lo que necesitas saber</h2>
     </div>
-    <div>
-      <details open><summary>¿Cuánto tarda en llegar?</summary><p>Se imprime en 2 a 5 días hábiles. Después, el envío tarda 3 a 4 días hábiles dentro de Estados Unidos y 5 a 20 días hábiles al resto del mundo. Son tiempos estimados.</p></details>
+    <div class="jc-faq-lista">
+      <details open><summary>¿Cuánto cuesta el envío?</summary>
+        <p>El envío se paga aparte y depende del país. Esto cuesta enviar <b>un calendario</b>:</p>
+        <table class="jc-tabla">
+          <thead><tr><th>Envío a</th><th>Costo de envío</th></tr></thead>
+          <tbody>
+            <tr><td>Estados Unidos</td><td>9.19 USD</td></tr>
+            <tr><td>Europa</td><td>16.09 USD</td></tr>
+            <tr><td>Canadá</td><td>19.69 USD</td></tr>
+            <tr><td>Reino Unido</td><td>20.79 USD</td></tr>
+            <tr><td>México y resto del mundo</td><td>35.29 USD</td></tr>
+          </tbody>
+        </table>
+        <p class="jc-nota">Si pides más de uno, el envío sube un poco por cada calendario. El costo exacto aparece en el checkout antes de pagar.</p>
+      </details>
+      <details><summary>¿Cuánto tarda en llegar?</summary><p>Se imprime en 2 a 5 días hábiles. Después, el envío tarda 3 a 4 días hábiles dentro de Estados Unidos y 5 a 20 días hábiles al resto del mundo. Son tiempos estimados.</p></details>
       <details><summary>¿Envían a México?</summary><p>Sí. Al pagar te pediremos tu RFC o CURP, que exige la aduana mexicana. Puede haber impuestos de importación al recibir el paquete.</p></details>
       <details><summary>¿Cómo pago?</summary><p>Con tarjeta de crédito o débito, en el checkout seguro de Shopify. Según tu teléfono, también pueden aparecer opciones de pago rápido.</p></details>
       <details><summary>¿Y si llega dañado o con un error?</summary><p>Te enviamos uno nuevo o te devolvemos tu dinero. Avísanos dentro de los 30 días después de recibirlo, con fotos, a <a href="mailto:shop@juandiego.us">shop@juandiego.us</a>. Como cada calendario se imprime para ti, no hay devoluciones por arrepentimiento.</p></details>
