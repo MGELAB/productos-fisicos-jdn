@@ -1,4 +1,4 @@
-"""La ilustración se coloca sin que el panel de la cuadrícula tape su arte esencial."""
+"""La ilustración cubre el corte a página completa, el sangrado es su reflejo y el panel no tapa su arte esencial."""
 
 import json
 import random
@@ -17,6 +17,7 @@ import composicion  # noqa: E402
 ARTE_JSON = RAIZ / "scripts/arte-2027.json"
 LIENZO = (calendario.ANCHO, calendario.ALTO)
 ANCHO_CORTE = calendario.CORTE[2] - calendario.CORTE[0]
+ALTO_CORTE = calendario.CORTE[3] - calendario.CORTE[1]
 
 
 @pytest.fixture(scope="module")
@@ -24,8 +25,8 @@ def artes():
     return composicion.cargar_artes(ARTE_JSON)
 
 
-def colocar(tamano, fin_arte):
-    return composicion.colocar(tamano, fin_arte, calendario.CORTE, calendario.LIMITE_ARTE)
+def colocar(tamano, fin_arte=1.0, recorte=(0, 0, 0, 0)):
+    return composicion.colocar(tamano, calendario.CORTE, fin_arte, recorte)
 
 
 def test_configuracion_un_mes_por_ilustracion(artes):
@@ -48,90 +49,119 @@ def test_configuracion_rechaza_errores(tmp_path):
     )
     with pytest.raises(ValueError):
         composicion.cargar_artes(archivo)
-    for malo in ({"fin_arte": 0}, {"fin_arte": 1.2}, {"fondo": "ia"}, {"fondo": "color"}, {"lados": "x"}):
+    for malo in ({"fin_arte": 0}, {"fin_arte": 1.2}, {"recorte": (-1, 0, 0, 0)}):
         with pytest.raises(ValueError):
             composicion.Arte(**{"archivo": "x.png", "fin_arte": 0.7, **malo})
 
 
+def cubre_el_corte(col, alto_completo=True):
+    x0, y0, x1, y1 = calendario.CORTE
+    u = col.util
+    return u[0] <= x0 and u[1] <= y0 and u[2] >= x1 and (u[3] >= y1 or not alto_completo)
+
+
 @pytest.mark.parametrize("archivo", json.loads(ARTE_JSON.read_text(encoding="utf-8"))["ilustraciones"])
-def test_el_panel_no_tapa_el_arte_de_ninguna_ilustracion(archivo, artes):
+def test_cada_ilustracion_cubre_el_corte_sin_reducirse(archivo, artes):
     a = artes[archivo["archivo"]]
-    col = colocar(a.tamano_util, a.fin_arte)
-    assert col.y_fin_arte <= calendario.LIMITE_ARTE < calendario.PANEL[1]
-    # Arriba en el corte, centrada y sin salirse del corte por los lados (no se recorta arte dentro del corte).
-    assert col.y == calendario.CORTE[1]
-    assert col.ancho <= ANCHO_CORTE
-    assert abs((col.x + col.ancho / 2) - calendario.ANCHO / 2) <= 1
+    col = colocar(a.tamano, a.fin_arte, a.recorte)
+    uw, uh = a.tamano_util
+    if col.modo == composicion.CUBRIR:
+        assert cubre_el_corte(col)
+        # Sin recortar arte dentro del corte más allá de lo justo: sobra como mucho lo que pide la proporción.
+        sobra_x = (col.util[2] - col.util[0]) - ANCHO_CORTE
+        sobra_y = (col.util[3] - col.util[1]) - ALTO_CORTE
+        assert min(sobra_x, sobra_y) <= 2
+    else:  # casi cuadradas: a todo el ancho del corte y pegadas arriba
+        assert uh * ANCHO_CORTE / uw < 0.95 * ALTO_CORTE
+        assert cubre_el_corte(col, alto_completo=False)
+        assert abs(col.util[1] - calendario.CORTE[1]) <= 1
+        assert abs(col.util[2] - col.util[0] - ANCHO_CORTE) <= 2
 
 
-def test_a_todo_el_ancho_si_el_fondo_lo_permite():
-    col = colocar((3300, 5100), 0.4)
-    assert col.ancho == ANCHO_CORTE
-    assert col.x == calendario.CORTE[0]
+@pytest.mark.parametrize("archivo", json.loads(ARTE_JSON.read_text(encoding="utf-8"))["ilustraciones"])
+def test_el_panel_no_tapa_el_arte_esencial_o_queda_explicado(archivo, artes):
+    a = artes[archivo["archivo"]]
+    col = colocar(a.tamano, a.fin_arte, a.recorte)
+    g = calendario.geometria_mes(2027, a.mes)
+    if col.y_fin_arte > g.panel[1]:
+        assert a.bajo_panel, f"{a.archivo}: el panel tapa arte esencial y no se explica en «bajo_panel»"
+    else:
+        assert not a.bajo_panel, f"{a.archivo}: «bajo_panel» sobra"
+    if col.modo == composicion.ARRIBA:  # entre el arte y el panel no queda hueco visible
+        assert col.y + col.alto >= g.panel[1] - 10
 
 
-def test_se_reduce_si_el_arte_llega_hasta_abajo():
-    col = colocar((3300, 5100), 1.0)
-    assert col.ancho < ANCHO_CORTE
-    assert col.y + col.alto <= calendario.LIMITE_ARTE
+def test_medidas_de_las_ilustraciones_reales():
+    assert colocar((3300, 5100)).escala == pytest.approx(3305 / 3300, abs=5e-4)
+    col = colocar((2116, 3325))  # noviembre
+    assert col.modo == composicion.CUBRIR and 185 <= col.dpi <= 195
+    abril = colocar((3307, 5100))
+    assert abril.modo == composicion.CUBRIR and abril.ancho - ANCHO_CORTE <= 6
+    assert colocar((3300, 3570)).modo == composicion.ARRIBA  # octubre
+    assert colocar((2904, 3142)).modo == composicion.ARRIBA  # diciembre
+    julio = colocar((3371, 5171), recorte=(35, 35, 36, 36))
+    assert julio.escala == pytest.approx(3305 / 3300, abs=1e-3)
+    assert julio.x < calendario.CORTE[0] - 30  # su sangrado propio cae fuera del corte
 
 
-def test_dpi_efectivo():
-    col = colocar((2116, 3325), 0.66)
-    assert col.dpi == pytest.approx(300 * 2116 / col.ancho, rel=0.01)
-
-
-def test_mascara_distancia():
-    col = composicion.Colocacion(100, 50, 200, 300, 1.0, 0.5)
-    m = composicion.mascara_distancia(col, (400, 500), 50)
-    assert m.getpixel((150, 100)) == 0  # dentro del arte
-    assert m.getpixel((40, 100)) == 255  # lejos, a la izquierda
-    assert m.getpixel((150, 420)) == 255  # lejos, abajo
-    assert 0 < m.getpixel((75, 100)) < 255  # en la rampa
-    assert 0 < m.getpixel((150, 375)) < 255
-
-
-def arte_de_prueba(tamano=(660, 1020), fin=0.6):
-    """Arriba «arte esencial» con ruido (rojo dominante); abajo fondo azul liso."""
-    rng = random.Random(1)
-    img = Image.new("RGB", tamano, (40, 60, 200))
-    corte = round(tamano[1] * fin)
-    ruido = Image.new("RGB", (tamano[0], corte))
-    ruido.putdata([(200 + rng.randrange(55), rng.randrange(80), rng.randrange(80)) for _ in range(tamano[0] * corte)])
-    img.paste(ruido, (0, 0))
+def arte_de_prueba(tamano=(660, 1020), semilla=1):
+    """Ruido de colores: cualquier escalado, desplazamiento o filtro se nota."""
+    rng = random.Random(semilla)
+    img = Image.new("RGB", tamano)
+    img.putdata([(rng.randrange(256), rng.randrange(256), rng.randrange(256)) for _ in range(tamano[0] * tamano[1])])
     return img
 
 
-@pytest.mark.parametrize("fondo,lados", [("reflejo", "estirar"), ("reflejo", "reflejo"), ("degradado", "estirar")])
-def test_componer_no_altera_el_arte_y_llena_el_lienzo(fondo, lados):
-    img = arte_de_prueba()
-    config = composicion.Arte(archivo="p.png", fin_arte=0.9, fondo=fondo, lados=lados)
-    pagina, col = composicion.componer(img, config, LIENZO, calendario.CORTE, calendario.LIMITE_ARTE)
-    assert pagina.size == LIENZO
-    assert col.ancho < ANCHO_CORTE  # fin_arte alto: hay que extender los laterales
+def test_componer_el_corte_es_el_original_reescalado_y_el_sangrado_es_reflejo():
+    img = arte_de_prueba((330, 510))  # proporción 11 × 17
+    pagina, col = composicion.componer(img, composicion.Arte(archivo="p.png", fin_arte=0.7), LIENZO, calendario.CORTE)
+    assert pagina.size == LIENZO and col.modo == composicion.CUBRIR
+    esperado = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
+    x0, y0, x1, y1 = calendario.CORTE
+    dentro = pagina.crop(calendario.CORTE)
+    assert (
+        ImageChops.difference(dentro, esperado.crop((x0 - col.x, y0 - col.y, x1 - col.x, y1 - col.y))).getbbox() is None
+    )
+    # Sangrado: espejo exacto de los bordes del arte (sin desenfoque).
+    for d in (1, 50, 200):
+        izq = col.x - d
+        assert pagina.getpixel((izq, 2000)) == esperado.getpixel((d - 1, 2000 - col.y))
+        der = col.x + col.ancho - 1 + d
+        assert pagina.getpixel((der, 2000)) == esperado.getpixel((col.ancho - d, 2000 - col.y))
+    for d in (1, 40):
+        assert pagina.getpixel((1000, col.y - d)) == esperado.getpixel((1000 - col.x, d - 1))
+        abajo = col.y + col.alto - 1 + d
+        assert pagina.getpixel((1000, abajo)) == esperado.getpixel((1000 - col.x, col.alto - d))
+    # Esquinas: espejo en las dos direcciones.
+    assert pagina.getpixel((col.x - 3, col.y - 2)) == esperado.getpixel((2, 1))
+
+
+def test_componer_aprovecha_el_sangrado_propio():
+    img = arte_de_prueba((340, 520), semilla=2)
+    config = composicion.Arte(archivo="j.png", fin_arte=0.7, recorte=(5, 5, 5, 5))
+    pagina, col = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    assert col.util[0] <= calendario.CORTE[0] and col.util[2] >= calendario.CORTE[2]
     esperado = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
     assert ImageChops.difference(pagina.crop(col.caja), esperado).getbbox() is None
-    # Las esquinas del sangrado quedan cubiertas con colores del fondo (nada negro ni vacío).
-    for punto in (
-        (0, 0),
-        (calendario.ANCHO - 1, 0),
-        (0, calendario.ALTO - 1),
-        (calendario.ANCHO - 1, calendario.ALTO - 1),
-    ):
-        assert sum(pagina.getpixel(punto)) > 60, punto
 
 
-def test_fondo_color():
-    config = composicion.Arte(archivo="p.png", fin_arte=0.9, fondo="color", color=(10, 20, 30))
-    pagina, _ = composicion.componer(arte_de_prueba(), config, LIENZO, calendario.CORTE, calendario.LIMITE_ARTE)
-    assert pagina.getpixel((0, calendario.ALTO - 1)) == (10, 20, 30)
+def test_componer_casi_cuadrada_va_arriba_y_continua_el_borde():
+    img = arte_de_prueba((330, 357), semilla=3)
+    pagina, col = composicion.componer(img, composicion.Arte(archivo="o.png", fin_arte=0.9), LIENZO, calendario.CORTE)
+    assert col.modo == composicion.ARRIBA
+    esperado = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
+    assert ImageChops.difference(pagina.crop(col.caja), esperado).getbbox() is None
+    # Debajo del arte, cada columna repite un solo color (el del borde inferior suavizado).
+    abajo = pagina.crop((col.x, col.y + col.alto, col.x + col.ancho, calendario.ALTO))
+    assert ImageChops.difference(abajo, abajo.crop((0, 0, abajo.width, 1)).resize(abajo.size)).getbbox() is None
 
 
-def test_abrir_arte_comprueba_tamano_y_recorta(tmp_path):
+def test_abrir_arte_comprueba_tamano_y_conserva_el_sangrado(tmp_path):
     ruta = tmp_path / "a.png"
     Image.new("RGBA", (120, 200), (255, 0, 0, 255)).save(ruta)
     config = composicion.Arte(archivo="a.png", fin_arte=0.5, tamano=(120, 200), recorte=(10, 5, 10, 5))
-    assert composicion.abrir_arte(ruta, config).size == (100, 190)
+    assert composicion.abrir_arte(ruta, config).size == (120, 200)
+    assert config.tamano_util == (100, 190)
     with pytest.raises(ValueError):
         composicion.abrir_arte(ruta, composicion.Arte(archivo="a.png", fin_arte=0.5, tamano=(100, 100)))
 
@@ -142,14 +172,14 @@ def fiestas():
 
 
 @pytest.mark.parametrize("mes", [1, 5, 12])
-def test_pagina_mes_no_dibuja_nada_encima_del_panel(tmp_path, fiestas, mes):
+def test_pagina_mes_solo_dibuja_dentro_del_panel(tmp_path, fiestas, mes):
     ruta = tmp_path / "arte.png"
-    arte_de_prueba((1650, 2550), fin=0.7).save(ruta)
-    config = composicion.Arte(archivo="arte.png", fin_arte=0.7, tamano=(1650, 2550))
-    fondo, col = calendario.fondo_mes(ruta, config)
-    pagina = calendario.pagina_mes(2027, mes, ruta, fiestas, arte=config, tamano_etiqueta=29)
-    arriba = (0, 0, calendario.ANCHO, calendario.PANEL[1])
-    assert ImageChops.difference(pagina.crop(arriba), fondo.crop(arriba)).getbbox() is None
-    # El final del arte esencial (rojo) sigue a la vista, justo encima del panel.
-    r, g, b = pagina.getpixel((calendario.ANCHO // 2, int(col.y_fin_arte) - 3))
-    assert r > 150 and b < 120
+    arte_de_prueba((330, 510)).save(ruta)
+    config = composicion.Arte(archivo="arte.png", fin_arte=0.7, tamano=(330, 510))
+    fondo, _ = calendario.fondo_mes(ruta, config)
+    pagina = calendario.pagina_mes(2027, mes, ruta, fiestas, arte=config, tamano_etiqueta=30)
+    g = calendario.geometria_mes(2027, mes)
+    diferencia = ImageChops.difference(pagina, fondo).getbbox()
+    assert diferencia is not None
+    x0, y0, x1, y1 = diferencia
+    assert x0 >= g.panel[0] and y0 >= g.panel[1] and x1 <= g.panel[2] + 1 and y1 <= g.panel[3] + 1

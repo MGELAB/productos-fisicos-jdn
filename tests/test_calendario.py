@@ -63,9 +63,10 @@ def test_cargar_fiestas_rechaza_fechas_repetidas(tmp_path):
 
 def test_qr_tamano_y_colores():
     img = calendario.imagen_qr(URL)
-    # Versión 4 (33 módulos) + 3 módulos de silencio por lado, a 6 px por módulo.
-    assert img.size == ((33 + 2 * calendario.ZONA_SILENCIO) * calendario.PX_MODULO,) * 2
-    assert img.width - 2 * calendario.ZONA_SILENCIO * calendario.PX_MODULO >= 180  # ≥ 0.6″ a 300 DPI
+    # Versión 4 (33 módulos) + 2 módulos de silencio por lado, a 5 px por módulo: 185 px (0.62″).
+    assert calendario.PX_MODULO == 5 and calendario.ZONA_SILENCIO == 2
+    assert img.size == ((33 + 2 * calendario.ZONA_SILENCIO) * calendario.PX_MODULO,) * 2 == (185, 185)
+    assert img.width >= 0.6 * 300
     assert {color for _, color in img.getcolors()} == {(0, 0, 0), (255, 255, 255)}
     borde = img.crop((0, 0, img.width, calendario.ZONA_SILENCIO * calendario.PX_MODULO))
     assert [color for _, color in borde.getcolors()] == [(255, 255, 255)]
@@ -80,14 +81,15 @@ def test_qr_se_decodifica():
 
 
 def test_tamano_etiqueta_legible(fiestas):
-    assert calendario.tamano_etiqueta_anio(2027, fiestas) >= calendario.TAM_ETIQUETA_MIN >= 29
+    # ≥ 6.5 pt a 300 DPI (27 px)
+    assert calendario.tamano_etiqueta_anio(2027, fiestas) >= calendario.TAM_ETIQUETA_MIN >= 6.5 * 300 / 72 - 0.1
 
 
 @pytest.mark.parametrize("mes", range(1, 13))
 def test_celdas_sin_encimar_y_dentro_de_la_zona(mes, fiestas):
     tamano = calendario.tamano_etiqueta_anio(2027, fiestas)
-    x0, y0, x1, y1 = calendario.ZONA_CUADRICULA
-    zona = calendario.Caja(x0, y0, x1, y1)
+    x0, _, x1, y1 = calendario.SEGURO
+    zona = calendario.Caja(x0, calendario.geometria_mes(2027, mes).panel[1], x1, y1)
     for dia, celda in calendario.celdas_mes(2027, mes):
         assert celda.dentro_de(zona)
         if not dia:
@@ -121,12 +123,21 @@ def test_pagina_mes_tamano_printful_y_qr_en_su_sitio(fiestas):
     assert recorte.tobytes() == calendario.imagen_qr(URL).tobytes()
 
 
-def test_medidas_del_panel_y_la_cuadricula():
-    alto_panel = calendario.PANEL[3] - calendario.PANEL[1]
-    assert 0.38 <= alto_panel / calendario.ALTO <= 0.42
-    alto_fila = (calendario.Y_FIN_REJILLA - calendario.Y_REJILLA) / 6
-    assert alto_fila >= 0.95 * 300
-    assert calendario.PANEL[3] <= calendario.CORTE[3]  # el panel no se sale del corte
+@pytest.mark.parametrize("filas", [5, 6])
+def test_medidas_del_panel_y_la_cuadricula(filas):
+    g = calendario.geometria(filas)
+    assert g.fraccion_corte <= calendario.ALTO_PANEL_MAX
+    assert 210 <= g.alto_fila <= 225
+    assert g.panel[3] <= calendario.CORTE[3]  # el panel no se sale del corte
+    assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2]
+    assert g.panel[1] < g.y_titulo - calendario.TAM_TITULO * 0.73 < g.y_cabecera < g.y_rejilla
+    assert g.y_fin_rejilla < calendario.Y_PIE < calendario.Y_LOGO
+
+
+def test_meses_de_cinco_semanas_tapan_menos():
+    assert calendario.geometria(5).panel[1] > calendario.geometria(6).panel[1]
+    assert calendario.geometria(6).fraccion_corte <= 0.32
+    assert calendario.geometria(5).fraccion_corte <= 0.29
 
 
 def test_logo_bajo_la_cuadricula_y_en_zona_segura():
@@ -134,7 +145,7 @@ def test_logo_bajo_la_cuadricula_y_en_zona_segura():
     x0, y0, x1, y1 = calendario.SEGURO
     assert logo.dentro_de(calendario.Caja(x0, y0, x1, y1))
     assert logo.y0 > calendario.Y_PIE > calendario.Y_FIN_REJILLA
-    assert logo.x1 - logo.x0 >= 1.1 * 300
+    assert logo.x1 - logo.x0 >= 0.9 * 300
     assert abs((logo.x0 + logo.x1) / 2 - (calendario.X0 + calendario.X1) / 2) <= 1
     assert calendario.LOGO.exists()
 
@@ -148,13 +159,14 @@ def test_icono_audifonos():
     assert alfa.getpixel((4, 30)) > 200 and alfa.getpixel((30, 30)) > 200 and alfa.getpixel((17, 30)) == 0
 
 
-def test_qr_y_leyenda_tamanos_minimos(fiestas):
+def test_qr_a_la_derecha_y_audifonos_junto_al_qr(fiestas):
     celda = dict(calendario.celdas_mes(2027, 5))[2]  # mayo tiene 6 filas
     m = calendario.maquetar_celda(celda, fiestas[date(2027, 5, 2)])
-    simbolo = m.qr.x1 - m.qr.x0 - 2 * calendario.ZONA_SILENCIO * calendario.PX_MODULO
-    assert simbolo >= 0.6 * 300
-    assert celda.y1 - celda.y0 >= 0.95 * 300
-    assert m.tamano_etiqueta >= 29  # ≈ 7 pt
+    assert m.qr.x1 - m.qr.x0 >= 0.6 * 300  # con la zona de silencio
+    assert m.qr.x1 > celda.x1 - 10 and m.numero.x0 < celda.x0 + 20
+    assert m.leyenda.x1 <= m.qr.x0 and m.qr.x0 - m.leyenda.x1 <= 10  # audífonos pegados al QR
+    assert m.etiqueta.x1 <= m.qr.x0 and m.etiqueta.y0 >= m.numero.y1
+    assert celda.y1 - celda.y0 >= 210
 
 
 def test_domingos_con_santo_llevan_el_domingo_y_el_qr(fiestas):
@@ -168,16 +180,21 @@ def test_domingos_con_santo_llevan_el_domingo_y_el_qr(fiestas):
         assert fiestas[d].etiqueta == etiqueta and fiestas[d].rango == "T" and fiestas[d].qr
 
 
-def test_qr_impreso_se_decodifica(fiestas):
+def test_los_61_qr_impresos_se_decodifican(fiestas):
     cv2 = pytest.importorskip("cv2")
     np = pytest.importorskip("numpy")
-    pagina = calendario.pagina_mes(2027, 5, None, fiestas)
     detector = cv2.QRCodeDetector()
-    for dia, celda in calendario.celdas_mes(2027, 5):
-        f = fiestas.get(date(2027, 5, dia)) if dia else None
-        if f is None or not f.qr:
-            continue
-        m = calendario.maquetar_celda(celda, f)
-        recorte = pagina.crop((round(m.qr.x0) - 6, round(m.qr.y0) - 6, round(m.qr.x1) + 6, round(m.qr.y1) + 6))
-        texto, _, _ = detector.detectAndDecode(np.array(recorte.convert("L")))
-        assert texto == f.url, dia
+    tamano = calendario.tamano_etiqueta_anio(2027, fiestas)
+    leidos = 0
+    for mes in range(1, 13):
+        pagina = calendario.pagina_mes(2027, mes, None, fiestas, tamano_etiqueta=tamano)
+        for dia, celda in calendario.celdas_mes(2027, mes):
+            f = fiestas.get(date(2027, mes, dia)) if dia else None
+            if f is None or not f.qr:
+                continue
+            m = calendario.maquetar_celda(celda, f, (tamano,))
+            recorte = pagina.crop((round(m.qr.x0) - 6, round(m.qr.y0) - 6, round(m.qr.x1) + 6, round(m.qr.y1) + 6))
+            texto, _, _ = detector.detectAndDecode(np.array(recorte.convert("L")))
+            assert texto == f.url, (mes, dia)
+            leidos += 1
+    assert leidos == 61

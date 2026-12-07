@@ -10,9 +10,10 @@ Ilustración de cada mes: la que `scripts/arte-2027.json` asigna a ese mes (camp
 entrada «portada» de arte-2027.json (solo se recorta, sin dibujar encima); si no está, 00-portada.*.
 Las que falten se dejan con fondo liso para poder revisar el diseño.
 
-La ilustración ocupa la parte de arriba sin que el panel crema de la cuadrícula tape su arte
-esencial (ver composicion.py); su fondo se extiende hasta el sangrado. Debajo de la cuadrícula
-va el logo de JDN.
+La ilustración ocupa la página completa: cubre la línea de corte sin reducirse ni recortarse, y el
+sangrado se rellena en espejo de sus bordes (ver composicion.py). Encima, abajo, un panel crema
+compacto con la cuadrícula (≤ 32 % del alto del corte), sobre el fondo que los artistas dejaron
+para ella. Debajo de la cuadrícula va el logo de JDN.
 """
 
 from __future__ import annotations
@@ -37,40 +38,77 @@ CORTE = (234, 74, 3539, 5177)
 # Nada importante fuera de este margen.
 SEGURO = (289, 281, 3483, 5090)
 
-# Panel crema de la cuadrícula: 2190 px (41.7 % del alto). Arriba de él solo hay ilustración;
-# el arte esencial de cada ilustración termina como muy abajo en LIMITE_ARTE (ver composicion.py).
-PANEL = (269, 2920, 3503, 5110)
+# Panel crema de la cuadrícula, abajo y opaco (el texto pequeño necesita fondo limpio). Su parte
+# de abajo es fija; su borde superior depende de las filas del mes (ver `geometria`).
+PANEL_X = (269, 3503)
+PANEL_FONDO = 5110
 RADIO_PANEL = 56
-OPACIDAD_PANEL = 255  # opaco: el texto pequeño necesita fondo limpio y no se debe intuir arte detrás
-HOLGURA_ARTE = 30
-LIMITE_ARTE = PANEL[1] - HOLGURA_ARTE
-ZONA_CUADRICULA = (289, 2940, 3483, 5090)
+ALTO_PANEL_MAX = 0.32  # fracción del alto del corte
 
-# Cuadrícula (todo dentro de ZONA_CUADRICULA). 6 filas de 285 px = 0.95″.
 MARGEN_X = 30
-X0, X1 = ZONA_CUADRICULA[0] + MARGEN_X, ZONA_CUADRICULA[2] - MARGEN_X
-Y_TITULO = 2945
-TAM_TITULO = 110
-Y_CABECERA = 3095
-Y_REJILLA, Y_FIN_REJILLA = 3140, 4850
-Y_PIE = 4880
-# Logo de JDN centrado bajo la cuadrícula: 1.1″ de ancho.
+X0, X1 = SEGURO[0] + MARGEN_X, SEGURO[2] - MARGEN_X
+# Filas: 210 px (0.70″) en los meses de 6 semanas; en los de 5, algo más altas y el panel más bajo.
+ALTO_FILA = {4: 218, 5: 218, 6: 210}
+TAM_TITULO = 80
+TAM_CABECERA = 36
+TAM_PIE = 28  # ≈ 6.7 pt
+# Logo de JDN centrado bajo la cuadrícula: 0.9″ de ancho, dentro de la zona segura.
 LOGO = Path(__file__).resolve().parents[1] / "assets/marca/jdn-logo-color.png"
-ANCHO_LOGO = 330
-Y_LOGO = 4903
+ANCHO_LOGO = 270
+ALTO_LOGO = round(870 * ANCHO_LOGO / 1588)
+Y_LOGO = SEGURO[3] - 2 - ALTO_LOGO
+Y_PIE = Y_LOGO - 22  # centro de la línea «Escanea…»
+Y_FIN_REJILLA = Y_PIE - 25
 
-# QR: 6 px por módulo (0.02″) y 2 módulos de zona de silencio en blanco (alrededor la celda es clara).
-# Con URLs de Spotify (versión 4, 33 módulos) el símbolo mide 198 px (0.66″) y el recuadro 222 px.
-PX_MODULO = 6
+# QR a 5 px por módulo y 2 módulos de zona de silencio en blanco. Con URLs de Spotify (versión 4,
+# 33 módulos) el símbolo mide 165 px y, con la zona de silencio, 185 px (0.62″).
+PX_MODULO = 5
 ZONA_SILENCIO = 2
-RELLENO_CELDA = 12
+RELLENO_CELDA = 10
 MARGEN_QR = 6  # el QR se acerca más al borde de la celda que el texto
-TAM_ETIQUETA = (38, 36, 34, 32, 30, 29)  # px a 300 DPI; 29 px ≈ 7 pt reales
+TAM_ICONO = 34  # audífonos, a la izquierda del QR
+TAM_ETIQUETA = (32, 31, 30, 29, 28, 27)  # px a 300 DPI; 27 px ≈ 6.5 pt
 TAM_ETIQUETA_MIN = TAM_ETIQUETA[-1]
-TAM_NUMERO = 64
-TAM_LEYENDA = 28
-MAX_LINEAS_CON_QR = 5  # columna estrecha a la izquierda del QR
+TAM_NUMERO = 50
+MAX_LINEAS_CON_QR = 4  # columna estrecha a la izquierda del QR
 MAX_LINEAS_SIN_QR = 3
+
+
+@dataclass(frozen=True)
+class Geometria:
+    """Posiciones verticales del panel de un mes (depende de cuántas semanas tiene)."""
+
+    filas: int
+    panel: tuple[int, int, int, int]
+    y_titulo: int  # línea base del título
+    y_cabecera: int  # centro de DOM…SÁB
+    y_rejilla: int
+    y_fin_rejilla: int
+
+    @property
+    def alto_fila(self) -> float:
+        return (self.y_fin_rejilla - self.y_rejilla) / self.filas
+
+    @property
+    def fraccion_corte(self) -> float:
+        """Alto del panel dentro del corte, como fracción del alto del corte."""
+        return (min(self.panel[3], CORTE[3]) - self.panel[1]) / (CORTE[3] - CORTE[1])
+
+
+@cache
+def geometria(filas: int) -> Geometria:
+    y_rejilla = Y_FIN_REJILLA - filas * ALTO_FILA[filas]
+    y_cabecera = y_rejilla - 33
+    y_titulo = y_cabecera - 38
+    arriba = y_titulo - round(TAM_TITULO * 0.73) - 20
+    return Geometria(
+        filas, (PANEL_X[0], arriba, PANEL_X[1], PANEL_FONDO), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA
+    )
+
+
+def geometria_mes(anio: int, mes: int, empieza_domingo: bool = True) -> Geometria:
+    return geometria(len(semanas(anio, mes, empieza_domingo)))
+
 
 MESES = [
     "Enero",
@@ -265,10 +303,10 @@ def interlineado(tamano: int) -> int:
 
 
 def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] = TAM_ETIQUETA) -> MaquetaCelda:
-    """Coloca número, QR, leyenda «Escucha» y etiqueta dentro de la celda.
+    """Coloca número, QR, audífonos y etiqueta dentro de la celda.
 
-    Con QR: el QR arriba a la derecha, la leyenda con los audífonos debajo de él y la etiqueta en la
-    columna de la izquierda, bajo el número. Sin QR: la etiqueta a todo el ancho bajo el número.
+    Con QR: el QR a la derecha, los audífonos a su izquierda a la altura del número, y número y
+    etiqueta en la columna de la izquierda. Sin QR: la etiqueta a todo el ancho bajo el número.
     Prueba los tamaños de letra de mayor a menor y se queda con el primero que cabe.
     """
     p = RELLENO_CELDA
@@ -284,13 +322,11 @@ def maquetar_celda(celda: Caja, fiesta: Fiesta | None, tamanos: tuple[int, ...] 
     if fiesta.qr:
         lado = lado_qr(fiesta.url)
         qr = Caja(celda.x1 - MARGEN_QR - lado, celda.y0 + MARGEN_QR, celda.x1 - MARGEN_QR, celda.y0 + MARGEN_QR + lado)
-        f_ley = fuente("texto_negrita", TAM_LEYENDA)
-        ancho_ley = TAM_LEYENDA * 1.25 + 8 + f_ley.getlength("Escucha")
-        x_medio = (qr.x0 + qr.x1) / 2
-        leyenda = Caja(x_medio - ancho_ley / 2, qr.y1 + 4, x_medio + ancho_ley / 2, qr.y1 + 4 + TAM_LEYENDA * 1.25)
+        y_icono = celda.y0 + p + 2
+        leyenda = Caja(qr.x0 - 4 - TAM_ICONO, y_icono, qr.x0 - 4, y_icono + TAM_ICONO)
         x_fin_texto = qr.x0 - 7
         max_lineas = MAX_LINEAS_CON_QR
-    y_texto = numero.y1 + 12
+    y_texto = max(numero.y1, leyenda.y1 if leyenda else 0) + 8
 
     ancho = x_fin_texto - (celda.x0 + p)
     alto_disponible = celda.y1 - p - y_texto
@@ -327,12 +363,12 @@ def tamano_etiqueta_anio(anio: int, fiestas: dict[date, Fiesta], empieza_domingo
 
 def celdas_mes(anio: int, mes: int, empieza_domingo: bool = True) -> list[tuple[int, Caja]]:
     filas = semanas(anio, mes, empieza_domingo)
-    ancho = (X1 - X0) / 7
-    alto = (Y_FIN_REJILLA - Y_REJILLA) / len(filas)
+    g = geometria(len(filas))
+    ancho, alto = (X1 - X0) / 7, g.alto_fila
     salida = []
     for f, semana in enumerate(filas):
         for c, dia in enumerate(semana):
-            caja = Caja(X0 + c * ancho, Y_REJILLA + f * alto, X0 + (c + 1) * ancho, Y_REJILLA + (f + 1) * alto)
+            caja = Caja(X0 + c * ancho, g.y_rejilla + f * alto, X0 + (c + 1) * ancho, g.y_rejilla + (f + 1) * alto)
             salida.append((dia, caja))
     return salida
 
@@ -353,40 +389,38 @@ def cubrir(ruta: Path | None, tamano: tuple[int, int] = (ANCHO, ALTO)) -> Image.
 
 
 def fondo_mes(ruta: Path | None, config: composicion.Arte | None = None) -> tuple[Image.Image, Colocacion | None]:
-    """Ilustración colocada sin pasar de LIMITE_ARTE y con el fondo extendido hasta el sangrado."""
+    """Ilustración a página completa (cubre el corte) con el sangrado en espejo de sus bordes."""
     if ruta is None:
         return Image.new("RGB", (ANCHO, ALTO), CREMA_VACIA), None
     config = config or composicion.ARTE_POR_DEFECTO
     img = composicion.abrir_arte(ruta, config)
-    return composicion.componer(img, config, (ANCHO, ALTO), CORTE, LIMITE_ARTE)
+    return composicion.componer(img, config, (ANCHO, ALTO), CORTE)
 
 
-def _panel(pagina: Image.Image) -> Image.Image:
-    capa = Image.new("RGBA", pagina.size, (0, 0, 0, 0))
-    ImageDraw.Draw(capa).rounded_rectangle(PANEL, radius=RADIO_PANEL, fill=CREMA + (OPACIDAD_PANEL,))
-    return Image.alpha_composite(pagina.convert("RGBA"), capa).convert("RGB")
+def _panel(pagina: Image.Image, g: Geometria) -> None:
+    ImageDraw.Draw(pagina).rounded_rectangle(g.panel, radius=RADIO_PANEL, fill=CREMA)
 
 
-def _titulo(draw: ImageDraw.ImageDraw, anio: int, mes: int) -> None:
+def _titulo(draw: ImageDraw.ImageDraw, anio: int, mes: int, g: Geometria) -> None:
     f_mes, f_anio = fuente("titulo", TAM_TITULO), fuente("anio", TAM_TITULO)
     nombre, cifra = MESES[mes - 1], f"  {anio}"
     ancho = f_mes.getlength(nombre) + f_anio.getlength(cifra)
     x = (X0 + X1) / 2 - ancho / 2
-    draw.text((x, Y_TITULO), nombre, font=f_mes, fill=MARRON, anchor="la")
-    draw.text((x + f_mes.getlength(nombre), Y_TITULO), cifra, font=f_anio, fill=DORADO, anchor="la")
-    y_linea = Y_TITULO + round(TAM_TITULO * 0.67)
-    draw.line([(X0 + 20, y_linea), (x - 60, y_linea)], fill=DORADO, width=4)
-    draw.line([(x + ancho + 60, y_linea), (X1 - 20, y_linea)], fill=DORADO, width=4)
+    draw.text((x, g.y_titulo), nombre, font=f_mes, fill=MARRON, anchor="ls")
+    draw.text((x + f_mes.getlength(nombre), g.y_titulo), cifra, font=f_anio, fill=DORADO, anchor="ls")
+    y_linea = g.y_titulo - round(TAM_TITULO * 0.3)
+    draw.line([(X0 + 20, y_linea), (x - 50, y_linea)], fill=DORADO, width=4)
+    draw.line([(x + ancho + 50, y_linea), (X1 - 20, y_linea)], fill=DORADO, width=4)
 
 
-def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool) -> None:
+def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool, g: Geometria) -> None:
     nombres = DIAS_DOMINGO if empieza_domingo else DIAS_LUNES
     ancho = (X1 - X0) / 7
-    f = fuente("cabecera", 42)
+    f = fuente("cabecera", TAM_CABECERA)
     for i, nombre in enumerate(nombres):
         color = TURQUESA if nombre == "Dom" else MARRON
-        draw.text((X0 + ancho * i + ancho / 2, Y_CABECERA), nombre.upper(), font=f, fill=color, anchor="mm")
-    draw.line([(X0, Y_REJILLA - 10), (X1, Y_REJILLA - 10)], fill=DORADO, width=5)
+        draw.text((X0 + ancho * i + ancho / 2, g.y_cabecera), nombre.upper(), font=f, fill=color, anchor="mm")
+    draw.line([(X0, g.y_rejilla - 9), (X1, g.y_rejilla - 9)], fill=DORADO, width=4)
 
 
 @cache
@@ -430,16 +464,8 @@ def _dibujar_celda(
 
     if m.qr is not None:
         pagina.paste(imagen_qr(fiesta.url), (round(m.qr.x0), round(m.qr.y0)))
-        alto_icono = round(m.leyenda.y1 - m.leyenda.y0)
-        icono = icono_audifonos(alto_icono)
+        icono = icono_audifonos(round(m.leyenda.y1 - m.leyenda.y0))
         pagina.paste(icono, (round(m.leyenda.x0), round(m.leyenda.y0)), icono)
-        draw.text(
-            (m.leyenda.x0 + alto_icono + 8, (m.leyenda.y0 + m.leyenda.y1) / 2 + 2),
-            "Escucha",
-            font=fuente("texto_negrita", TAM_LEYENDA),
-            fill=TURQUESA,
-            anchor="lm",
-        )
 
     color = {"S": OCRE_OSCURO, "F": TURQUESA}.get(fiesta.rango, MARRON)
     f = fuente(estilo_etiqueta(fiesta.rango), m.tamano_etiqueta)
@@ -464,9 +490,8 @@ def _logo() -> Image.Image | None:
 
 
 def caja_logo() -> Caja:
-    alto = round(870 * ANCHO_LOGO / 1588)
     x = round((X0 + X1) / 2 - ANCHO_LOGO / 2)
-    return Caja(x, Y_LOGO, x + ANCHO_LOGO, Y_LOGO + alto)
+    return Caja(x, Y_LOGO, x + ANCHO_LOGO, Y_LOGO + ALTO_LOGO)
 
 
 def pagina_mes(
@@ -478,11 +503,12 @@ def pagina_mes(
     tamano_etiqueta: int | None = None,
     arte: composicion.Arte | None = None,
 ) -> Image.Image:
-    fondo, _ = fondo_mes(imagen, arte)
-    pagina = _panel(fondo)
+    pagina, _ = fondo_mes(imagen, arte)
+    g = geometria_mes(anio, mes, empieza_domingo)
+    _panel(pagina, g)
     draw = ImageDraw.Draw(pagina)
-    _titulo(draw, anio, mes)
-    _cabecera(draw, empieza_domingo)
+    _titulo(draw, anio, mes, g)
+    _cabecera(draw, empieza_domingo, g)
 
     tamano = tamano_etiqueta or tamano_etiqueta_anio(anio, fiestas, empieza_domingo)
     for dia, celda in celdas_mes(anio, mes, empieza_domingo):
@@ -495,7 +521,7 @@ def pagina_mes(
     for _dia, celda in celdas_mes(anio, mes, empieza_domingo):
         draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
 
-    draw.text(((X0 + X1) / 2, Y_PIE), PIE, font=fuente("texto_cursiva", 32), fill=MARRON, anchor="mm")
+    draw.text(((X0 + X1) / 2, Y_PIE), PIE, font=fuente("texto_cursiva", TAM_PIE), fill=MARRON, anchor="mm")
     logo = _logo()
     if logo is not None:
         c = caja_logo()

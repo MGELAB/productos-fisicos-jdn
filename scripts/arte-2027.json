@@ -1,8 +1,11 @@
 {
-  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). fin_arte: fracción de la altura del original (tras «recorte») donde termina el arte esencial; lo de debajo es fondo y puede quedar bajo el panel de la cuadrícula. fondo: cómo se extiende el fondo fuera de la ilustración (reflejo | degradado | color). desenfoque y fundido en px de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
+  "_nota": "Una entrada por ilustración del calendario 2027 (MAT-89). Las ilustraciones son la página completa (11×17 in a 300 DPI): se escalan para cubrir exactamente la línea de corte y el sangrado se rellena en espejo de sus bordes (scripts/composicion.py). fin_arte: fracción de la altura del original (sin su sangrado propio, «recorte») donde termina el arte esencial; lo de debajo es fondo que puede quedar bajo el panel de la cuadrícula. bajo_panel: si fin_arte baja más que el panel, qué parte del arte queda tapada (los tests lo exigen). recorte: sangrado propio del original (izq, arriba, der, abajo), que se aprovecha en el sangrado de la página. tamano: medidas del original, para comprobar que es el archivo correcto. portada: arte final que solo se recorta (recorte_superior en px del original; lo que sobre abajo también se quita). Los archivos de arte no están en el repo.",
   "portada": {
     "archivo": "portada.png",
-    "tamano": [3772, 5829],
+    "tamano": [
+      3772,
+      5829
+    ],
     "recorte_superior": 471,
     "notas": "Arte final del cliente (logo, título, 2027, texto y créditos ya puestos): no se dibuja nada encima. Mismo ancho que la página; sobran 579 px de alto, solo fondo. Contenido en el original: logo JDN desde y 863, última línea de créditos hasta y 5449. Se quitan 471 px arriba y 108 abajo: el contenido queda en y 392–4978 de la página, a 111 px del borde superior de la zona segura (281) y 112 px del inferior (5090)."
   },
@@ -10,101 +13,134 @@
     {
       "mes": 1,
       "archivo": "juan_diego.png",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.72,
-      "fondo": "reflejo",
-      "notas": "Rosas desenfocadas en primer plano hasta abajo; el arte esencial (manos y rosas nítidas) acaba hacia el 72 %."
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.7,
+      "notas": "Mes de 6 semanas (panel más alto). Debajo, rosas desenfocadas en primer plano.",
+      "bajo_panel": "Rosas nítidas al pie de la imagen de la tilma y la palabra «Virtud» del rótulo «Gracia y Virtud» (y 0.67–0.70); queda a la vista «Gracia y»."
     },
     {
       "mes": 2,
       "archivo": "guadalupe13.png",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.85,
-      "fondo": "reflejo",
-      "notas": "Sin zona libre: el manto llega hasta abajo. Se reduce mucho y se extienden los laterales."
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.8,
+      "notas": "El manto con estrellas llega hasta abajo; no hay zona libre.",
+      "bajo_panel": "La pancarta «Abrazar la vida como viene» (y 0.66–0.80) queda casi entera bajo el panel; se ve solo el borde superior de las letras. Sin solución sin reducir el arte: pedir al artista o aceptarlo."
     },
     {
       "mes": 3,
       "archivo": "patrona_de_america.png",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.7,
-      "fondo": "reflejo",
-      "notas": "Rasterizado del PDF. Bruma blanca y franja turquesa bajo el lazo."
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.69,
+      "notas": "Bruma blanca y franja turquesa bajo el lazo."
     },
     {
       "mes": 4,
       "archivo": "pequenaovejita.png",
-      "tamano": [3307, 5100],
-      "fin_arte": 0.72,
-      "fondo": "reflejo",
+      "tamano": [
+        3307,
+        5100
+      ],
+      "fin_arte": 0.69,
       "notas": "Suelo gris liso bajo la tilma y el nopal."
     },
     {
       "mes": 5,
       "archivo": "untitled_artwork.png",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.71,
-      "fondo": "color",
-      "color": [120, 135, 161],
-      "fundido": 24,
-      "notas": "Rasterizado del PDF. Marco decorativo a los lados hasta el 70 %; debajo, franja azul estrellada. Estirar el marco deja rayas: los laterales van en el azul de la franja inferior, como un cuadro sobre fondo liso."
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.7,
+      "notas": "Mes de 6 semanas. Debajo del marco, franja azul estrellada.",
+      "bajo_panel": "Base del emblema de la carpa (franjas azules) y las rosas más bajas del marco (y 0.67–0.70)."
     },
     {
       "mes": 6,
       "archivo": "img_6440.jpg",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.7,
-      "fondo": "reflejo",
-      "notas": "Bruma clara bajo las figuras; la firma queda por encima del límite."
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.67,
+      "notas": "Bruma clara bajo las figuras; la firma queda justo por encima del panel."
     },
     {
       "mes": 7,
       "archivo": "julio_flordesierto.png",
-      "tamano": [3371, 5171],
-      "recorte": [35, 35, 36, 36],
-      "fin_arte": 0.75,
-      "fondo": "reflejo",
-      "notas": "Trae sangrado propio (se recorta). Fondo oscuro con bokeh bajo el petate."
+      "tamano": [
+        3371,
+        5171
+      ],
+      "recorte": [
+        35,
+        35,
+        36,
+        36
+      ],
+      "fin_arte": 0.68,
+      "notas": "Trae sangrado propio (35–36 px), que se aprovecha en el sangrado. Fondo oscuro con bokeh y petate bajo las figuras."
     },
     {
       "mes": 8,
       "archivo": "img_6447.png",
-      "tamano": [3300, 5100],
-      "fin_arte": 0.66,
-      "fondo": "reflejo",
+      "tamano": [
+        3300,
+        5100
+      ],
+      "fin_arte": 0.65,
       "notas": "Camino de tierra bajo los pies."
     },
     {
       "mes": 9,
       "archivo": "img_1304.png",
-      "tamano": [3300, 5100],
+      "tamano": [
+        3300,
+        5100
+      ],
       "fin_arte": 0.8,
-      "fondo": "reflejo",
-      "notas": "Nubes rosas bajo el manto; la firma (abajo a la derecha) queda bajo el panel."
+      "notas": "Nubes rosas bajo el manto.",
+      "bajo_panel": "Punta del manto y de los rayos dorados (y 0.70–0.80); figura y rostro a la vista. La firma (abajo a la derecha) también queda bajo el panel."
     },
     {
       "mes": 10,
       "archivo": "ilustracion_b.png",
-      "tamano": [3300, 3570],
-      "fin_arte": 0.95,
-      "fondo": "reflejo",
-      "notas": "Casi cuadrada: arriba, casi a todo el ancho; fondo extendido abajo."
+      "tamano": [
+        3300,
+        3570
+      ],
+      "fin_arte": 1.0,
+      "notas": "Casi cuadrada (3300×3570): a todo el ancho del corte, pegada arriba; llega hasta y≈3649, por debajo del borde del panel (3484). Mes de 6 semanas.",
+      "bajo_panel": "Franja inferior del pedestal de piedra y los nopales (último 5 % de la ilustración)."
     },
     {
       "mes": 11,
       "archivo": "img_6441.png",
-      "tamano": [2116, 3325],
-      "fin_arte": 0.66,
-      "fondo": "reflejo",
-      "notas": "Baja resolución; retrato hasta el borde."
+      "tamano": [
+        2116,
+        3325
+      ],
+      "fin_arte": 0.92,
+      "notas": "Baja resolución: escalada ×1.56 para cubrir el corte (≈192 DPI efectivos). Retrato hasta el borde.",
+      "bajo_panel": "Lazo negro y parte baja del vestido rosa (y 0.70–0.92); rostro, cabello y hombros a la vista."
     },
     {
       "mes": 12,
       "archivo": "ilustracion_a.png",
-      "tamano": [2904, 3142],
+      "tamano": [
+        2904,
+        3142
+      ],
       "fin_arte": 0.92,
-      "fondo": "reflejo",
-      "notas": "Casi cuadrada (pintura clásica): arriba, casi a todo el ancho; fondo extendido abajo."
+      "notas": "Casi cuadrada (2904×3142): a todo el ancho del corte (≈264 DPI), pegada arriba; llega hasta y≈3650 y el panel empieza en 3654: los 4 px de en medio continúan el color del borde inferior."
     }
   ]
 }

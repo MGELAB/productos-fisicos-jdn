@@ -1,6 +1,6 @@
 # 0006 · Composición de las páginas: panel de cuadrícula que no tapa el arte
 
-Fecha: 2026-12-07 · Estado: **aceptada** (correcciones de Mateo del 7 dic 2026; diseño final pendiente de su aprobación) · Issue: MAT-89
+Fecha: 2026-12-07 · Estado: **reemplazada en parte por [0007](0007-arte-a-pagina-completa-y-cuadricula-compacta.md)** (colocación del arte y medidas del panel; siguen vigentes el panel opaco, los domingos con santo, los audífonos y la portada) · Issue: MAT-89
 
 ## Contexto
 

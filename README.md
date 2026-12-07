@@ -36,17 +36,20 @@ python scripts/calendario.py --semana domingo --vista-previa
 ```
 
 Salen en `dist/calendario-2027/` (3772 × 5250 px, 300 DPI, medidas de la
-plantilla de Printful). Arriba va la ilustración y abajo un panel crema (41.7 % del
-alto) con la cuadrícula (semana de domingo a sábado), las fiestas, un código QR al
-episodio de Spotify en los días marcados y el logo de JDN (`assets/marca/`).
+plantilla de Printful). Cada ilustración ocupa la página completa: se escala de forma
+uniforme (≈1.0016 para las de 3300 × 5100) para cubrir exactamente la línea de corte, sin
+reducirla ni recortarla ni tocar sus píxeles, y el sangrado que quita la guillotina se rellena
+en espejo de sus bordes (`scripts/composicion.py`, solo Pillow). Las dos casi cuadradas
+(octubre y diciembre) van a todo el ancho del corte, pegadas arriba, y el panel ocupa la
+parte de abajo. Encima, abajo, va un panel crema compacto con la cuadrícula (semana de
+domingo a sábado), las fiestas, un código QR al episodio de Spotify en los días marcados y el
+logo de JDN (`assets/marca/`): 31.9 % del alto del corte en los meses de 6 semanas y 28.5 %
+en los de 5 (ADR 0007).
 
-El panel nunca tapa el arte: en `scripts/arte-2027.json` cada ilustración tiene su
-mes y su `fin_arte` (fracción de la altura donde termina el arte esencial; lo de
-debajo es fondo). `scripts/composicion.py` la coloca arriba, a todo el ancho del
-corte si cabe o más pequeña si no, y extiende su propio fondo (reflejo, estiramiento
-de los bordes y degradado desenfocado, todo con Pillow) hasta el sangrado. Una
-ilustración nueva necesita su entrada en ese archivo; sin ella se trata entera como
-arte esencial.
+En `scripts/arte-2027.json` cada ilustración tiene su mes y su `fin_arte` (fracción de la
+altura donde termina el arte esencial). Si el panel tapa algo de ese arte, la entrada lo
+explica en `bajo_panel`; los tests lo exigen. Una ilustración nueva necesita su entrada en
+ese archivo; sin ella se trata entera como arte esencial.
 
 La portada es arte final del cliente (logo, título y créditos ya puestos): la entrada
 `portada` de `scripts/arte-2027.json` da su archivo (`portada.png`) y cuántos px se
@@ -70,8 +73,8 @@ Tests y lint:
 python -m pytest
 ```
 
-Si `opencv-python-headless` está instalado, dos tests además decodifican los QR
-(si no, se salta; no es dependencia del proyecto).
+Si `opencv-python-headless` está instalado, dos tests además decodifican los QR (uno, los
+61 QR impresos en las 12 páginas); si no, se saltan (no es dependencia del proyecto).
 
 ```bash
 ruff check scripts tests && ruff format --check scripts tests

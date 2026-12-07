@@ -1,12 +1,14 @@
-"""Coloca cada ilustración en la página sin que el panel de la cuadrícula tape el arte.
+"""Coloca cada ilustración a página completa: cubre exactamente la línea de corte.
 
-Cada ilustración tiene en `scripts/arte-2027.json` su `fin_arte`: la fracción de su altura
-donde termina el arte esencial (lo que hay debajo es fondo: nubes, suelo, bruma…). La
-ilustración se pega arriba, a todo el ancho del corte si cabe; si su arte esencial bajaría
-más allá del panel, se reduce la escala lo justo. Lo que queda sin cubrir (sangrado, laterales,
-parte de abajo) se rellena extendiendo el propio fondo de la ilustración: reflejo de los bordes
-que se va desenfocando y fundiendo con un degradado de los colores del borde. Todo es local
-(Pillow); no se redibuja ni se toca ningún píxel de la ilustración.
+Las ilustraciones miden 11 × 17 in a 300 DPI (3300 × 5100 px): son la página entera. Se escalan
+de forma uniforme (≈1.0016) para cubrir el corte, centradas, sin recortar nada de lo que queda
+dentro del corte ni alterar sus píxeles. El sangrado de fuera del corte, que elimina la
+guillotina, se rellena reflejando en espejo los bordes de la propia ilustración, sin desenfoque.
+Las casi cuadradas (que no llegan al alto del corte) van arriba a todo el ancho del corte y,
+debajo, se continúa el color de su borde inferior: esa zona queda tras el panel de la cuadrícula.
+
+`fin_arte` (scripts/arte-2027.json) marca dónde termina el arte esencial; los tests comprueban
+que el panel no lo tapa o que la entrada explica en `bajo_panel` qué queda debajo.
 """
 
 from __future__ import annotations
@@ -15,39 +17,28 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter, ImageOps
-
-FONDOS = ("reflejo", "degradado", "color")
-LADOS = ("estirar", "reflejo")
+from PIL import Image, ImageFilter, ImageOps
 
 
 @dataclass(frozen=True)
 class Arte:
     archivo: str
     fin_arte: float
-    fondo: str = "reflejo"
-    color: tuple[int, int, int] | None = None
-    desenfoque: int = 80
-    fundido: int = 500
-    lados: str = "estirar"  # estirar | reflejo: cómo se rellenan los laterales si el arte no llega al corte
-    recorte: tuple[int, int, int, int] = (0, 0, 0, 0)  # px a quitar del original: izq, arriba, der, abajo
+    recorte: tuple[int, int, int, int] = (0, 0, 0, 0)  # sangrado propio del original: izq, arriba, der, abajo
     tamano: tuple[int, int] | None = None  # tamaño del original, para comprobarlo y para los tests
     mes: int | None = None
+    bajo_panel: str = ""  # qué parte del arte queda bajo el panel, si fin_arte baja más que él
     notas: str = ""
 
     def __post_init__(self) -> None:
         if not 0 < self.fin_arte <= 1:
             raise ValueError(f"{self.archivo}: fin_arte debe estar entre 0 y 1")
-        if self.fondo not in FONDOS:
-            raise ValueError(f"{self.archivo}: fondo desconocido {self.fondo!r}")
-        if self.lados not in LADOS:
-            raise ValueError(f"{self.archivo}: lados desconocido {self.lados!r}")
-        if self.fondo == "color" and self.color is None:
-            raise ValueError(f"{self.archivo}: el fondo «color» necesita «color»")
+        if any(r < 0 for r in self.recorte):
+            raise ValueError(f"{self.archivo}: recorte negativo")
 
     @property
     def tamano_util(self) -> tuple[int, int] | None:
-        """Tamaño tras quitar el recorte (p. ej. el sangrado que trae el original)."""
+        """Tamaño sin el sangrado propio del original: lo que debe cubrir el corte."""
         if self.tamano is None:
             return None
         izq, arriba, der, abajo = self.recorte
@@ -65,14 +56,10 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
         a = Arte(
             archivo=e["archivo"],
             fin_arte=e["fin_arte"],
-            fondo=e.get("fondo", "reflejo"),
-            color=tuple(e["color"]) if e.get("color") else None,
-            desenfoque=e.get("desenfoque", 80),
-            fundido=e.get("fundido", 500),
-            lados=e.get("lados", "estirar"),
             recorte=tuple(e.get("recorte", (0, 0, 0, 0))),
             tamano=tuple(e["tamano"]) if e.get("tamano") else None,
             mes=e.get("mes"),
+            bajo_panel=e.get("bajo_panel", ""),
             notas=e.get("notas", ""),
         )
         if a.archivo in artes:
@@ -130,18 +117,25 @@ def recortar_portada(ruta: Path, config: Portada, lienzo: tuple[int, int]) -> Im
         return img.convert("RGB").crop((0, config.recorte_superior, ancho, config.recorte_superior + alto))
 
 
+CUBRIR, ARRIBA = "cubrir", "arriba"
+
+
 @dataclass(frozen=True)
 class Colocacion:
+    """Dónde va el original entero (con su sangrado propio, si lo trae) en la página."""
+
     x: int
     y: int
     ancho: int
     alto: int
     escala: float  # px de la página por px del original
     fin_arte: float
+    util: tuple[float, float, float, float]  # caja en la página de la parte útil (sin sangrado propio)
+    modo: str = CUBRIR  # cubrir: tapa todo el corte | arriba: a todo el ancho, pegada arriba
 
     @property
     def y_fin_arte(self) -> float:
-        return self.y + self.fin_arte * self.alto
+        return self.util[1] + self.fin_arte * (self.util[3] - self.util[1])
 
     @property
     def dpi(self) -> float:
@@ -153,20 +147,39 @@ class Colocacion:
         return self.x, self.y, self.x + self.ancho, self.y + self.alto
 
 
-def colocar(tamano: tuple[int, int], fin_arte: float, corte: tuple[int, int, int, int], limite: float) -> Colocacion:
-    """Escala y posición del arte: arriba en el corte, centrado, a todo el ancho del corte salvo que
-    entonces el arte esencial pase de `limite` (borde superior del panel); en ese caso, más pequeño."""
+def colocar(
+    tamano: tuple[int, int],
+    corte: tuple[int, int, int, int],
+    fin_arte: float = 1.0,
+    recorte: tuple[int, int, int, int] = (0, 0, 0, 0),
+) -> Colocacion:
+    """Escala uniforme y posición para que la parte útil del original cubra el corte, centrada.
+
+    Si a todo el ancho del corte se queda lejos del alto (ilustraciones casi cuadradas), va a todo
+    el ancho y pegada arriba (modo «arriba»)."""
     ancho, alto = tamano
-    x0, y0, x1, _ = corte
-    escala = min((x1 - x0) / ancho, (limite - y0) / (alto * fin_arte))
-    w, h = round(ancho * escala), round(alto * escala)
-    col = Colocacion(round((x0 + x1 - w) / 2), y0, w, h, escala, fin_arte)
-    if col.y_fin_arte > limite:  # por el redondeo
-        col = Colocacion(col.x, col.y, col.ancho, h - 1, (h - 1) / alto, fin_arte)
-    return col
+    izq, arriba, der, abajo = recorte
+    uw, uh = ancho - izq - der, alto - arriba - abajo
+    x0, y0, x1, y1 = corte
+    wc, hc = x1 - x0, y1 - y0
+    # Solo las que se quedan muy cortas van arriba; las que casi llegan (abril, 3307 × 5100) se
+    # escalan un poco más para cubrir el corte, con 1–2 px de sobra a los lados.
+    modo = CUBRIR if uh * wc / uw >= 0.95 * hc else ARRIBA
+    escala = max(wc / uw, hc / uh) if modo == CUBRIR else wc / uw
+    while True:
+        w, h = round(ancho * escala), round(alto * escala)
+        sx, sy = w / ancho, h / alto
+        x = round((x0 + x1) / 2 - (izq + uw / 2) * sx)
+        y = round((y0 + y1) / 2 - (arriba + uh / 2) * sy) if modo == CUBRIR else round(y0 - arriba * sy)
+        util = (x + izq * sx, y + arriba * sy, x + (ancho - der) * sx, y + (alto - abajo) * sy)
+        cubre_x = util[0] <= x0 and util[2] >= x1
+        cubre_y = util[1] <= y0 and (util[3] >= y1 or modo == ARRIBA)
+        if cubre_x and cubre_y:
+            return Colocacion(x, y, w, h, escala, fin_arte, util, modo)
+        escala *= 1.0002  # el redondeo dejó 1 px sin cubrir
 
 
-# ---------------------------------------------------------------- extensión del fondo
+# ---------------------------------------------------------------- sangrado
 
 
 def _ida_y_vuelta(franja: Image.Image, largo: int, vertical: bool) -> Image.Image:
@@ -183,91 +196,43 @@ def _ida_y_vuelta(franja: Image.Image, largo: int, vertical: bool) -> Image.Imag
     return salida
 
 
-def _estirar(franja: Image.Image, largo: int) -> Image.Image:
-    """Promedia unas columnas del borde y las estira en horizontal: prolonga los colores sin copiar formas."""
-    return franja.resize((1, franja.height), Image.Resampling.BOX).resize((largo, franja.height))
+def _continuar(fila: Image.Image, largo: int) -> Image.Image:
+    """Prolonga hacia abajo el color del borde inferior (suavizado en horizontal, sin copiar formas)."""
+    linea = fila.resize((fila.width, 1), Image.Resampling.BOX).filter(ImageFilter.BoxBlur(12))
+    return linea.resize((fila.width, largo), Image.Resampling.NEAREST)
 
 
-def _reflejar(arte: Image.Image, col: Colocacion, lienzo: tuple[int, int], lados: str = "reflejo") -> Image.Image:
-    """Lienzo con el arte en su sitio y el resto relleno con reflejos (o estiramientos) de sus bordes.
-
-    Abajo solo se refleja el fondo (lo que está por debajo de fin_arte)."""
+def rellenar(arte: Image.Image, col: Colocacion, lienzo: tuple[int, int]) -> Image.Image:
+    """Página con el arte ya escalado en `col` y el resto (sangrado) en espejo de sus bordes."""
     ancho_l, alto_l = lienzo
+    px0, py0 = max(0, col.x), max(0, col.y)
+    px1, py1 = min(ancho_l, col.x + col.ancho), min(alto_l, col.y + col.alto)
+    arte = arte.crop((px0 - col.x, py0 - col.y, px1 - col.x, py1 - col.y))
     w, h = arte.size
     columna = Image.new("RGB", (w, alto_l))
-    columna.paste(arte, (0, col.y))
-    if col.y > 0:
-        columna.paste(_ida_y_vuelta(arte.crop((0, 0, w, min(h, col.y))), col.y, True), (0, 0))
-    abajo = alto_l - (col.y + h)
+    columna.paste(arte, (0, py0))
+    if py0 > 0:
+        columna.paste(_ida_y_vuelta(arte.crop((0, 0, w, min(h, py0))), py0, True), (0, 0))
+    abajo = alto_l - py1
     if abajo > 0:
-        fondo = max(1, round(h * (1 - col.fin_arte)))
-        franja = arte.crop((0, h - min(fondo, abajo), w, h))
-        columna.paste(_ida_y_vuelta(franja, abajo, True), (0, col.y + h))
-    salida = Image.new("RGB", lienzo)
-    salida.paste(columna, (col.x, 0))
-    derecha = ancho_l - (col.x + w)
-    if lados == "estirar":
-        borde = max(1, min(w // 2, 12))
-        if col.x > 0:
-            salida.paste(_estirar(columna.crop((0, 0, borde, alto_l)), col.x), (0, 0))
-        if derecha > 0:
-            salida.paste(_estirar(columna.crop((w - borde, 0, w, alto_l)), derecha), (col.x + w, 0))
-        return salida
-    if col.x > 0:
-        salida.paste(_ida_y_vuelta(columna.crop((0, 0, min(w, col.x), alto_l)), col.x, False), (0, 0))
+        if col.modo == ARRIBA:
+            relleno = _continuar(arte.crop((0, h - 6, w, h)), abajo)
+        else:
+            relleno = _ida_y_vuelta(arte.crop((0, h - min(h, abajo), w, h)), abajo, True)
+        columna.paste(relleno, (0, py1))
+    pagina = Image.new("RGB", lienzo)
+    pagina.paste(columna, (px0, 0))
+    if px0 > 0:
+        pagina.paste(_ida_y_vuelta(columna.crop((0, 0, min(w, px0), alto_l)), px0, False), (0, 0))
+    derecha = ancho_l - px1
     if derecha > 0:
         franja = columna.crop((w - min(w, derecha), 0, w, alto_l))
-        salida.paste(_ida_y_vuelta(franja, derecha, False), (col.x + w, 0))
-    return salida
-
-
-def mascara_distancia(col: Colocacion, lienzo: tuple[int, int], rampa: int) -> Image.Image:
-    """0 dentro del arte; fuera sube hasta 255 a `rampa` px de su borde (la mayor de las distancias)."""
-    ancho_l, alto_l = lienzo
-    x0, y0, x1, y1 = col.caja
-    vertical = Image.new("L", lienzo, 255)
-    vertical.paste(0, (0, y0, ancho_l, y1))
-    horizontal = Image.new("L", lienzo, 255)
-    horizontal.paste(0, (x0, 0, x1, alto_l))
-    if rampa > 0:
-        grad = Image.linear_gradient("L")  # 256×256: 0 arriba, 255 abajo
-        hacia_abajo = grad.resize((ancho_l, rampa))
-        vertical.paste(hacia_abajo, (0, y1))
-        vertical.paste(ImageOps.flip(hacia_abajo), (0, y0 - rampa))
-        hacia_derecha = grad.transpose(Image.Transpose.ROTATE_90).resize((rampa, alto_l))
-        horizontal.paste(hacia_derecha, (x1, 0))
-        horizontal.paste(ImageOps.mirror(hacia_derecha), (x0 - rampa, 0))
-    return ImageChops.lighter(vertical, horizontal)
-
-
-def _desenfocar(img: Image.Image, radio: float) -> Image.Image:
-    """Desenfoque gaussiano rápido: se hace a escala reducida cuando el radio es grande."""
-    factor = max(1, int(radio // 12))
-    pequena = img.resize((max(1, img.width // factor), max(1, img.height // factor)), Image.Resampling.BOX)
-    pequena = pequena.filter(ImageFilter.GaussianBlur(radio / factor))
-    return pequena.resize(img.size, Image.Resampling.BICUBIC)
-
-
-def extender_fondo(arte: Image.Image, col: Colocacion, config: Arte, lienzo: tuple[int, int]) -> Image.Image:
-    """Página completa: el arte intacto en `col` y el fondo extendido alrededor."""
-    reflejo = _reflejar(arte, col, lienzo, config.lados)
-    if config.fondo == "color":
-        campo = Image.new("RGB", lienzo, config.color)
-    else:
-        campo = _desenfocar(reflejo, 220)
-    if config.fondo == "reflejo":
-        medio = _desenfocar(reflejo, config.desenfoque)
-        cerca = mascara_distancia(col, lienzo, 90)
-        base = Image.composite(medio, reflejo, cerca)
-    else:
-        base = reflejo
-    lejos = mascara_distancia(col, lienzo, config.fundido)
-    pagina = Image.composite(campo, base, lejos)
-    pagina.paste(arte, (col.x, col.y))
+        pagina.paste(_ida_y_vuelta(franja, derecha, False), (px1, 0))
     return pagina
 
 
 def abrir_arte(ruta: Path, config: Arte) -> Image.Image:
+    """Original entero en RGB (con su sangrado propio: `componer` lo aprovecha en el sangrado)."""
     with Image.open(ruta) as img:
         img = ImageOps.exif_transpose(img)
         if config.tamano is not None and img.size != config.tamano:
@@ -276,14 +241,12 @@ def abrir_arte(ruta: Path, config: Arte) -> Image.Image:
             img = img.convert("RGBA")
             fondo = Image.new("RGBA", img.size, (255, 255, 255, 255))
             img = Image.alpha_composite(fondo, img)
-        img = img.convert("RGB")
-    izq, arriba, der, abajo = config.recorte
-    return img.crop((izq, arriba, img.width - der, img.height - abajo))
+        return img.convert("RGB")
 
 
 def componer(
-    img: Image.Image, config: Arte, lienzo: tuple[int, int], corte: tuple[int, int, int, int], limite: float
+    img: Image.Image, config: Arte, lienzo: tuple[int, int], corte: tuple[int, int, int, int]
 ) -> tuple[Image.Image, Colocacion]:
-    col = colocar(img.size, config.fin_arte, corte, limite)
+    col = colocar(img.size, corte, config.fin_arte, config.recorte)
     arte = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
-    return extender_fondo(arte, col, config, lienzo), col
+    return rellenar(arte, col, lienzo), col
