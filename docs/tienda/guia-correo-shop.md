@@ -1,55 +1,76 @@
-# Guía clic por clic: correo shop@juandiego.us (MAT-87)
+# Guía para dummies: shop@juandiego.us dentro de tu mismo Gmail (MAT-87)
 
-Decisión de Mateo (7 dic 2026): `shop@juandiego.us` va como **alias en su cuenta de Google**
-(Google Workspace), no como reenviador de cPanel.
+**Qué vamos a lograr:**
+- Lo que llegue a `shop@juandiego.us` aparece en **tu Gmail de siempre**.
+- Desde ese mismo Gmail puedes **responder como** `shop@juandiego.us`.
+- No tienes que revisar ningún otro buzón.
 
-> ⚠️ **Antes de empezar, una comprobación.** Hoy el registro MX de `juandiego.us` apunta a
-> `juandiego.us` (servidor de hosting con DNS en serverhostgroup.com), **no a Google**.
-> Con el MX así, un correo enviado a `shop@juandiego.us` lo recibe ese servidor y **no llega a Gmail**,
-> aunque el alias exista en Google. El paso 1 sirve para saber si es un problema.
+**Cómo:** el correo de juandiego.us vive en el cPanel del hosting. Ahí creamos la cuenta `shop@`
+(solo para tener usuario y contraseña) y le decimos que **reenvíe todo a tu Gmail**. Luego le decimos a
+Gmail que **envíe** como esa dirección usando el servidor del cPanel.
 
-## Paso 1 · ¿juandiego.us está en tu Google Workspace?
+Tiempo total: unos 15 minutos. Ten abiertas dos pestañas: **cPanel** y **Gmail**.
 
-1. Entra a **admin.google.com** con tu cuenta de administrador.
-2. Menú ☰ → **Account** (Cuenta) → **Domains** (Dominios) → **Manage domains** (Administrar dominios).
-3. Busca `juandiego.us` en la lista:
-   - **Aparece como «Secondary domain» o «User alias domain» y verificado** → sigue con el paso 2.
-   - **No aparece** → hay que añadirlo («Add a domain»). Google pide verificarlo y cambiar el MX,
-     y eso movería **todo** el correo de juandiego.us a Google (incluido recetashildegarda@). Avísame antes de hacerlo.
+---
 
-## Paso 2 · Crear el alias
+## Parte A · En cPanel: crear la cuenta shop@ (3 min)
 
-1. En admin.google.com: menú ☰ → **Directory** (Directorio) → **Users** (Usuarios).
-2. Haz clic en **tu nombre**.
-3. Abre la sección **User information** (Información del usuario).
-4. En **Alternate email addresses (email aliases)** (Direcciones de correo alternativas) haz clic en **Add an alternate email** (Añadir).
-5. Escribe `shop` y en el menú de la derecha elige `@juandiego.us`.
-6. **Save** (Guardar). Puede tardar unos minutos (a veces hasta 24 h).
+1. Entra a tu **cPanel** (el mismo donde ves juandiegonetwork).
+2. En el buscador de arriba escribe **Email Accounts** y ábrelo.
+3. Clic en el botón azul **+ Create** (Crear).
+4. **Domain** (Dominio): en el menú elige **juandiego.us**.
+   - ⚠️ Si `juandiego.us` **no aparece** en ese menú, detente y avísame: ese dominio está en otro cPanel.
+5. **Username**: escribe `shop`
+6. **Password**: clic en **Generate** (Generar) y **cópiala en un lugar seguro**. La usarás en la Parte C.
+7. **Storage space**: elige **1 MB** o el mínimo (no lo vamos a usar como buzón).
+8. Clic en **+ Create** (abajo). Listo: existe `shop@juandiego.us`.
 
-## Paso 3 · Probar que llega
+## Parte B · En cPanel: reenviar todo a tu Gmail (2 min)
 
-1. Desde otro correo (no el tuyo), manda un mensaje a `shop@juandiego.us`.
-2. Si te llega a Gmail en unos minutos: listo. Si no llega o rebota, es el MX (ver aviso de arriba): dime y lo resolvemos.
+1. En el buscador de cPanel escribe **Forwarders** y ábrelo.
+2. Clic en **Add Forwarder** (Agregar reenviador).
+3. **Address to Forward**: escribe `shop` y en el menú del dominio elige `juandiego.us`.
+4. **Destination** → deja marcado **Forward to Email Address** y escribe **tu Gmail** (el que usas siempre).
+5. Clic en **Add Forwarder**.
 
-## Paso 4 · Poder responder como shop@ (opcional pero recomendado)
+## Parte C · Ver los datos del servidor de correo (1 min)
 
-1. En **Gmail** → ⚙️ → **See all settings** (Ver toda la configuración) → pestaña **Accounts** (Cuentas).
-2. En **Send mail as** (Enviar como) → **Add another email address** (Añadir otra dirección).
-3. Nombre: `Tienda Juan Diego Network` · Correo: `shop@juandiego.us` · deja marcado «Treat as an alias».
-4. **Next Step** → como es alias de Workspace, normalmente se agrega sin más. Si pide verificación, abre el correo que llega y confirma.
+1. En cPanel vuelve a **Email Accounts**.
+2. En la fila de `shop@juandiego.us`, clic en **Connect Devices** (Conectar dispositivos).
+3. Busca el recuadro **Secure SSL/TLS Settings (Recommended)** y anota:
+   - **Outgoing Server** (algo como `mail.juandiego.us` o el nombre del servidor) → **SMTP Port** (normalmente **465**).
+   - **Username** → es `shop@juandiego.us` completo.
 
-## Paso 5 · Ponerlo en Shopify
+## Parte D · En Gmail: enviar como shop@ (5 min)
 
-1. Shopify → **Settings** → **Store details** → lápiz en **Contact information**.
-2. **Store email**: `shop@juandiego.us` → **Save**.
-3. Llega un correo de verificación a `shop@juandiego.us` (por el alias, a tu Gmail): clic en **Verify**.
-4. Si aparece **Sender email**, pon también `shop@juandiego.us`.
+1. Abre **Gmail** → rueda ⚙️ arriba a la derecha → **See all settings** (Ver toda la configuración).
+2. Pestaña **Accounts and Import** (Cuentas e importación) — si tu Gmail es de empresa se llama **Accounts** (Cuentas).
+3. En **Send mail as** (Enviar como) → **Add another email address** (Añadir otra dirección de correo).
+4. Se abre una ventanita:
+   - **Name**: `Tienda Juan Diego Network`
+   - **Email address**: `shop@juandiego.us`
+   - Deja marcado **Treat as an alias** (Tratar como alias).
+   - Clic en **Next Step**.
+5. Pantalla del servidor SMTP (con los datos de la Parte C):
+   - **SMTP Server**: el *Outgoing Server* que anotaste.
+   - **Port**: `465`
+   - **Username**: `shop@juandiego.us`
+   - **Password**: la contraseña de la Parte A.
+   - Marca **Secured connection using SSL**.
+   - Clic en **Add Account**.
+6. Gmail manda un **código de verificación** a `shop@juandiego.us`. Gracias al reenviador (Parte B) te llega a tu mismo Gmail en 1–2 minutos (mira también en Spam). Copia el código, pégalo en la ventanita y clic en **Verify**.
 
-## Paso 6 · Autenticar el dominio en Shopify (para no caer en spam)
+## Parte E · Probar (1 min)
 
-1. Shopify → **Settings → Notifications** → aviso «Authenticate your domain» → **Authenticate**.
-2. Shopify muestra **4 registros CNAME**. Se añaden en el DNS de juandiego.us, que hoy vive en el
-   hosting (serverhostgroup.com → cPanel → **Domains → Zone Editor → Manage → Add Record → CNAME**).
-3. Vuelve a Shopify → **Verify**. Puede tardar hasta 48 h.
+1. Desde otro correo (por ejemplo tu celular) manda un correo a `shop@juandiego.us` → debe llegar a tu Gmail.
+2. Respóndelo: en el **De / From** elige `Tienda Juan Diego Network <shop@juandiego.us>`.
+3. Opcional: en Gmail → ⚙️ → Accounts → «When replying to a message» → **Reply from the same address the message was sent to**. Así respondes como shop@ automáticamente.
 
-Cuando termines, avísame y reviso desde aquí que la tienda use `shop@juandiego.us`.
+## Parte F · En Shopify (2 min)
+
+1. Shopify → **Settings** (abajo a la izquierda) → **Store details**.
+2. En **Contact information** clic en el lápiz → **Store email**: `shop@juandiego.us` → **Save**.
+3. Te llega a Gmail un correo de Shopify para verificar → clic en **Verify**.
+
+Avísame cuando termines la Parte F y te paso los pasos para «autenticar el dominio» en Shopify
+(para que los correos de pedidos no caigan en spam). Esa parte es copiar 4 registros en cPanel → **Zone Editor**.
