@@ -1,6 +1,6 @@
 # Calendario 2027: fiestas litúrgicas y podcasts con QR (propuesta)
 
-Issue: MAT-89. Estado: propuesta para que Mateo la apruebe. Nada de esto está aún en el arte.
+Issue: MAT-89. Estado: propuesta con las correcciones de Mateo del 7 dic 2026. Nada de esto está aún en el arte.
 
 Fuentes: fechas calculadas a partir de la Pascua 2027 (28 de marzo) y del Calendario Romano General. Episodios tomados de la hoja «podcasts y episodios» de JDN (Google Sheets, 6 dic 2026). Falta confirmar que cada episodio esté publicado en Spotify y sacar su enlace.
 
@@ -19,18 +19,18 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Día | Celebración | Podcast · episodio | QR |
 |---|---|---|---|
 | Mar 2 | Presentación del Señor, la Candelaria (F) | Sin episodio | |
-| Mié 10 | Miércoles de Ceniza, inicio de la Cuaresma (T) | Teología para Millennials · «Miércoles de ceniza». Alternativa: Cuaresma Caminando con la Virgen de Guadalupe y San Juan Diego (día 1) | QR |
+| Mié 10 | Miércoles de Ceniza, inicio de la Cuaresma (T) | Cuaresma Caminando con la Virgen de Guadalupe y San Juan Diego · «Día 1: Preparando la tierra» · https://open.spotify.com/episode/55kie598Z1nYriKrvpaCP9 | QR |
 
 ## Marzo
 
 | Día | Celebración | Podcast · episodio | QR |
 |---|---|---|---|
-| Vie 19 | San José, esposo de la Virgen María (S) | Teología para Millennials · «Aprendiendo de San José junto con el Papa Francisco». Alternativa: Patris Corde (audiolibro) | QR |
+| Vie 19 | San José, esposo de la Virgen María (S) | Patris Corde · «PATRIS CORDE +Carta Apostólica del Santo Padre con motivo del 150 Aniversario de la declaración de San José como patrono de la Iglesia universal+» (episodio único) · https://open.spotify.com/episode/14ZQr4r5gn9siDIhjTdV7O | QR |
 | Dom 21 | Domingo de Ramos | Teología para Millennials · «Y tú... ¿cómo vivirás esta Semana Santa?» | QR |
 | Jue 25 | Jueves Santo | Milagros Eucarísticos para niños · «¿Qué son los Milagros Eucarísticos?» | |
 | Vie 26 | Viernes Santo | Teología para Millennials · «¿Por qué nuestro Dios murió en una cruz?» | QR |
 | Sáb 27 | Vigilia Pascual | | |
-| Dom 28 | Domingo de Resurrección (S) | Teología para Millennials · «La Pascua» | QR |
+| Dom 28 | Domingo de Resurrección (S) | Cuaresma Caminando con la Virgen de Guadalupe y San Juan Diego · «Día 41: Un nuevo templo en tu corazón» (falta el enlace de Spotify) | QR |
 
 ## Abril
 
@@ -45,7 +45,7 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 |---|---|---|---|
 | Sáb 1 | San José Obrero (M) | La Respuesta es el Amor · «T4 E3: Tu trabajo es importante» | |
 | Dom 9 | Ascensión del Señor (S). Donde no se traslada, es el jueves 6 | Sin episodio | |
-| Dom 16 | Pentecostés (S) | Tras los pasos de Santa Hildegarda · «De Agua y Espíritu a Servicio y Misión» (relación débil) | |
+| Dom 16 | Pentecostés (S) | La Biblia en un Año · «Día 323: Pentecostés (2023)» (falta el enlace de Spotify). Alternativa con enlace: Niños Católicos · «El Credo: El Espíritu Santo» · https://open.spotify.com/episode/2s5jm4mRoo8Zu3GCYpoe2T | QR |
 | Lun 17 | Santa María, Madre de la Iglesia (M) | La Respuesta es el Amor · «T7 E7: No estoy yo aquí que soy tu Madre» | QR |
 | Dom 23 | Santísima Trinidad (S) | Tras los pasos de Santa Hildegarda · «Fuego que Abraza, Madre que Alimenta: La Trinidad y la Iglesia según Hildegarda» | |
 | Jue 27 | Corpus Christi (S). En EE. UU. es el domingo 30 | Milagros Eucarísticos para niños · «Milagro Eucarístico de Bolsena, Italia 1264» (el milagro que dio origen a la fiesta) | QR |
@@ -58,15 +58,15 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Vie 4 | Sagrado Corazón de Jesús (S) | Futuros Santos de Latinoamérica · «El Caso de María Encarnación Rosal» (su misión fue el Sagrado Corazón) | QR |
 | Sáb 5 | Inmaculado Corazón de María (M) | Sin episodio | |
 | Jue 24 | Natividad de San Juan Bautista (S) | Sin episodio | |
-| Mar 29 | Santos Pedro y Pablo (S) | Salir de Dudas · «El PAPA, Religión y Espiritualidad». Alternativa: Descifrando a León | QR |
+| Mar 29 | Santos Pedro y Pablo (S) | Descifrando a León · propuesto: #46 «El 1er año de Papa León XIV y prioridades para el segundo año. Happy Hour pascual con la manada...». Alternativa: #1 «Nuevo podcast con expertos vaticanistas sobre el Papa León XIV y el Vaticano». Falta que Mateo elija y el enlace de Spotify | QR |
 
 ## Julio
 
 | Día | Celebración | Podcast · episodio | QR |
 |---|---|---|---|
 | Vie 16 | Nuestra Señora del Carmen (M) | Sin episodio | |
-| Dom 25 | Santiago Apóstol (F) y Jornada Mundial de los Abuelos | Teología para Millennials · «Jornada mundial de los abuelos y la gente mayor» | QR |
-| Lun 26 | Santos Joaquín y Ana (M) | El mismo episodio de los abuelos, si se prefiere este día | |
+| Dom 25 | Santiago Apóstol (F) | JDN no tiene episodio sobre Santiago. Sustituto propuesto: La Biblia en un Año · «Día 260: Jesús llama a los doce apóstoles (2023)» (falta el enlace de Spotify) | por decidir |
+| Lun 26 | Santos Joaquín y Ana, abuelos de Jesús (M) | Teología para Millennials · «Jornada mundial de los abuelos y la gente mayor» | QR |
 
 ## Agosto
 
@@ -113,7 +113,7 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Vie 3 | Inicia la Novena a la Virgen de Guadalupe | Novena a la Virgen de Guadalupe (día 1) | |
 | Mié 8 | Inmaculada Concepción (S) | Teología para Millennials · «Día de la Inmaculada Concepción» | QR |
 | Jue 9 | San Juan Diego (M) | Las Aventuras de Juan Diego · «Episodio 5. El Niño a Quien la Virgen Eligió». Alternativa: Secretos del Tepeyac · «¿Quién fue supuestamente Juan Diego?» | QR |
-| Dom 12 | Nuestra Señora de Guadalupe (S en México, F en EE. UU.). Cae en el tercer domingo de Adviento | Secretos del Tepeyac · «¿Por qué se apareció la Virgen de Guadalupe?». Alternativa: Adviento Caminando · «Día 13: Día de la Virgen de Guadalupe» | QR |
+| Dom 12 | Nuestra Señora de Guadalupe (S en México, F en EE. UU.). Cae en el tercer domingo de Adviento | Secretos del Tepeyac · «¿Por qué se apareció la Virgen de Guadalupe?» (aprobado por Mateo) | QR |
 | Jue 16 | Inician las Posadas y la Novena de Navidad | Novena de Navidad (día 1) | QR |
 | Sáb 25 | Natividad del Señor (S) | Teología para Millennials · «Una forma más profunda de vivir la Navidad» | QR |
 | Dom 26 | Sagrada Familia (F) | La Respuesta es el Amor · «Ep 8: Ejemplos de obediencia en la sagrada familia» | |
