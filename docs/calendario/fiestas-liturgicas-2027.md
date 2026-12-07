@@ -12,7 +12,7 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 |---|---|---|---|
 | Vie 1 | Santa María, Madre de Dios (S) | Teología para Millennials · «Nuestra relación con María a la luz de la Navidad» | QR |
 | Sáb 2 | Santos Basilio Magno y Gregorio Nacianceno (M) | Entrevistando a los Padres de la Iglesia · «San Basilio». El mismo día sirve «San Gregorio Nacianceno» | QR |
-| Mié 6 | Epifanía del Señor (S). En EE. UU. se pasa al domingo 3 | Teología para Millennials · «¿Y si ponemos a Yoda en una Rosca de Reyes?» | QR |
+| Dom 3 | Epifanía del Señor (S) | Teología para Millennials · «¿Y si ponemos a Yoda en una Rosca de Reyes?» | QR |
 | Dom 10 | Bautismo del Señor (F) | Sin episodio claro (opción: Preparación pre-Bautismal) | |
 | Lun 25 | Conversión de San Pablo (F) | La Biblia en un Año · «Día 330: Conversión de Saulo (2023)» | QR |
 
@@ -21,7 +21,6 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Día | Celebración | Podcast · episodio | QR |
 |---|---|---|---|
 | Mar 2 | Presentación del Señor, la Candelaria (F) | Sin episodio | |
-| Vie 5 | San Felipe de Jesús (F en México) | Sin episodio en JDN |  |
 | Mié 10 | Miércoles de Ceniza, inicio de la Cuaresma (T) | Cuaresma Caminando con la Virgen de Guadalupe y San Juan Diego · «Día 1: Preparando la tierra» · https://open.spotify.com/episode/55kie598Z1nYriKrvpaCP9 | QR |
 | Lun 22 | Cátedra de San Pedro (F) | RETO: En familia día a día con el Árbol de Jesús · «Día 21 -> La confesión de Pedro» | QR |
 
@@ -51,13 +50,12 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Sáb 1 | San José Obrero (M) | La Respuesta es el Amor · «T4 E3: Tu trabajo es importante» | |
 | Dom 2 | San Atanasio (M; en 2027 cae en domingo) | Entrevistando a los Padres de la Iglesia · «San Atanasio» | QR |
 | Lun 3 | Santos Felipe y Santiago, apóstoles (F) | Sin episodio en JDN |  |
-| Dom 9 | Ascensión del Señor (S). Donde no se traslada, es el jueves 6 | La Biblia en un Año · «Día 322: La Ascensión (2023)» | QR |
+| Dom 9 | Ascensión del Señor (S). | La Biblia en un Año · «Día 322: La Ascensión (2023)» | QR |
 | Vie 14 | San Matías, apóstol (F) | Sin episodio en JDN |  |
 | Dom 16 | Pentecostés (S) | La Biblia en un Año · «Día 323: Pentecostés (2023)» (elegido por Mateo; falta el enlace de Spotify) | QR |
 | Lun 17 | Santa María, Madre de la Iglesia (M) | La Respuesta es el Amor · «T7 E7: No estoy yo aquí que soy tu Madre» | QR |
-| Jue 20 | Jesucristo, Sumo y Eterno Sacerdote (F en México) | La Biblia en un Año · «Día 362: Cristo es sumo sacerdote (2023)» | QR |
 | Dom 23 | Santísima Trinidad (S) | Tras los pasos de Santa Hildegarda · «Fuego que Abraza, Madre que Alimenta: La Trinidad y la Iglesia según Hildegarda» | |
-| Jue 27 | Corpus Christi (S). En EE. UU. es el domingo 30 | Milagros Eucarísticos para niños · «Milagro Eucarístico de Bolsena, Italia 1264» (el milagro que dio origen a la fiesta) | QR |
+| Dom 30 | Corpus Christi (S) | Milagros Eucarísticos para niños · «Milagro Eucarístico de Bolsena, Italia 1264» (el milagro que dio origen a la fiesta) | QR |
 | Lun 31 | Visitación de la Virgen María (F) | Sin episodio | |
 
 ## Junio
@@ -90,7 +88,6 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Mié 11 | Santa Clara de Asís (M) | Milagros Eucarísticos para niños · «Santa Clara de Asís 1240: Y los soldados huyeron…» | QR |
 | Dom 15 | Asunción de la Virgen María (S) | Salir de Dudas · «La Asunción de María, Abraham e Ismael y el Non Serviam...» | QR |
 | Mar 24 | San Bartolomé, apóstol (F) | Sin episodio en JDN |  |
-| Lun 30 | Santa Rosa de Lima (F en México y Latinoamérica; el 23 en el calendario general) | Sin episodio en JDN |  |
 
 ## Septiembre
 
@@ -137,7 +134,7 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Vie 3 | Inicia la Novena a la Virgen de Guadalupe | Novena a la Virgen de Guadalupe (día 1) | |
 | Mié 8 | Inmaculada Concepción (S) | Teología para Millennials · «Día de la Inmaculada Concepción» | QR |
 | Jue 9 | San Juan Diego (M) | Las Aventuras de Juan Diego · «Episodio 5. El Niño a Quien la Virgen Eligió». Alternativa: Secretos del Tepeyac · «¿Quién fue supuestamente Juan Diego?» | QR |
-| Dom 12 | Nuestra Señora de Guadalupe (S en México, F en EE. UU.). Cae en el tercer domingo de Adviento | Secretos del Tepeyac · «¿Por qué se apareció la Virgen de Guadalupe?» (aprobado por Mateo) | QR |
+| Dom 12 | Nuestra Señora de Guadalupe (F en EE. UU.). Cae en el tercer domingo de Adviento | Secretos del Tepeyac · «¿Por qué se apareció la Virgen de Guadalupe?» (aprobado por Mateo) | QR |
 | Jue 16 | Inician las Posadas y la Novena de Navidad | Novena de Navidad (día 1) | QR |
 | Sáb 25 | Natividad del Señor (S) | Teología para Millennials · «Una forma más profunda de vivir la Navidad» | QR |
 | Dom 26 | Sagrada Familia (F) | La Respuesta es el Amor · «Ep 8: Ejemplos de obediencia en la sagrada familia» | |
@@ -159,3 +156,4 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 - Padres de la Iglesia con episodio pero sin fecha en el Calendario Romano General: San Gregorio de Nisa, San Máximo de Turín, San Clemente de Alejandría, Orígenes, Tertuliano y Eusebio de Cesarea.
 - Fiestas sin episodio en JDN: San Felipe de Jesús, Santos Felipe y Santiago, San Matías, Santo Tomás, San Lorenzo, San Bartolomé, Santa Rosa de Lima, Santos Simón y Judas, Santos Inocentes, Presentación del Señor y Visitación.
 - Decisión de Mateo (7 dic): las fiestas sin episodio en JDN van con la fecha y sin QR.
+- Decisión de Mateo (7 dic): calendario de EE. UU. Epifanía el domingo 3 de enero, Ascensión el domingo 9 de mayo, Corpus Christi el domingo 30 de mayo. Salen las fiestas propias de México (San Felipe de Jesús, Jesucristo Sumo y Eterno Sacerdote, Santa Rosa el 30 de agosto).
