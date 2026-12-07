@@ -69,7 +69,7 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 | Sáb 5 | Inmaculado Corazón de María (M) | Sin episodio | |
 | Jue 24 | Natividad de San Juan Bautista (S) | La Barba de Aarón · «#7 Que te digan tus verdades \| Juan el Bautista» | QR |
 | Lun 28 | San Ireneo de Lyon (M) | Entrevistando a los Padres de la Iglesia · «San Ireneo de Lyon» | QR |
-| Mar 29 | Santos Pedro y Pablo (S) | Por elegir (Iglesia o santos): La Barba de Aarón · «#2 Yo no soy digno \| Simón»; Café de Fe · «Simón Pedro»; La Biblia en un Año · «Día 349: Pablo llega a Roma (2023)»; Teología para Millennials · «Creo en Jesús pero... ¿tengo que creer en la Iglesia?» | QR |
+| Mar 29 | Santos Pedro y Pablo (S) | La Barba de Aarón · «#2 Yo no soy digno \| Simón» (elegido por Mateo) | QR |
 
 ## Julio
 
@@ -158,3 +158,4 @@ Claves: **S** solemnidad, **F** fiesta, **M** memoria, **T** tiempo litúrgico. 
 - Fiestas de santos que en 2027 no se celebran por caer en domingo: San Marcos (25 abr) y San Esteban (26 dic, Sagrada Familia).
 - Padres de la Iglesia con episodio pero sin fecha en el Calendario Romano General: San Gregorio de Nisa, San Máximo de Turín, San Clemente de Alejandría, Orígenes, Tertuliano y Eusebio de Cesarea.
 - Fiestas sin episodio en JDN: San Felipe de Jesús, Santos Felipe y Santiago, San Matías, Santo Tomás, San Lorenzo, San Bartolomé, Santa Rosa de Lima, Santos Simón y Judas, Santos Inocentes, Presentación del Señor y Visitación.
+- Decisión de Mateo (7 dic): las fiestas sin episodio en JDN van con la fecha y sin QR.
