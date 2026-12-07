@@ -57,7 +57,6 @@ def test_configuracion_rechaza_errores(tmp_path):
         {"recorte": (-1, 0, 0, 0)},
         {"inicio_arte": 0.7},
         {"inicio_arte": -0.1},
-        {"velo": 1.2},
         {"holgura": -1},
         {"respiro": -0.5},
     ):
@@ -101,8 +100,6 @@ def test_el_panel_no_tapa_el_arte_esencial_o_queda_explicado(archivo, artes, fie
     e = calendario.elegir_disposicion(2027, a.mes, fiestas, col)
     if e.deficit > 0:
         assert a.bajo_panel, f"{a.archivo}: el panel tapa arte esencial y no se explica en «bajo_panel»"
-    elif a.velo is not None:  # el panel empieza justo sobre el velo (solapa su borde suavizado)
-        assert col.y_fin_arte <= col.y_velo and col.y_velo - e.geometria.panel[1] <= calendario.SOLAPE_VELO + 1
     else:
         assert col.y_fin_arte - e.disposicion.desplazamiento <= e.geometria.panel[1]
     d = e.disposicion.desplazamiento
@@ -123,8 +120,9 @@ def test_solo_los_meses_sin_salida_tapan_algo(artes, fiestas):
         if calendario.elegir_disposicion(2027, a.mes, fiestas, calendario.colocacion_de(a)).deficit
     }
     # Julio y noviembre llegan casi hasta abajo; en septiembre, con el margen inferior de 0.5″,
-    # el panel tapa la punta del rayo más bajo (≈ 70 px con su contorno). Ninguno puede subir.
-    assert tapan == {7, 9, 11}
+    # el panel tapa la punta del rayo más bajo (≈ 70 px con su contorno); en mayo (6 semanas), la
+    # punta de los dos botones de rosa que cuelgan (≈ 55 px). Ninguno puede subir.
+    assert tapan == {5, 7, 9, 11}
     sep = next(a for a in artes.values() if a.mes == 9)
     assert calendario.elegir_disposicion(2027, 9, fiestas, calendario.colocacion_de(sep)).deficit <= 70
     for a in artes.values():
@@ -258,27 +256,6 @@ def test_pagina_mes_solo_dibuja_dentro_del_panel(tmp_path, fiestas, mes):
     assert x0 >= g.panel[0] and y0 >= g.panel[1] and x1 <= g.panel[2] + 1 and y1 <= g.panel[3] + 1
     if mes == 2:  # febrero: 4 filas con «21/28» y la ilustración subida
         assert g.filas == 4 and e.disposicion.desplazamiento > 0
-
-
-def test_con_velo_el_panel_lo_tapa_de_lado_a_lado(tmp_path, fiestas):
-    """Mayo: el panel empieza justo sobre el velo del artista, a todo el ancho y sin esquinas redondeadas."""
-    img = Image.new("RGB", (3300, 5100), (20, 50, 90))  # a tamaño real: el escalado no emborrona el borde
-    ImageDraw.Draw(img).rectangle((0, 3570, 3300, 5100), fill=(150, 160, 180))  # «velo» desde 0.7
-    ruta = tmp_path / "velo.png"
-    img.save(ruta)
-    config = composicion.Arte(archivo="velo.png", fin_arte=0.7, velo=0.7, tamano=(3300, 5100))
-    pagina = calendario.pagina_mes(2027, 5, ruta, fiestas, arte=config, tamano_etiqueta=30)
-    _, e = calendario.fondo_y_disposicion(2027, 5, ruta, fiestas, arte=config)
-    g = e.geometria
-    assert g.a_lo_ancho and g.filas == 6 and not e.disposicion.partir
-    top = g.panel[1]
-    # Ni una fila de velo a la vista: justo encima del panel, el fondo; desde el panel, crema de lado a lado.
-    for x in (0, 5, 240, 300, 1886, 3480, 3530, calendario.ANCHO - 1):
-        assert pagina.getpixel((x, top)) == calendario.CREMA, x
-        assert pagina.getpixel((x, top - 1)) == (20, 50, 90), x
-        # Por debajo, como en los demás meses, se ve la ilustración (aquí, el velo del artista).
-        assert pagina.getpixel((x, g.panel[3])) == calendario.CREMA, x
-        assert pagina.getpixel((x, g.panel[3] + 1)) == (150, 160, 180), x
 
 
 def test_bajo_el_panel_se_ve_la_ilustracion(tmp_path, fiestas):

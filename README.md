@@ -58,11 +58,9 @@ Para cada mes el script elige la disposición menos intrusiva con la que el pane
 de `fin_arte`: tal cual; subiendo la ilustración lo justo (misma escala; arriba solo se pierde
 fondo, hasta dejar `inicio_arte` a ≈ 1.2 % del corte, o lo que diga su `respiro`); la última
 semana en celdas partidas «23/30», tal cual y luego subiendo. `holgura` fija el aire mínimo
-sobre el panel si no valen los 8 px generales (febrero: 20, para la pancarta). Si el artista
-pintó un velo para la cuadrícula (`velo`, hoy mayo), el panel lo tapa entero, de lado a lado y
-con esquinas rectas (por debajo, como en los demás meses, se ve la ilustración). La salida dice
-qué eligió en cada mes. Si ni así se puede (julio y
-noviembre, cuyo arte llega hasta abajo, y septiembre, que tapa la punta de un rayo), lo avisa con ⚠ y
+sobre el panel si no valen los 8 px generales (febrero: 20, para la pancarta). La salida dice
+qué eligió en cada mes. Si ni así se puede (julio y noviembre, cuyo arte llega hasta abajo;
+septiembre, que tapa la punta de un rayo, y mayo, la punta de dos botones de rosa), lo avisa con ⚠ y
 `bajo_panel` explica qué queda tapado; los tests lo exigen. Una ilustración nueva necesita su
 entrada en ese archivo; sin ella se trata entera como arte esencial. Si la firma del artista queda
 bajo el panel, `firma` (caja `origen`, `destino` y `escala`, en px del original; `color`

@@ -1,6 +1,6 @@
 # 0008 · Cuadrícula sin tapar el arte
 
-Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revisado el 2026-12-07 para que el encabezado sea igual en los 12 meses y, de nuevo, para tapar el velo de mayo y dejar 0.5″ bajo la cuadrícula; pendiente de su visto bueno) · Issue: MAT-89 · Reemplaza la parte del panel de [0007](0007-arte-a-pagina-completa-y-cuadricula-compacta.md)
+Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revisado el 2026-12-07 para que el encabezado sea igual en los 12 meses y, de nuevo, para tapar el velo de mayo y dejar 0.5″ bajo la cuadrícula; mayo sin velo en la revisión 5; pendiente de su visto bueno) · Issue: MAT-89 · Reemplaza la parte del panel de [0007](0007-arte-a-pagina-completa-y-cuadricula-compacta.md)
 
 ## Contexto
 
@@ -47,7 +47,7 @@ Fecha: 2026-12-07 · Estado: **aceptada** (diseño aprobado por el cliente; revi
      superior. Lo que queda sin arte abajo va tras el panel y, en las franjas de 35 px a sus
      lados, se rellena en espejo del borde inferior.
   Si nada basta, la opción que menos tapa, avisando; `bajo_panel` explica qué queda debajo.
-- **`velo`** (mayo): ver «Revisión 2».
+- **`velo`** (mayo): ver «Revisión 2»; retirado en la «Revisión 5» (mayo ya no trae velo).
 - Las casi cuadradas (octubre, diciembre) no suben: el panel sube hasta donde acaba el arte
   (y ≈ 3650) y sus filas crecen (222 y 267 px), sin hueco entre ambos.
 
@@ -59,7 +59,7 @@ Resultado con el arte actual (tras la «Revisión 2»; la última fila acaba en 
 | Feb | 4 | 1019 / 20.0 % | «21/28» | 215 px | Solo el manto con estrellas bajo la pancarta; arriba se recortan ≈ 23 px del pico central del halo (≈ 8–10 px de los dos de al lado) |
 | Mar | 5 | 1210 / 23.7 % | — | 0 | No |
 | Abr | 5 | 1210 / 23.7 % | — | 0 | No |
-| May | 6 | 1533 / 30.0 % | panel desde el velo, de lado a lado | 0 | Solo el velo (y lo que la artista pintó bajo él) |
+| May | 5 | 1289 / 25.3 % | «23/30», «24/31» (última fila de 270 px; ver «Revisión 5») | 0 | **Sí**: punta inferior de los dos botones de rosa que cuelgan (≈ 55 px) |
 | Jun | 5 | 1210 / 23.7 % | — | 0 | No |
 | Jul | 5 | 1210 / 23.7 % | — | 0 | **Sí**: mitad baja del petate y tramo bajo de los arcos (805 px; 62 más que antes) |
 | Ago | 5 | 1210 / 23.7 % | — | 0 | No |
@@ -70,7 +70,8 @@ Resultado con el arte actual (tras la «Revisión 2»; la última fila acaba en 
 
 ## Consecuencias
 
-- Nueve meses sin arte esencial tapado (febrero solo tapa el manto con estrellas del borde
+- Ocho meses sin arte esencial tapado (desde la «Revisión 5», mayo tapa la punta de dos botones de
+  rosa; febrero solo tapa el manto con estrellas del borde
   inferior); septiembre tapa además el extremo de una punta de rayo (≈ 6 px) y, en el borde
   inferior, nubes y firma, que ningún panel abajo puede evitar.
 - Septiembre (petición del cliente al aprobar el diseño): la firma «ro Noueras», que queda bajo el
@@ -220,3 +221,44 @@ aparezca el diseño mismo del ilustrador para que haga sentido.»
   de alrededor), empalmada con una corrección suave tipo Poisson (`borrar_firma`, solo Pillow:
   opencv no está en `requirements.txt`). Ningún píxel fuera de la máscara cambia; bajo el panel ya
   no asoma la firma partida y solo queda la copia en crema.
+
+## Revisión 5 (2026-12-07): mayo sin velo
+
+Cliente, textual: «Acá va esta que hacía falta sin el box con transparencia para que quede
+igualita a las demás». Envió la misma ilustración de mayo sin el velo translúcido: un PDF de
+11×17 in (`JDN_Virgen_de_Guadalupe_2.pdf`) con un único JPEG CMYK de 3300 × 5100 px (perfil ICC
+«Generic CMYK Profile», marcador Adobe).
+
+- **Extracción y color.** Igual que noviembre («Revisión 3»): `pdfimages -all` (JPEG sin
+  recomprimir), a sRGB con su perfil ICC (Pillow ImageCms, intención perceptual), sin otros
+  ajustes; se guarda como `mayo_sin_velo.png` y sustituye a `untitled_artwork.png`.
+- **Comparación con la anterior** (zona sin velo, filas 0–3560): mismo encuadre píxel a píxel
+  (el mejor registro es sin desplazamiento) y colores equivalentes (diferencia media por canal
+  ≈ 5–10/255, la nueva apenas más oscura). Pero no es idéntica: la artista retocó el dibujo. El
+  rostro está repintado (piel y sombreado más suaves, cejas y labios redibujados), los tallos y
+  hojas de las rosas de las columnas laterales pasan de negro a verde, y las rosas (también la de
+  la mano) tienen más sombreado. Composición, marco, emblema, ave y firma «Corazón de Pelícano»,
+  en su sitio. Debajo del antiguo borde del velo: los tallos horizontales con sus hojas, dos
+  botones de rosa colgando, el vestido liso con su estampado y el cielo azul marino con estrellas
+  pequeñas hasta abajo.
+- **Composición igual que los demás meses.** Se quitan el campo `velo` (ya no lo usa ninguna
+  ilustración) y todo su trato especial: `SOLAPE_VELO`, `Geometria.a_lo_ancho`, el panel de lado a
+  lado con esquinas rectas y sus tests. Mayo lleva el panel flotante (x 269–3503, cuatro esquinas
+  redondeadas), franjas laterales y franja inferior con arte visible, y las mismas reglas.
+- **Medidas.** `inicio_arte` 0 (ángeles y nubes del marco tocan el borde de arriba: no puede
+  subir). Lo último con forma: el emblema de la carpa acaba en ≈ 0.72, el ave en ≈ 0.71, las hojas
+  de los tallos horizontales en 0.733 y los dos botones de rosa colgantes en **0.758** (y 3865 del
+  original, su contorno) = `fin_arte` (y 3944 de la página).
+- **Disposición.** Mayo tiene 6 semanas. Con 6 filas de 191 px el panel empezaría en y 3776 y
+  taparía ≈ 168 px (los dos botones casi enteros y la punta de las hojas). No puede subir, así que
+  `elegir_disposicion` toma las celdas partidas **«23/30» y «24/31»**: 5 filas (4 de 191 px y la
+  última de 270 px, porque el 23 y el 30 llevan QR los dos), panel desde **y 3888** hasta 5056
+  (1168 px de panel; 25.3 % del corte desde su borde superior), encabezado igual al de los demás meses.
+- **Qué tapa (con franqueza).** La punta inferior de los dos botones de rosa colgantes: ≈ 55 px
+  de los ≈ 200 que miden (contorno incluido). Emblema, ave, hojas, tallos y el resto de los
+  botones quedan a la vista. Ninguna palanca existente lo evita: subir no se puede y ya no quedan
+  semanas que partir. `bajo_panel` lo registra; mayo pasa a la lista de meses que tapan algo
+  (julio, septiembre, noviembre y mayo).
+- `05-mayo.png` regenerado (≈ 15.8 MB); los otros 12 PNG son idénticos byte a byte (sha256). Los 7
+  QR de mayo, incluidos los dos de la celda partida «23/30», se decodifican (cada uno aislado en
+  una ventana de 240 px ampliada ×3, opencv).

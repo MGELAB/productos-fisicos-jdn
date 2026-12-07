@@ -21,10 +21,11 @@ Carpeta: Drive `1pvx41xwHEIkleTJRdAf-UCL9QMRu_yyf` (enlace público). 12 archivo
 | IMG_6440.JPG | 3300 × 5100 | Sí (metadato dice 72 DPI, pero los píxeles alcanzan) |
 | IMG_6447.PNG | 3300 × 5100 | Sí |
 | Pequenaovejita.png | 3307 × 5100 | Sí |
-| Untitled_Artwork.pdf | 11″ × 17″ | Sí (imagen interna 3300 × 5100) |
+| Untitled_Artwork.pdf | 11″ × 17″ | Sí (imagen interna 3300 × 5100); traía un velo translúcido abajo: sustituido por la versión sin velo de abajo |
 | Virgen de Guadalupe, patrona de América .pdf | 11″ × 17″ | Sí |
 | IMG_6441.PNG | 2116 × 3325 | **Baja resolución** (~192 DPI a 11″); sustituido por el PDF de abajo |
 | Ilustración Virgen de Guadalupe .pdf (noviembre, 2.ª versión) | 11″ × 17″ | Sí (JPEG CMYK interno de 3300 × 5100; se usa pasado a sRGB) |
+| JDN_Virgen_de_Guadalupe_2.pdf (mayo sin velo, 7 dic 2026) | 11″ × 17″ | Sí (JPEG CMYK interno de 3300 × 5100; se usa pasado a sRGB como `mayo_sin_velo.png`) |
 | Ilustración_sin_título.png (1) | 2904 × 3142 | **Casi cuadrada**; no llena 11×17 |
 | Ilustración_sin_título.png (2) | 3300 × 3570 | **Casi cuadrada**; no llena 11×17 |
 

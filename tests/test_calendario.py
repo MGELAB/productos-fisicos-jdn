@@ -192,7 +192,7 @@ def test_medidas_del_panel_y_la_cuadricula(filas):
     assert calendario.ACOLCHADO_PANEL == calendario.X0 - g.panel[0] == g.panel[2] - calendario.X1 == 30
     assert g.panel[3] == calendario.Y_FIN_PANEL == g.y_fin_rejilla + 30 == 5056
     assert calendario.CORTE[3] - 1 - g.panel[3] == 120
-    assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2] and not g.a_lo_ancho
+    assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2]
     assert g.y_fin_rejilla <= calendario.SEGURO[3]
     assert g.fraccion_corte <= {4: 0.2, 5: 0.238, 6: 0.276}[filas]
 
@@ -255,23 +255,26 @@ def test_disposiciones_elegidas(elecciones):
     assert elecciones[2].disposicion.partir and elecciones[2].geometria.filas == 4
     assert 0 < elecciones[2].disposicion.desplazamiento <= 220
     assert elecciones[9].disposicion == D(partir=True)
+    assert elecciones[5].disposicion == D(partir=True)  # mayo: 6 semanas y no puede subir; «23/30», «24/31»
     for m in (3, 4, 6, 7, 8, 10, 11, 12):
         assert elecciones[m].disposicion == D()
     for m, e in elecciones.items():
         assert e.geometria.y_fin_rejilla == calendario.Y_FIN_REJILLA, m
-        assert e.geometria.a_lo_ancho == (m == 5), m
+        assert calendario.PANEL_X == (e.geometria.panel[0], e.geometria.panel[2]), m
 
 
-def test_mayo_tapa_el_velo_entero_con_seis_filas(elecciones, artes):
-    """Cliente: «Solo en mayo sigo viendo como un cosito con transparency alrededor de los días»."""
+def test_mayo_sin_velo_igual_que_los_demas(elecciones, artes):
+    """Cliente: «sin el box con transparencia para que quede igualita a las demás»."""
     e = elecciones[5]
     col = calendario.colocacion_de(artes[5])
     g = e.geometria
-    assert e.disposicion == calendario.Disposicion() and e.deficit == 0
-    assert g.filas == 6 and all(a > calendario.ALTO_FILA for a in g.altos)
-    # El panel empieza 2–4 px sobre el borde del velo y va de lado a lado, sin esquinas redondeadas.
-    assert 2 <= col.y_velo - g.panel[1] <= 4
-    assert g.a_lo_ancho and g.panel[0] == 0 and g.panel[2] == calendario.ANCHO
+    assert artes[5].archivo == "mayo_sin_velo.png"
+    # Panel flotante como en los demás meses, con las celdas partidas «23/30» y «24/31».
+    assert (g.panel[0], g.panel[2], g.panel[3]) == (*calendario.PANEL_X, calendario.Y_FIN_PANEL)
+    assert g.filas == 5 and g.altos == (calendario.ALTO_FILA,) * 4 + (calendario.ALTO_FILA_DOBLE,)
+    # Solo queda bajo el panel la punta de los dos botones de rosa (≈ 55 px); no puede subir.
+    assert 0 < e.deficit <= 60 and artes[5].bajo_panel
+    assert composicion.desplazamiento_maximo(col, calendario.CORTE, calendario.RESPIRO_ARRIBA) == 0
 
 
 def test_febrero_pancarta_entera_con_aire(elecciones, artes):

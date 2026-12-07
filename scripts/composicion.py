@@ -13,8 +13,6 @@ esencial. Si el panel de la cuadrícula taparía el final, la ilustración puede
 hasta dejar `inicio_arte` a un respiro del corte: arriba solo se pierde fondo, y lo que queda sin
 arte abajo (tras el panel y en sus bordes) se rellena en espejo del borde inferior.
 
-Si el artista pintó un velo para la cuadrícula (`velo`), el panel lo tapa entero (ver calendario.py).
-
 Si la firma del artista queda bajo el panel, `firma` la copia (solo el trazo, como capa con
 transparencia) a otra zona del fondo que sí queda a la vista (ver `aplicar_firma`); con
 `borrar_origen`, además la borra de su sitio (ver `borrar_firma`).
@@ -64,9 +62,6 @@ class Arte:
     bajo_panel: str = ""  # qué arte (no fondo) queda bajo el panel aunque se respete fin_arte, o por qué
     notas: str = ""
     firma: Firma | None = None  # firma que queda bajo el panel y se repite en una zona visible
-    # Velo que el propio artista pintó abajo para alojar la cuadrícula (fracción del alto útil donde
-    # empieza): el panel lo tapa entero, de lado a lado, empezando justo sobre su borde.
-    velo: float | None = None
     holgura: int | None = None  # px mínimos entre fin_arte y el panel, si no vale el general
     # Aire mínimo sobre inicio_arte al subir (fracción del alto del corte), si no vale el general;
     # negativo: se acepta perder ese tanto del borde de inicio_arte (p. ej., el extremo de un halo).
@@ -79,8 +74,6 @@ class Arte:
             raise ValueError(f"{self.archivo}: inicio_arte debe estar entre 0 y fin_arte")
         if any(r < 0 for r in self.recorte):
             raise ValueError(f"{self.archivo}: recorte negativo")
-        if self.velo is not None and not 0 < self.velo < 1:
-            raise ValueError(f"{self.archivo}: velo debe estar entre 0 y 1")
         if self.holgura is not None and self.holgura < 0:
             raise ValueError(f"{self.archivo}: holgura negativa")
         if self.respiro is not None and not -0.01 <= self.respiro <= 0.05:
@@ -113,7 +106,6 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
             bajo_panel=e.get("bajo_panel", ""),
             notas=e.get("notas", ""),
             firma=_leer_firma(e["firma"]) if e.get("firma") else None,
-            velo=e.get("velo"),
             holgura=e.get("holgura"),
             respiro=e.get("respiro"),
         )
@@ -337,20 +329,12 @@ class Colocacion:
     modo: str = CUBRIR  # cubrir: tapa todo el corte | arriba: a todo el ancho, pegada arriba
     inicio_arte: float = 0.0
     desplazamiento: int = 0  # px que se subió la ilustración (ya descontados de y y util)
-    velo: float | None = None
     holgura: int | None = None
     respiro: float | None = None
 
     @property
     def y_fin_arte(self) -> float:
         return self.util[1] + self.fin_arte * (self.util[3] - self.util[1])
-
-    @property
-    def y_velo(self) -> float | None:
-        """Borde superior del velo del artista en la página (None si no lo hay)."""
-        if self.velo is None:
-            return None
-        return self.util[1] + self.velo * (self.util[3] - self.util[1])
 
     @property
     def y_inicio_arte(self) -> float:
@@ -373,7 +357,6 @@ def colocar(
     recorte: tuple[int, int, int, int] = (0, 0, 0, 0),
     inicio_arte: float = 0.0,
     desplazamiento: int = 0,
-    velo: float | None = None,
     holgura: int | None = None,
     respiro: float | None = None,
 ) -> Colocacion:
@@ -402,7 +385,7 @@ def colocar(
         if cubre_x and cubre_y:
             d = desplazamiento
             util = (util[0], util[1] - d, util[2], util[3] - d)
-            return Colocacion(x, y - d, w, h, escala, fin_arte, util, modo, inicio_arte, d, velo, holgura, respiro)
+            return Colocacion(x, y - d, w, h, escala, fin_arte, util, modo, inicio_arte, d, holgura, respiro)
         escala *= 1.0002  # el redondeo dejó 1 px sin cubrir
 
 
@@ -494,7 +477,6 @@ def colocar_arte(
         config.recorte,
         config.inicio_arte,
         desplazamiento,
-        config.velo,
         config.holgura,
         config.respiro,
     )

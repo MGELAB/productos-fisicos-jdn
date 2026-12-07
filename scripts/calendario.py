@@ -90,7 +90,6 @@ MAX_LINEAS_PARTIDA = 2
 ALTO_FILA_DOBLE = RELLENO_CELDA + 2 * round(TAM_ETIQUETA[0] * 1.18) + 4 + LADO_QR + MARGEN_QR
 
 HOLGURA_ARTE = 8  # px mínimos entre el final del arte esencial y el panel
-SOLAPE_VELO = 3  # px que el panel empieza por encima del borde del velo del artista (su antialias)
 RESPIRO_ARRIBA = 0.012  # al subir la ilustración, aire mínimo sobre su arte esencial (fracción del corte, ≈ 61 px)
 
 
@@ -115,7 +114,6 @@ class Geometria:
     y_cabecera: int  # centro de DOM…SÁB
     y_rejilla: int
     y_fin_rejilla: int
-    a_lo_ancho: bool = False  # panel de lado a lado y con esquinas rectas (tapa el velo del artista)
 
     @property
     def filas(self) -> int:
@@ -131,10 +129,9 @@ class Geometria:
 
 
 @cache
-def geometria(altos: tuple[float, ...], tope: float | None = None, a_lo_ancho: bool = False) -> Geometria:
-    """Panel pegado abajo con filas de `altos`. Si `tope` (fin de una ilustración casi cuadrada o
-    borde del velo del artista) queda por encima, el panel sube hasta él y las filas crecen, para no
-    dejar hueco entre ambos. `a_lo_ancho`: el panel va de lado a lado de la página, sin redondear."""
+def geometria(altos: tuple[float, ...], tope: float | None = None) -> Geometria:
+    """Panel pegado abajo con filas de `altos`. Si `tope` (fin de una ilustración casi cuadrada)
+    queda por encima, el panel sube hasta él y las filas crecen, para no dejar hueco entre ambos."""
     arriba = Y_FIN_REJILLA - sum(altos) - ENCABEZADO
     if tope is not None and tope < arriba:
         arriba = math.ceil(tope)
@@ -145,8 +142,8 @@ def geometria(altos: tuple[float, ...], tope: float | None = None, a_lo_ancho: b
     y_titulo = arriba + MARGEN_SUP + ALTO_MAYUS_TITULO
     y_cabecera = y_titulo + SEP_TITULO_CABECERA
     altos = tuple(a * (Y_FIN_REJILLA - y_rejilla) / sum(altos) for a in altos)
-    x0, x1 = (0, ANCHO) if a_lo_ancho else PANEL_X
-    return Geometria(altos, (x0, arriba, x1, Y_FIN_PANEL), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA, a_lo_ancho)
+    x0, x1 = PANEL_X
+    return Geometria(altos, (x0, arriba, x1, Y_FIN_PANEL), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA)
 
 
 MESES = [
@@ -504,13 +501,12 @@ def geometria_mes(
     disposicion: Disposicion = NORMAL,
     empieza_domingo: bool = True,
     tope: float | None = None,
-    a_lo_ancho: bool = False,
 ) -> Geometria:
     filas = semanas_dispuestas(anio, mes, disposicion.partir, empieza_domingo)
     altos = tuple(
         ALTO_FILA_DOBLE if any(_doble_qr(anio, mes, dias, fiestas) for dias in fila) else ALTO_FILA for fila in filas
     )
-    return geometria(altos, tope, a_lo_ancho)
+    return geometria(altos, tope)
 
 
 def celdas(filas: list[list[tuple[int, ...]]], g: Geometria) -> list[tuple[tuple[int, ...], Caja]]:
@@ -555,7 +551,7 @@ class Eleccion:
     disposicion: Disposicion
     geometria: Geometria
     deficit: float  # px de arte esencial (hasta fin_arte) que quedan bajo el panel; 0 si ninguno
-    tope: float | None = None  # fin de una casi cuadrada o borde del velo: el panel sube hasta ahí
+    tope: float | None = None  # fin de una casi cuadrada: el panel sube hasta ahí
 
 
 def evaluar_disposicion(
@@ -566,19 +562,11 @@ def evaluar_disposicion(
     col: Colocacion | None,
     empieza_domingo: bool = True,
 ) -> Eleccion:
-    """Geometría del mes con esa disposición y cuánto arte esencial taparía (`col` sin subir).
-
-    Si la ilustración trae velo, el panel empieza `SOLAPE_VELO` px sobre su borde y va de lado a
-    lado: así no asoma nada del velo; lo esencial es lo de encima del velo."""
+    """Geometría del mes con esa disposición y cuánto arte esencial taparía (`col` sin subir)."""
     tope = col.y + col.alto if col is not None and col.modo == composicion.ARRIBA else None
-    velo = col is not None and col.velo is not None
-    if velo:
-        tope = math.floor(col.y_velo - disposicion.desplazamiento) - SOLAPE_VELO
-    g = geometria_mes(anio, mes, fiestas, disposicion, empieza_domingo, tope, a_lo_ancho=velo)
+    g = geometria_mes(anio, mes, fiestas, disposicion, empieza_domingo, tope)
     if col is None:
         deficit = 0.0
-    elif velo:
-        deficit = max(0.0, col.y_fin_arte - col.y_velo)
     else:
         deficit = max(0.0, col.y_fin_arte - disposicion.desplazamiento - g.panel[1])
     return Eleccion(disposicion, g, deficit, tope)
@@ -601,14 +589,13 @@ def elegir_disposicion(
 ) -> Eleccion:
     """La disposición menos intrusiva con la que el panel no tapa el arte esencial (hasta `fin_arte`).
 
-    Con velo del artista: 6 filas normales (o las que tenga el mes), con el panel desde el velo.
-    Si no, por orden: tal cual; subiendo la ilustración lo justo (sin pasar de
+    Por orden: tal cual; subiendo la ilustración lo justo (sin pasar de
     `desplazamiento_maximo`; el cliente prefiere «subir todo»); la última semana en celdas partidas
     (solo si en ellas cabe todo), tal cual y luego subiendo. El encabezado no cambia nunca: es el
     mismo en los 12 meses. Si nada basta, la que menos tapa (y `deficit` dice cuánto).
     """
     base = NORMAL
-    if col is None or col.velo is not None:
+    if col is None:
         return evaluar_disposicion(anio, mes, fiestas, base, col, empieza_domingo)
     candidatas = [base]
     if len(semanas(anio, mes, empieza_domingo)) > 4:
@@ -699,9 +686,6 @@ def mascara_bajo_panel() -> Image.Image:
 
 
 def _panel(pagina: Image.Image, g: Geometria) -> None:
-    if g.a_lo_ancho:  # tapa el velo del artista: sin esquinas redondeadas por las que asome
-        ImageDraw.Draw(pagina).rectangle(g.panel, fill=CREMA)
-        return
     ImageDraw.Draw(pagina).rounded_rectangle(g.panel, radius=RADIO_PANEL, fill=CREMA)
 
 
@@ -960,7 +944,6 @@ def main() -> None:
         print(
             f"  {nombre}: {g.filas} filas, panel {g.fraccion_corte:.1%} del corte"
             + (", celdas partidas" if d.partir else "")
-            + (", panel de lado a lado sobre el velo" if g.a_lo_ancho else "")
             + (f", ilustración subida {d.desplazamiento} px" if d.desplazamiento else "")
             + (f" ⚠ tapa {e.deficit:.0f} px de arte esencial" if e.deficit else "")
         )
