@@ -94,7 +94,7 @@ def test_todas_las_urls_del_tsv_son_de_episodio(tsv):
 
 def test_etiquetas_cortas_y_rangos_validos(entradas):
     for fecha, e in entradas.items():
-        assert 0 < len(e["etiqueta"]) <= 29, fecha
+        assert 0 < len(e["etiqueta"]) <= 30, fecha  # «XXIII Domingo del T. Ordinario»
         assert len(e.get("nota", "")) <= 29, fecha
         assert e["rango"] in {"S", "F", "M", "T", "otro"}, fecha
 

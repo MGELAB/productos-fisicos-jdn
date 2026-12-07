@@ -100,7 +100,10 @@
       "fecha": "2027-03-25",
       "etiqueta": "Jueves Santo",
       "rango": "T",
-      "qr": false
+      "qr": true,
+      "podcast": "Milagros Eucarísticos para niños",
+      "episodio": "¿Qué son los Milagros Eucarísticos?",
+      "url": "https://open.spotify.com/episode/0Rt8vS9G5VhkvwRnsZtFY3"
     },
     {
       "fecha": "2027-03-26",
@@ -139,18 +142,24 @@
       "fecha": "2027-04-05",
       "etiqueta": "Anunciación del Señor",
       "rango": "S",
-      "qr": false
+      "qr": true,
+      "podcast": "Tras los pasos de Santa Hildegarda",
+      "episodio": "La belleza del Amor de Dios en la Encarnación y la  Eucaristía",
+      "url": "https://open.spotify.com/episode/6qCyMpIbKKXW71zII27cU6"
     },
     {
       "fecha": "2027-05-01",
       "etiqueta": "San José Obrero",
       "rango": "M",
-      "qr": false
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T4 E3: Tu trabajo es importante",
+      "url": "https://open.spotify.com/episode/2DpFe7xZmbw2DAEBSd7h6X"
     },
     {
       "fecha": "2027-05-02",
-      "etiqueta": "San Atanasio",
-      "rango": "M",
+      "etiqueta": "VI Domingo de Pascua",
+      "rango": "T",
       "qr": true,
       "podcast": "Entrevistando a los Padres de la Iglesia",
       "episodio": "San Atanasio",
@@ -199,7 +208,10 @@
       "fecha": "2027-05-23",
       "etiqueta": "Santísima Trinidad",
       "rango": "S",
-      "qr": false
+      "qr": true,
+      "podcast": "Tras los pasos de Santa Hildegarda",
+      "episodio": "Fuego que Abraza, Madre que Alimenta: La Trinidad y la Iglesia según Hildegarda Visiones 2y3 del Libro II de Scivias",
+      "url": "https://open.spotify.com/episode/6f5NBLuc9QLEb5cbEbWF0M"
     },
     {
       "fecha": "2027-05-30",
@@ -290,8 +302,8 @@
     },
     {
       "fecha": "2027-07-25",
-      "etiqueta": "Santiago, apóstol",
-      "rango": "F",
+      "etiqueta": "XVII Domingo del T. Ordinario",
+      "rango": "T",
       "qr": true,
       "podcast": "La Biblia en un Año",
       "episodio": "Día 260: Jesús llama a los doce apóstoles (2023)",
@@ -347,8 +359,8 @@
     },
     {
       "fecha": "2027-09-05",
-      "etiqueta": "Santa Teresa de Calcuta",
-      "rango": "M",
+      "etiqueta": "XXIII Domingo del T. Ordinario",
+      "rango": "T",
       "qr": true,
       "podcast": "La Respuesta es el Amor",
       "episodio": "T10 E1: Las sandalias de la Sta Madre Teresa de Calcuta",
@@ -358,7 +370,10 @@
       "fecha": "2027-09-08",
       "etiqueta": "Natividad de la Virgen",
       "rango": "F",
-      "qr": false
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T4 E12: Enamorándome de Jesús a través de María con Melanie Terrazas",
+      "url": "https://open.spotify.com/episode/0lDBq0vqd7B5X8ZZctLlNf"
     },
     {
       "fecha": "2027-09-13",
@@ -373,7 +388,10 @@
       "fecha": "2027-09-14",
       "etiqueta": "Exaltación de la Santa Cruz",
       "rango": "F",
-      "qr": false
+      "qr": true,
+      "podcast": "Salir de Dudas",
+      "episodio": "¿Por qué Jesús eligió voluntariamente sufrir y morir?",
+      "url": "https://open.spotify.com/episode/0FNW42V5f4A1j2eRgZ0LsX"
     },
     {
       "fecha": "2027-09-16",
@@ -424,7 +442,10 @@
       "fecha": "2027-10-02",
       "etiqueta": "Santos Ángeles Custodios",
       "rango": "M",
-      "qr": false
+      "qr": true,
+      "podcast": "Salir de Dudas",
+      "episodio": "¿Dónde están los Ángeles?",
+      "url": "https://open.spotify.com/episode/5P87tYqI5V9LakWsHAlrp3"
     },
     {
       "fecha": "2027-10-07",
@@ -446,8 +467,8 @@
     },
     {
       "fecha": "2027-10-17",
-      "etiqueta": "San Ignacio de Antioquía",
-      "rango": "M",
+      "etiqueta": "XXIX Domingo del T. Ordinario",
+      "rango": "T",
       "qr": true,
       "podcast": "Entrevistando a los Padres de la Iglesia",
       "episodio": "San Ignacio de Antioquia",
@@ -466,7 +487,10 @@
       "fecha": "2027-10-22",
       "etiqueta": "San Juan Pablo II",
       "rango": "M",
-      "qr": false
+      "qr": true,
+      "podcast": "Secretos del Tepeyac",
+      "episodio": "La Virgen de Guadalupe y Juan Pablo II",
+      "url": "https://open.spotify.com/episode/0TBsjBWweJetVKl7hjVh52"
     },
     {
       "fecha": "2027-10-28",
@@ -539,7 +563,10 @@
       "fecha": "2027-12-03",
       "etiqueta": "Inicia novena a Guadalupe",
       "rango": "otro",
-      "qr": false
+      "qr": true,
+      "podcast": "Novena a la Virgen de Guadalupe",
+      "episodio": "Novena a Nuestra Señora de Guadalupe Dia #1",
+      "url": "https://open.spotify.com/episode/4EHVA5pf5HBYIjcF0yOwH7"
     },
     {
       "fecha": "2027-12-08",
@@ -590,7 +617,10 @@
       "fecha": "2027-12-26",
       "etiqueta": "Sagrada Familia",
       "rango": "F",
-      "qr": false
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "Ep 8: Ejemplos de obediencia en la sagrada familia",
+      "url": "https://open.spotify.com/episode/3QC08kEoFEe3UpENbAb86O"
     },
     {
       "fecha": "2027-12-27",
