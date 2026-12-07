@@ -169,3 +169,48 @@ a `img_6441.png` (2116 × 3325, escalada ×1.56: ≈ 192 DPI efectivos).
   quedaban debajo). Rostro, cuello, lazo del cuello y hombros a la vista.
 - Los 6 QR de noviembre se decodifican en el PNG final (ventana de 240 px ampliada ×3, opencv);
   los otros 12 PNG son idénticos byte a byte.
+
+## Revisión 4 (2026-12-07): firma clara y arte visible bajo la cuadrícula
+
+Cliente, textual: «La firma de septiembre ponla más clara para que se lea. Y además, si subimos
+el calendario, la parte de los días, por el tema del margen, que abajo no esté blanco: que
+aparezca el diseño mismo del ilustrador para que haga sentido.»
+
+- **Firma de septiembre.** El trazo copiado era marrón grisáceo (≈ 154, 124, 115, el color del
+  trazo original) sobre el cielo azul verdoso: poco contraste. Nuevo campo opcional `color` en
+  `firma` (`scripts/arte-2027.json`; `capa_firma` lo usa en vez de la media del trazo). Septiembre
+  lo pone en crema cálido **(250, 245, 232)**, opaco en el trazo (alfa 255; solo el borde
+  antialias es parcial). Misma forma, posición y escala (90 %). Se lee bien al 100 % y reducida a
+  tamaño de impresión.
+- **Panel.** Deja de llegar a sangre: termina en y 5056 (`Y_FIN_PANEL`), 30 px bajo la última fila
+  (`ACOLCHADO_PANEL`, igual al acolchado lateral interior entre el borde del panel y la
+  cuadrícula), con las cuatro esquinas redondeadas (radio 48). La última fila sigue acabando en
+  y 5026. Bajo el panel se ven **120 px de arte dentro del corte** (y 5057–5176) y el resto hasta
+  el borde de la página (sangrado, en espejo).
+- **Qué asoma bajo el panel** (`franja_bajo_panel` en `scripts/composicion.py`):
+  - Meses sin subir (enero, marzo, abril, junio, julio, agosto, septiembre, noviembre): la propia
+    ilustración en su sitio, sin cambios.
+  - Febrero (subido 215 px): debajo del panel no se continúa el espejo del tramo subido (se veían
+    estrellas reflejadas) sino la ilustración **sin subir**: su borde inferior real (manto turquesa
+    con estrellas), tal como lo encuadra el corte. El tramo subido queda entero tras el panel, así
+    que no se repite nada a la vista. En las franjas laterales junto al panel (35 px dentro del
+    corte) las dos versiones se funden en 64 px (`TRANSICION_BAJO_PANEL`) para no dejar costura.
+  - Octubre y diciembre (casi cuadradas): debajo no hay arte real. En vez del color del borde
+    prolongado (rayas verticales lisas, se notaba artificial) se repite la franja inferior de la
+    propia ilustración, sin reflejar, con su última fila en el corte: octubre muestra suelo,
+    piedras y nopales; diciembre, el bajo del manto y las nubes. Esa franja (≈ 120 px) también
+    se ve justo encima del panel; con 1400 px de panel en medio no se percibe como repetición.
+    Tras el panel y en las franjas laterales sigue el color del borde prolongado.
+  - Mayo: el panel sigue tapando el velo desde 3 px sobre su borde, de lado a lado y con esquinas
+    rectas; por debajo, como en el resto, se ve la parte baja de la ilustración con el velo azul
+    grisáceo de la artista y el bajo del manto rosa. Se entregó una variante de muestra con el
+    panel a sangre abajo (como antes) para comparar; el PNG final es el de arte visible.
+- **Elementos cortados por el borde del panel.** Septiembre: la firma original «ro Noueras»
+  (trazo en y 5001–5093) asoma partida: se ven sus ≈ 37 px de abajo (≈ 74 % de la tinta),
+  cortados arriba por el panel, además de la copia en crema sobre el panel. Noviembre: asoman las
+  puntas del lazo negro y el bajo del vestido (figura que sigue tras el panel, sin texto). En los
+  demás meses solo asoman fondo, estrellas, piedras o tela: ningún texto ni firma partidos.
+  Agosto trae del original una línea oscura discontinua en su borde izquierdo, justo sobre la
+  línea de corte; ya se veía en las franjas laterales y ahora también bajo el panel.
+- Los 61 QR se decodifican en los PNG finales (ventana de 240 px ampliada ×3, opencv).
+  Septiembre sigue pesando ≈ 31 MB aun con la máxima compresión.

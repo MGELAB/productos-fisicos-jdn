@@ -11,10 +11,11 @@ entrada «portada» de arte-2027.json (solo se recorta, sin dibujar encima); si 
 Las que falten se dejan con fondo liso para poder revisar el diseño.
 
 La ilustración ocupa la página completa: cubre la línea de corte sin reducirse, y el sangrado se
-rellena en espejo de sus bordes (ver composicion.py). Encima, abajo y a sangre, un panel crema con la
+rellena en espejo de sus bordes (ver composicion.py). Encima, abajo, un panel crema con la
 cuadrícula, lo más bajo posible y sin tapar el arte esencial: cada mes elige su disposición (última
-semana en celdas partidas «23/30», ilustración subida unos px; ver `elegir_disposicion`). El
-encabezado (título, «Escanea…» y DOM…SÁB) es el mismo en los 12 meses.
+semana en celdas partidas «23/30», ilustración subida unos px; ver `elegir_disposicion`). Bajo el
+panel, hasta el corte y el sangrado, asoma la ilustración. El encabezado (título, «Escanea…» y
+DOM…SÁB) es el mismo en los 12 meses.
 """
 
 from __future__ import annotations
@@ -40,17 +41,22 @@ CORTE = (234, 74, 3539, 5177)
 # Nada importante fuera de este margen.
 SEGURO = (289, 281, 3483, 5090)
 
-# Panel crema de la cuadrícula, opaco (el texto pequeño necesita fondo limpio) y a sangre por abajo:
-# así no queda bajo él una franja de arte que la guillotina pudiera dejar a medias. Su borde
-# superior depende de las filas del mes (ver `geometria`).
+# Panel crema de la cuadrícula, opaco (el texto pequeño necesita fondo limpio), con las cuatro
+# esquinas redondeadas. Su borde superior depende de las filas del mes (ver `geometria`).
 PANEL_X = (269, 3503)
 RADIO_PANEL = 48
 
 X0, X1 = SEGURO[0] + 10, SEGURO[2] - 10
 # La última fila acaba a 0.5″ de la línea de corte inferior (≈ 5176), igual en los 12 meses: que
-# no quede «al filo» del corte (petición del cliente); el crema sigue por debajo hasta el sangrado.
+# no quede «al filo» del corte (petición del cliente).
 MARGEN_INFERIOR = 150
 Y_FIN_REJILLA = CORTE[3] - 1 - MARGEN_INFERIOR
+# El panel termina poco después de la última fila, con el mismo acolchado que a los lados (30 px):
+# debajo, hasta el corte y el sangrado, se ve la ilustración (cliente: «que abajo no esté blanco:
+# que aparezca el diseño mismo del ilustrador»).
+ACOLCHADO_PANEL = X0 - PANEL_X[0]
+Y_FIN_PANEL = Y_FIN_REJILLA + ACOLCHADO_PANEL
+TRANSICION_BAJO_PANEL = 64  # px de fundido, junto al panel, hacia lo que asoma debajo (ver `mascara_bajo_panel`)
 
 # Encabezado, idéntico en los 12 meses: título y, en la misma línea, el pie «Escanea…»; debajo
 # DOM…SÁB. Ajustado (104 px) para que el panel tape lo menos posible en los meses justos (mayo).
@@ -140,7 +146,7 @@ def geometria(altos: tuple[float, ...], tope: float | None = None, a_lo_ancho: b
     y_cabecera = y_titulo + SEP_TITULO_CABECERA
     altos = tuple(a * (Y_FIN_REJILLA - y_rejilla) / sum(altos) for a in altos)
     x0, x1 = (0, ANCHO) if a_lo_ancho else PANEL_X
-    return Geometria(altos, (x0, arriba, x1, ALTO), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA, a_lo_ancho)
+    return Geometria(altos, (x0, arriba, x1, Y_FIN_PANEL), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA, a_lo_ancho)
 
 
 MESES = [
@@ -672,17 +678,31 @@ def fondo_y_disposicion(
     else:
         e = evaluar_disposicion(anio, mes, fiestas, disposicion, col, empieza_domingo)
     if imagen is not None:
-        pagina, _ = composicion.componer(img, arte, (ANCHO, ALTO), CORTE, e.disposicion.desplazamiento)
+        d = e.disposicion.desplazamiento
+        pagina, _ = composicion.componer(img, arte, (ANCHO, ALTO), CORTE, d)
+        baja = composicion.franja_bajo_panel(img, arte, (ANCHO, ALTO), CORTE, d)
+        if baja is not None:
+            pagina.paste(baja, (0, 0), mascara_bajo_panel())
     return pagina, e
+
+
+@cache
+def mascara_bajo_panel() -> Image.Image:
+    """Opaca desde el borde inferior del panel hacia abajo. Encima, en las franjas laterales junto al
+    panel, una rampa de `TRANSICION_BAJO_PANEL` px funde las dos versiones de la ilustración sin costura."""
+    mascara = Image.new("L", (ANCHO, ALTO), 0)
+    y0 = Y_FIN_PANEL + 1 - TRANSICION_BAJO_PANEL
+    for y in range(y0, Y_FIN_PANEL + 1):
+        mascara.paste(round(255 * (y - y0 + 1) / (TRANSICION_BAJO_PANEL + 1)), (0, y, ANCHO, y + 1))
+    mascara.paste(255, (0, Y_FIN_PANEL + 1, ANCHO, ALTO))
+    return mascara
 
 
 def _panel(pagina: Image.Image, g: Geometria) -> None:
     if g.a_lo_ancho:  # tapa el velo del artista: sin esquinas redondeadas por las que asome
         ImageDraw.Draw(pagina).rectangle(g.panel, fill=CREMA)
         return
-    ImageDraw.Draw(pagina).rounded_rectangle(
-        g.panel, radius=RADIO_PANEL, fill=CREMA, corners=(True, True, False, False)
-    )
+    ImageDraw.Draw(pagina).rounded_rectangle(g.panel, radius=RADIO_PANEL, fill=CREMA)
 
 
 def _pie(pagina: Image.Image, draw: ImageDraw.ImageDraw, x_der: float, y_base: float) -> float:

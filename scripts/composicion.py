@@ -6,6 +6,7 @@ dentro del corte ni alterar sus píxeles. El sangrado de fuera del corte, que el
 guillotina, se rellena reflejando en espejo los bordes de la propia ilustración, sin desenfoque.
 Las casi cuadradas (que no llegan al alto del corte) van arriba a todo el ancho del corte y,
 debajo, se continúa el color de su borde inferior: esa zona queda tras el panel de la cuadrícula.
+Bajo el panel asoma una franja de la ilustración hasta el corte (ver `franja_bajo_panel`).
 
 `inicio_arte` y `fin_arte` (scripts/arte-2027.json) marcan dónde empieza y dónde termina el arte
 esencial. Si el panel de la cuadrícula taparía el final, la ilustración puede subir (misma escala)
@@ -22,7 +23,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
@@ -35,6 +36,9 @@ class Firma:
     origen: tuple[int, int, int, int]  # caja de la firma en el original (con algo de fondo alrededor)
     destino: tuple[int, int]  # esquina superior izquierda donde va la caja `origen` ya escalada
     escala: float = 1.0
+    # Color RGB del trazo copiado; None: el del trazo original. Sirve para aclararlo cuando el
+    # fondo de destino es más oscuro que el papel de origen (septiembre: trazo crema sobre cielo).
+    color: tuple[int, int, int] | None = None
 
     def __post_init__(self) -> None:
         x0, y0, x1, y1 = self.origen
@@ -42,6 +46,8 @@ class Firma:
             raise ValueError(f"firma: caja de origen no válida {self.origen}")
         if not 0.5 <= self.escala <= 1.5:
             raise ValueError(f"firma: escala {self.escala} fuera de 0.5–1.5")
+        if self.color is not None and (len(self.color) != 3 or not all(0 <= c <= 255 for c in self.color)):
+            raise ValueError(f"firma: color no válido {self.color}")
 
 
 @dataclass(frozen=True)
@@ -118,19 +124,23 @@ def cargar_artes(archivo: Path) -> dict[str, Arte]:
 
 
 def _leer_firma(e: dict) -> Firma:
-    return Firma(origen=tuple(e["origen"]), destino=tuple(e["destino"]), escala=e.get("escala", 1.0))
+    color = tuple(e["color"]) if e.get("color") else None
+    return Firma(origen=tuple(e["origen"]), destino=tuple(e["destino"]), escala=e.get("escala", 1.0), color=color)
 
 
 # ---------------------------------------------------------------- firma
 
 
-def capa_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Image:
+def capa_firma(
+    img: Image.Image, origen: tuple[int, int, int, int], color: tuple[int, int, int] | None = None
+) -> Image.Image:
     """Trazo oscuro de la caja `origen` como capa RGBA: color liso del trazo y alfa según cuánto
     más oscuro es cada píxel que el fondo local. Así no arrastra el fondo (ni halo ni rectángulo).
 
     El fondo local se estima con un cierre (máximo y luego mínimo) más ancho que el trazo, que
     borra lo oscuro y fino y conserva las manchas del papel; el alfa va de 0 (ruido del fondo) a
-    255 (trazo pleno) con una rampa entre ambos, que deja los bordes suaves."""
+    255 (trazo pleno) con una rampa entre ambos, que deja los bordes suaves. `color`: el del trazo
+    en la capa (por defecto, la media del trazo pleno original)."""
     caja = img.crop(origen).convert("RGB")
     luz = caja.convert("L")
     fondo = luz.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)).filter(ImageFilter.GaussianBlur(4))
@@ -153,7 +163,8 @@ def capa_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Ima
     nucleo = alfa.point(lambda v: 255 if v == 255 else 0)
     if nucleo.getbbox() is None:
         raise ValueError(f"firma: no se encuentra un trazo oscuro en {origen}")
-    color = tuple(round(c) for c in ImageStat.Stat(caja, nucleo).mean)
+    if color is None:
+        color = tuple(round(c) for c in ImageStat.Stat(caja, nucleo).mean)
     capa = Image.new("RGBA", caja.size, color + (0,))
     capa.putalpha(alfa)
     return capa
@@ -162,7 +173,7 @@ def capa_firma(img: Image.Image, origen: tuple[int, int, int, int]) -> Image.Ima
 def aplicar_firma(img: Image.Image, firma: Firma) -> Image.Image:
     """Copia del original con la firma de `firma.origen` repetida, escalada, en `firma.destino`.
     Solo cambian los píxeles bajo el trazo; el original no se toca."""
-    capa = capa_firma(img, firma.origen)
+    capa = capa_firma(img, firma.origen, firma.color)
     if firma.escala != 1:
         tam = (round(capa.width * firma.escala), round(capa.height * firma.escala))
         capa = capa.resize(tam, Image.Resampling.LANCZOS)
@@ -413,6 +424,36 @@ def componer(
     if config.firma is not None:
         _pegar_firma(pagina, img, config.firma, col)
     return pagina, col
+
+
+def franja_bajo_panel(
+    img: Image.Image,
+    config: Arte,
+    lienzo: tuple[int, int],
+    corte: tuple[int, int, int, int],
+    desplazamiento: int = 0,
+) -> Image.Image | None:
+    """Página para la franja que asoma bajo el panel de la cuadrícula (hasta el corte y el sangrado),
+    o None si es la misma que la de `componer`: la ilustración en su sitio llega hasta abajo.
+
+    - Subida (`desplazamiento`): la ilustración sin subir, es decir, su borde inferior real donde
+      lo encuadra el corte. Lo que se ve encima del panel y lo que asoma debajo son partes
+      distintas del original (el tramo subido queda entero tras el panel), sin repetir nada.
+    - Casi cuadrada (modo «arriba»): debajo no hay arte. Se repite la franja inferior de la propia
+      ilustración, sin reflejar, con su última fila en el corte (y el sangrado en espejo): parece la
+      continuación del dibujo y no una franja de color plano.
+
+    La firma copiada (`firma`) no se pinta aquí: va por encima del panel."""
+    col = colocar_arte(img.size, config, corte, desplazamiento)
+    if col.modo == ARRIBA:
+        bajar = round(corte[3] - col.util[3])
+        baja = replace(col, y=col.y + bajar, modo=CUBRIR)
+    elif desplazamiento:
+        baja = colocar_arte(img.size, config, corte)
+    else:
+        return None
+    arte = img.resize((baja.ancho, baja.alto), Image.Resampling.LANCZOS)
+    return rellenar(arte, baja, lienzo)
 
 
 def _pegar_firma(pagina: Image.Image, img: Image.Image, firma: Firma, col: Colocacion) -> None:

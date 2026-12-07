@@ -275,6 +275,59 @@ def test_con_velo_el_panel_lo_tapa_de_lado_a_lado(tmp_path, fiestas):
     for x in (0, 5, 240, 300, 1886, 3480, 3530, calendario.ANCHO - 1):
         assert pagina.getpixel((x, top)) == calendario.CREMA, x
         assert pagina.getpixel((x, top - 1)) == (20, 50, 90), x
+        # Por debajo, como en los demás meses, se ve la ilustración (aquí, el velo del artista).
+        assert pagina.getpixel((x, g.panel[3])) == calendario.CREMA, x
+        assert pagina.getpixel((x, g.panel[3] + 1)) == (150, 160, 180), x
+
+
+def test_bajo_el_panel_se_ve_la_ilustracion(tmp_path, fiestas):
+    """Cliente: «que abajo no esté blanco: que aparezca el diseño mismo del ilustrador»."""
+    ruta = tmp_path / "arte.png"
+    img = arte_de_prueba((330, 510))
+    img.save(ruta)
+    config = composicion.Arte(archivo="arte.png", fin_arte=0.7, tamano=(330, 510))
+    pagina = calendario.pagina_mes(2027, 4, ruta, fiestas, arte=config, tamano_etiqueta=30)
+    fondo, _ = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    y = calendario.Y_FIN_PANEL + 1
+    # De lado a lado y hasta el borde de la página, la ilustración tal cual (sin subir, sin fundido).
+    franja = (0, y, calendario.ANCHO, calendario.ALTO)
+    assert ImageChops.difference(pagina.crop(franja), fondo.crop(franja)).getbbox() is None
+    # Esquinas inferiores redondeadas: en la esquina del rectángulo del panel asoma la ilustración.
+    x0, _, x1, y1 = calendario.PANEL_X[0], 0, calendario.PANEL_X[1], calendario.Y_FIN_PANEL
+    assert pagina.getpixel((x0, y1)) == fondo.getpixel((x0, y1))
+    assert pagina.getpixel((x1, y1)) == fondo.getpixel((x1, y1))
+    assert pagina.getpixel((1886, y1)) == calendario.CREMA
+
+
+def test_bajo_el_panel_de_una_ilustracion_subida_asoma_su_borde_real():
+    img = arte_de_prueba((330, 510), semilla=6)
+    config = composicion.Arte(archivo="p.png", fin_arte=0.8, inicio_arte=0.1)
+    assert composicion.franja_bajo_panel(img, config, LIENZO, calendario.CORTE) is None  # sin subir: la misma página
+    sin_subir, _ = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    baja = composicion.franja_bajo_panel(img, config, LIENZO, calendario.CORTE, desplazamiento=97)
+    # Es la ilustración sin subir (su borde inferior real, no el espejo del tramo subido).
+    assert ImageChops.difference(baja, sin_subir).getbbox() is None
+
+
+def test_bajo_el_panel_de_una_casi_cuadrada_sigue_su_franja_inferior():
+    img = arte_de_prueba((330, 357), semilla=3)
+    config = composicion.Arte(archivo="o.png", fin_arte=0.9)
+    _, col = composicion.componer(img, config, LIENZO, calendario.CORTE)
+    baja = composicion.franja_bajo_panel(img, config, LIENZO, calendario.CORTE)
+    esperado = img.resize((col.ancho, col.alto), Image.Resampling.LANCZOS)
+    # Su última fila cae en la última fila del corte; encima, la franja inferior sin reflejar.
+    fin = calendario.CORTE[3] - 1
+    for d in (0, 1, 60, 119):
+        assert baja.getpixel((1000, fin - d)) == esperado.getpixel((1000 - col.x, col.alto - 1 - d)), d
+    assert baja.getpixel((1000, fin + 5)) == esperado.getpixel((1000 - col.x, col.alto - 5))  # sangrado: espejo
+
+
+def test_mascara_bajo_panel_funde_solo_junto_al_panel():
+    m = calendario.mascara_bajo_panel()
+    y = calendario.Y_FIN_PANEL
+    assert m.getpixel((0, y - calendario.TRANSICION_BAJO_PANEL)) == 0
+    assert 0 < m.getpixel((0, y - 30)) < 255
+    assert m.getpixel((1886, y + 1)) == m.getpixel((0, calendario.ALTO - 1)) == 255
 
 
 def papel_con_trazo(tamano=(400, 300), semilla=5):
@@ -308,8 +361,27 @@ def test_aplicar_firma_copia_solo_el_trazo_al_destino():
         assert salida.getpixel(punto) == img.getpixel(punto), punto
 
 
+def test_firma_con_color_propio():
+    """Septiembre: la firma copiada va en crema para leerse sobre el cielo (más oscuro que el papel)."""
+    img = papel_con_trazo()
+    crema = (250, 245, 232)
+    firma = composicion.Firma(origen=(40, 40, 160, 100), destino=(220, 180), escala=1.0, color=crema)
+    capa = composicion.capa_firma(img, firma.origen, firma.color)
+    assert capa.getchannel("A").getextrema()[1] == 255  # opaca en el trazo
+    salida = composicion.aplicar_firma(img, firma)
+    # El punto medio del tramo (50, 90)–(90, 50) del origen, ya en el destino: crema, no marrón.
+    assert salida.getpixel((220 + 30, 180 + 30)) == crema
+    assert img.getpixel((70, 70)) == salida.getpixel((70, 70))  # el original no cambia
+
+
 def test_firma_rechaza_errores():
-    for malo in ({"origen": (10, 10, 5, 20)}, {"origen": (-1, 0, 5, 5)}, {"escala": 0.2}):
+    for malo in (
+        {"origen": (10, 10, 5, 20)},
+        {"origen": (-1, 0, 5, 5)},
+        {"escala": 0.2},
+        {"color": (300, 0, 0)},
+        {"color": (1, 2)},
+    ):
         with pytest.raises(ValueError):
             composicion.Firma(**{"origen": (0, 0, 10, 10), "destino": (0, 0), **malo})
     img = papel_con_trazo()
@@ -356,3 +428,5 @@ def test_la_firma_de_septiembre_queda_a_la_vista(artes, fiestas):
     assert pagina_x1 <= calendario.SEGURO[2]
     assert pagina_y_trazo <= e.geometria.panel[1] - 30
     assert 0.75 <= f.escala <= 1
+    # Clara para leerse sobre el cielo azul verdoso (cliente: «ponla más clara para que se lea»).
+    assert f.color is not None and min(f.color) >= 225

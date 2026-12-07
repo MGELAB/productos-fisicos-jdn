@@ -187,7 +187,11 @@ def test_medidas_del_panel_y_la_cuadricula(filas):
     g = calendario.geometria((calendario.ALTO_FILA,) * filas)
     assert calendario.ALTO_FILA == 191 == calendario.LADO_QR + 2 * calendario.MARGEN_QR
     assert all(a == calendario.ALTO_FILA for a in g.altos)
-    assert g.panel[3] == calendario.ALTO  # a sangre por abajo
+    # Ya no llega a sangre: termina 30 px bajo la última fila, el mismo acolchado que a los lados, y
+    # debajo queda a la vista la ilustración (120 px dentro del corte).
+    assert calendario.ACOLCHADO_PANEL == calendario.X0 - g.panel[0] == g.panel[2] - calendario.X1 == 30
+    assert g.panel[3] == calendario.Y_FIN_PANEL == g.y_fin_rejilla + 30 == 5056
+    assert calendario.CORTE[3] - 1 - g.panel[3] == 120
     assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2] and not g.a_lo_ancho
     assert g.y_fin_rejilla <= calendario.SEGURO[3]
     assert g.fraccion_corte <= {4: 0.2, 5: 0.238, 6: 0.276}[filas]
