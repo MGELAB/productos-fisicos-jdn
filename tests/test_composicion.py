@@ -114,7 +114,11 @@ def test_solo_los_meses_sin_salida_tapan_algo(artes, fiestas):
         for a in artes.values()
         if calendario.elegir_disposicion(2027, a.mes, fiestas, calendario.colocacion_de(a)).deficit
     }
-    assert tapan == {7, 11}
+    # Julio y noviembre llegan casi hasta abajo; en septiembre, con el encabezado igual al de
+    # los demás meses, el panel roza la punta del rayo más bajo (≈ 5 px).
+    assert tapan == {7, 9, 11}
+    sep = next(a for a in artes.values() if a.mes == 9)
+    assert calendario.elegir_disposicion(2027, 9, fiestas, calendario.colocacion_de(sep)).deficit <= 8
 
 
 def test_medidas_de_las_ilustraciones_reales():
@@ -305,11 +309,11 @@ def test_la_firma_de_septiembre_queda_a_la_vista(artes, fiestas):
     x0, y0 = f.destino
     x1, y1 = x0 + ancho * f.escala, y0 + alto * f.escala
     assert x1 <= a.tamano[0] and y1 <= a.tamano[1]
-    # En la página: dentro de la zona segura y por encima del panel, con aire (la caja incluye
-    # ≈ 12 px de fondo alrededor del trazo, así que el trazo queda a ≥ 40 px del panel).
+    # En la página: dentro de la zona segura y por encima del panel, con ≥ 30 px de aire bajo el
+    # trazo (en la caja de origen, el trazo termina 13 px antes de su borde inferior).
     pagina_x1 = col.x + x1 * col.escala
-    pagina_y1 = col.y - e.disposicion.desplazamiento + y1 * col.escala
+    pagina_y_trazo = col.y - e.disposicion.desplazamiento + (y1 - 13 * f.escala) * col.escala
     assert col.x + x0 * col.escala >= calendario.SEGURO[0]
     assert pagina_x1 <= calendario.SEGURO[2]
-    assert pagina_y1 <= e.geometria.panel[1] - 32
+    assert pagina_y_trazo <= e.geometria.panel[1] - 30
     assert 0.75 <= f.escala <= 1

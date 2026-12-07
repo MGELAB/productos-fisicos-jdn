@@ -163,7 +163,23 @@ def test_sin_logo_de_jdn_y_pie_en_la_linea_del_titulo():
     # El pie va a la derecha del título, en la misma línea: no ocupa alto propio.
     assert calendario.X0 + 6 + calendario.ancho_titulo(2027, 9) + 80 < calendario.X1 - 6 - calendario.ancho_pie()
     assert g.y_titulo < g.y_cabecera < g.y_rejilla
-    assert g.y_rejilla - g.panel[1] == calendario.ENCABEZADO <= 120
+    assert g.y_rejilla - g.panel[1] == calendario.ENCABEZADO <= 104
+    # Legible: título ≥ 56 px (≈ 13.5 pt) y DOM…SÁB ≥ 26 px.
+    assert calendario.TAM_TITULO >= 56 and calendario.TAM_CABECERA >= 26
+
+
+def test_encabezado_identico_en_los_12_meses(elecciones):
+    """El cliente pidió que todos los meses lleven el mismo encabezado (sin título en las celdas)."""
+    assert not hasattr(calendario, "caja_titulo_en_celdas")
+    assert "titulo_en_celdas" not in calendario.Disposicion.__dataclass_fields__
+    for m, e in elecciones.items():
+        g = e.geometria
+        relativo = (g.y_titulo - g.panel[1], g.y_cabecera - g.panel[1], g.y_rejilla - g.panel[1])
+        assert relativo == (
+            calendario.MARGEN_SUP + calendario.ALTO_MAYUS_TITULO,
+            calendario.MARGEN_SUP + calendario.ALTO_MAYUS_TITULO + calendario.SEP_TITULO_CABECERA,
+            calendario.ENCABEZADO,
+        ), m
 
 
 @pytest.mark.parametrize("filas", [4, 5, 6])
@@ -175,8 +191,6 @@ def test_medidas_del_panel_y_la_cuadricula(filas):
     assert g.panel[0] > calendario.CORTE[0] and g.panel[2] < calendario.CORTE[2]
     assert g.y_fin_rejilla <= calendario.SEGURO[3]
     assert g.fraccion_corte <= {4: 0.191, 5: 0.228, 6: 0.266}[filas]
-    sin_titulo = calendario.geometria((calendario.ALTO_FILA,) * filas, titulo_en_celdas=True)
-    assert sin_titulo.panel[1] - g.panel[1] == calendario.ENCABEZADO - calendario.ENCABEZADO_SIN_TITULO > 60
 
 
 def test_casi_cuadradas_el_panel_sube_hasta_el_arte():
@@ -229,8 +243,8 @@ def test_disposiciones_elegidas(elecciones):
     D = calendario.Disposicion
     assert elecciones[2].disposicion.partir and elecciones[2].geometria.filas == 4
     assert 0 < elecciones[2].disposicion.desplazamiento <= 130
-    assert elecciones[5].disposicion == D(titulo_en_celdas=True, partir=True)
-    assert elecciones[9].disposicion == D(titulo_en_celdas=True, partir=True)
+    assert elecciones[5].disposicion == D(partir=True) and elecciones[5].deficit == 0
+    assert elecciones[9].disposicion == D(partir=True)
     for m in (3, 4, 6, 8):
         assert elecciones[m].disposicion == D()
     for m, e in elecciones.items():
@@ -305,3 +319,12 @@ def test_los_61_qr_impresos_se_decodifican(fiestas, artes, elecciones):
                 assert texto == f.url, (mes, dias)
                 leidos += 1
     assert leidos == 61
+
+
+def test_guardar_png_comprime_al_maximo_si_pasa_del_limite(tmp_path):
+    ruido = Image.effect_noise((300, 300), 60).convert("RGB")
+    normal = calendario.guardar_png(ruido, tmp_path / "a.png")
+    comprimido = calendario.guardar_png(ruido, tmp_path / "b.png", limite=normal - 1)
+    assert comprimido <= normal
+    with Image.open(tmp_path / "b.png") as b:
+        assert b.tobytes() == ruido.tobytes() and round(b.info["dpi"][0]) == 300

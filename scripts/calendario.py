@@ -12,9 +12,9 @@ Las que falten se dejan con fondo liso para poder revisar el diseño.
 
 La ilustración ocupa la página completa: cubre la línea de corte sin reducirse, y el sangrado se
 rellena en espejo de sus bordes (ver composicion.py). Encima, abajo y a sangre, un panel crema con la
-cuadrícula, lo más bajo posible y sin tapar el arte esencial: cada mes elige su disposición (título
-en las celdas vacías, última semana en celdas partidas «23/30», ilustración subida unos px; ver
-`elegir_disposicion`).
+cuadrícula, lo más bajo posible y sin tapar el arte esencial: cada mes elige su disposición (última
+semana en celdas partidas «23/30», ilustración subida unos px; ver `elegir_disposicion`). El
+encabezado (título, «Escanea…» y DOM…SÁB) es el mismo en los 12 meses.
 """
 
 from __future__ import annotations
@@ -49,19 +49,17 @@ RADIO_PANEL = 48
 X0, X1 = SEGURO[0] + 10, SEGURO[2] - 10
 Y_FIN_REJILLA = SEGURO[3] - 2
 
-# Encabezado: título y, en la misma línea, el pie «Escanea…»; debajo DOM…SÁB.
-TAM_TITULO = 64
+# Encabezado, idéntico en los 12 meses: título y, en la misma línea, el pie «Escanea…»; debajo
+# DOM…SÁB. Ajustado (104 px) para que el panel tape lo menos posible en los meses justos (mayo).
+TAM_TITULO = 58  # ≈ 14 pt
 TAM_CABECERA = 28
 TAM_PIE = 28  # ≈ 6.7 pt
-MARGEN_SUP = 16
+MARGEN_SUP = 12
 ALTO_MAYUS_TITULO = round(TAM_TITULO * 0.73)
-SEP_TITULO_CABECERA = 32  # de la línea base del título al centro de DOM…SÁB
-MEDIA_CABECERA = 14
-SEP_CABECERA_LINEA = 18
+SEP_TITULO_CABECERA = 28  # de la línea base del título al centro de DOM…SÁB
+SEP_CABECERA_LINEA = 16
 SEP_LINEA_REJILLA = 6
-ENCABEZADO_SIN_TITULO = MARGEN_SUP + MEDIA_CABECERA + SEP_CABECERA_LINEA + SEP_LINEA_REJILLA
 ENCABEZADO = MARGEN_SUP + ALTO_MAYUS_TITULO + SEP_TITULO_CABECERA + SEP_CABECERA_LINEA + SEP_LINEA_REJILLA
-MIN_VACIAS_TITULO = 3  # celdas vacías al inicio del mes para llevar ahí el título
 
 # QR a 5 px por módulo y 2 módulos de zona de silencio en blanco. Con URLs de Spotify (versión 4,
 # 33 módulos) el símbolo mide 165 px y, con la zona de silencio, 185 px (0.62″). Fija el alto de fila.
@@ -90,7 +88,6 @@ RESPIRO_ARRIBA = 0.012  # al subir la ilustración, aire mínimo sobre su arte e
 class Disposicion:
     """Cómo se compone un mes para que el panel no tape el arte (de menos a más intrusivo)."""
 
-    titulo_en_celdas: bool = False  # el título va en las celdas vacías del inicio del mes
     partir: bool = False  # la última semana va en celdas partidas «23/30» con la anterior
     desplazamiento: int = 0  # px que sube la ilustración (misma escala)
 
@@ -104,7 +101,7 @@ class Geometria:
 
     altos: tuple[float, ...]  # alto de cada fila
     panel: tuple[int, int, int, int]
-    y_titulo: int | None  # línea base del título; None si va en las celdas vacías
+    y_titulo: int  # línea base del título
     y_cabecera: int  # centro de DOM…SÁB
     y_rejilla: int
     y_fin_rejilla: int
@@ -123,22 +120,18 @@ class Geometria:
 
 
 @cache
-def geometria(altos: tuple[float, ...], titulo_en_celdas: bool = False, tope: float | None = None) -> Geometria:
+def geometria(altos: tuple[float, ...], tope: float | None = None) -> Geometria:
     """Panel pegado abajo con filas de `altos`. Si `tope` (fin de una ilustración casi cuadrada)
     queda por encima, el panel sube hasta él y las filas crecen, para no dejar hueco entre ambos."""
-    encabezado = ENCABEZADO_SIN_TITULO if titulo_en_celdas else ENCABEZADO
-    arriba = Y_FIN_REJILLA - sum(altos) - encabezado
+    arriba = Y_FIN_REJILLA - sum(altos) - ENCABEZADO
     if tope is not None and tope < arriba:
         arriba = math.ceil(tope)
-        k = (Y_FIN_REJILLA - arriba - encabezado) / sum(altos)
+        k = (Y_FIN_REJILLA - arriba - ENCABEZADO) / sum(altos)
         altos = tuple(a * k for a in altos)
     arriba = math.floor(arriba)
-    y_rejilla = arriba + encabezado
-    if titulo_en_celdas:
-        y_titulo, y_cabecera = None, arriba + MARGEN_SUP + MEDIA_CABECERA
-    else:
-        y_titulo = arriba + MARGEN_SUP + ALTO_MAYUS_TITULO
-        y_cabecera = y_titulo + SEP_TITULO_CABECERA
+    y_rejilla = arriba + ENCABEZADO
+    y_titulo = arriba + MARGEN_SUP + ALTO_MAYUS_TITULO
+    y_cabecera = y_titulo + SEP_TITULO_CABECERA
     altos = tuple(a * (Y_FIN_REJILLA - y_rejilla) / sum(altos) for a in altos)
     return Geometria(altos, (PANEL_X[0], arriba, PANEL_X[1], ALTO), y_titulo, y_cabecera, y_rejilla, Y_FIN_REJILLA)
 
@@ -487,11 +480,6 @@ def semanas_dispuestas(
     return filas
 
 
-def vacias_al_inicio(anio: int, mes: int, empieza_domingo: bool = True) -> int:
-    primera = semanas(anio, mes, empieza_domingo)[0]
-    return next(i for i, d in enumerate(primera) if d)
-
-
 def _doble_qr(anio: int, mes: int, dias: tuple[int, ...], fiestas: dict[date, Fiesta]) -> bool:
     return len(dias) == 2 and all((f := fiestas.get(date(anio, mes, d))) is not None and f.qr for d in dias)
 
@@ -508,7 +496,7 @@ def geometria_mes(
     altos = tuple(
         ALTO_FILA_DOBLE if any(_doble_qr(anio, mes, dias, fiestas) for dias in fila) else ALTO_FILA for fila in filas
     )
-    return geometria(altos, disposicion.titulo_en_celdas, tope)
+    return geometria(altos, tope)
 
 
 def celdas(filas: list[list[tuple[int, ...]]], g: Geometria) -> list[tuple[tuple[int, ...], Caja]]:
@@ -530,12 +518,6 @@ def celdas_mes(
 ) -> list[tuple[tuple[int, ...], Caja]]:
     filas = semanas_dispuestas(anio, mes, disposicion.partir, empieza_domingo)
     return celdas(filas, geometria_mes(anio, mes, fiestas, disposicion, empieza_domingo, tope))
-
-
-def caja_titulo_en_celdas(anio: int, mes: int, g: Geometria, empieza_domingo: bool = True) -> Caja:
-    """Las celdas vacías del inicio del mes, donde va el título si la disposición lo pide."""
-    n = vacias_al_inicio(anio, mes, empieza_domingo)
-    return Caja(X0, g.y_rejilla, X0 + n * (X1 - X0) / 7, g.y_rejilla + g.altos[0])
 
 
 def tamano_etiqueta_mes(anio: int, mes: int, fiestas: dict[date, Fiesta], empieza_domingo: bool = True) -> int:
@@ -594,18 +576,17 @@ def elegir_disposicion(
 ) -> Eleccion:
     """La disposición menos intrusiva con la que el panel no tapa el arte esencial (hasta `fin_arte`).
 
-    Orden: tal cual; título en las celdas vacías del inicio; última semana en celdas partidas; las
-    dos cosas (solo si en las celdas partidas cabe todo). Si nada basta, lo mismo subiendo la
-    ilustración lo justo (sin pasar de `desplazamiento_maximo`). Si aun así no basta, la que menos
-    tapa (y `deficit` dice cuánto).
+    Orden: tal cual; última semana en celdas partidas (solo si en ellas cabe todo). El encabezado
+    no cambia nunca: es el mismo en los 12 meses. Si nada basta, lo mismo subiendo la ilustración
+    lo justo (sin pasar de `desplazamiento_maximo`). Si aun así no basta, la que menos tapa (y
+    `deficit` dice cuánto).
     """
     base = NORMAL
     if col is None:
         return evaluar_disposicion(anio, mes, fiestas, base, None, empieza_domingo)
-    titulo = vacias_al_inicio(anio, mes, empieza_domingo) >= MIN_VACIAS_TITULO
-    candidatas = [base] + [Disposicion(titulo_en_celdas=True)] * titulo
+    candidatas = [base]
     if len(semanas(anio, mes, empieza_domingo)) > 4:
-        candidatas += [Disposicion(partir=True)] + [Disposicion(titulo_en_celdas=True, partir=True)] * titulo
+        candidatas.append(Disposicion(partir=True))
     candidatas = [d for d in candidatas if caben_partidas(anio, mes, fiestas, d, empieza_domingo)]
     maximo = composicion.desplazamiento_maximo(col, CORTE, RESPIRO_ARRIBA)
     for subir in (False, True):
@@ -715,13 +696,6 @@ def _titulo(pagina: Image.Image, draw: ImageDraw.ImageDraw, anio: int, mes: int,
     draw.line([(x_fin + 40, y_linea), (x_pie - 40, y_linea)], fill=DORADO, width=4)
 
 
-def _titulo_en_celdas(pagina: Image.Image, draw: ImageDraw.ImageDraw, anio: int, mes: int, caja: Caja) -> None:
-    cx = (caja.x0 + caja.x1) / 2
-    y_base = caja.y0 + (caja.y1 - caja.y0) / 2 + 2
-    _texto_titulo(draw, cx - ancho_titulo(anio, mes) / 2, y_base, anio, mes)
-    _pie(pagina, draw, cx + ancho_pie() / 2, y_base + 52)
-
-
 def _cabecera(draw: ImageDraw.ImageDraw, empieza_domingo: bool, g: Geometria) -> None:
     nombres = DIAS_DOMINGO if empieza_domingo else DIAS_LUNES
     ancho = (X1 - X0) / 7
@@ -829,17 +803,12 @@ def pagina_mes(
     g = e.geometria
     _panel(pagina, g)
     draw = ImageDraw.Draw(pagina)
-    if g.y_titulo is not None:
-        _titulo(pagina, draw, anio, mes, g)
+    _titulo(pagina, draw, anio, mes, g)
     _cabecera(draw, empieza_domingo, g)
 
     tamano = tamano_etiqueta or tamano_etiqueta_anio(anio, fiestas, empieza_domingo)
     lista = celdas(semanas_dispuestas(anio, mes, e.disposicion.partir, empieza_domingo), g)
-    zona_titulo = caja_titulo_en_celdas(anio, mes, g, empieza_domingo) if e.disposicion.titulo_en_celdas else None
-    en_titulo = [zona_titulo is not None and not dias and celda.dentro_de(zona_titulo) for dias, celda in lista]
-    for (dias, celda), titulo in zip(lista, en_titulo, strict=True):
-        if titulo:
-            continue
+    for dias, celda in lista:
         if not dias:
             draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), fill=CREMA_VACIA)
         elif len(dias) == 1:
@@ -847,11 +816,8 @@ def pagina_mes(
             _dibujar_celda(pagina, draw, d, celda, fiestas.get(d), tamano)
         else:
             _dibujar_partida(pagina, draw, (date(anio, mes, dias[0]), date(anio, mes, dias[1])), celda, fiestas, tamano)
-    for (_dias, celda), titulo in zip(lista, en_titulo, strict=True):
-        if not titulo:
-            draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
-    if zona_titulo is not None:
-        _titulo_en_celdas(pagina, draw, anio, mes, zona_titulo)
+    for _dias, celda in lista:
+        draw.rectangle((celda.x0, celda.y0, celda.x1, celda.y1), outline=LINEA, width=3)
     return pagina
 
 
@@ -904,6 +870,18 @@ def imagen_y_arte(
     return imagen, arte
 
 
+LIMITE_PNG = 29 * 1024 * 1024  # bytes; por debajo del máximo que admite la subida a Printful
+
+
+def guardar_png(pagina: Image.Image, ruta: Path, limite: int = LIMITE_PNG) -> int:
+    """Guarda a 300 DPI; si pasa de `limite`, vuelve a guardar con la máxima compresión sin
+    pérdida (más lento). Devuelve el tamaño final en bytes."""
+    pagina.save(ruta, dpi=(300, 300))
+    if ruta.stat().st_size > limite:
+        pagina.save(ruta, dpi=(300, 300), optimize=True, compress_level=9)
+    return ruta.stat().st_size
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--anio", type=int, default=2027)
@@ -937,15 +915,15 @@ def main() -> None:
         d, g = e.disposicion, e.geometria
         print(
             f"  {nombre}: {g.filas} filas, panel {g.fraccion_corte:.1%} del corte"
-            + (", título en celdas" if d.titulo_en_celdas else "")
             + (", celdas partidas" if d.partir else "")
             + (f", ilustración subida {d.desplazamiento} px" if d.desplazamiento else "")
             + (f" ⚠ tapa {e.deficit:.0f} px de arte esencial" if e.deficit else "")
         )
 
     for nombre, pagina in paginas:
-        pagina.save(args.salida / f"{nombre}.png", dpi=(300, 300))
-        print(f"✔ {nombre}.png")
+        bytes_ = guardar_png(pagina, args.salida / f"{nombre}.png")
+        aviso = " ⚠ pasa de 29 MB" if bytes_ > LIMITE_PNG else ""
+        print(f"✔ {nombre}.png ({bytes_ / 1024**2:.1f} MB){aviso}")
 
     if args.vista_previa:
         miniatura = (377, 525)
