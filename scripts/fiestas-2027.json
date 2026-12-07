@@ -1,0 +1,611 @@
+{
+  "_nota": "Fiestas del calendario 2027 (calendario litúrgico de EE. UU.). Generado a partir de docs/calendario/fiestas-liturgicas-2027.md (fechas, columna QR) y docs/calendario/enlaces-spotify-2027.tsv (URL). Rango: S solemnidad, F fiesta, M memoria, T tiempo litúrgico, otro (novenas, Fieles Difuntos). Las etiquetas son cortas para que quepan en la celda; tests/test_fiestas.py comprueba que coinciden con los docs.",
+  "anio": 2027,
+  "fiestas": [
+    {
+      "fecha": "2027-01-01",
+      "etiqueta": "Santa María, Madre de Dios",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "Nuestra relación con María a la luz de la Navidad",
+      "url": "https://open.spotify.com/episode/2lUXZQocPwqbvzVXP4XCUX"
+    },
+    {
+      "fecha": "2027-01-02",
+      "etiqueta": "Santos Basilio y Gregorio",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Basilio",
+      "url": "https://open.spotify.com/episode/0LxeNqXYSkWNqvg88zEcRr"
+    },
+    {
+      "fecha": "2027-01-03",
+      "etiqueta": "Epifanía del Señor",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "¿Y si ponemos a Yoda en una Rosca de Reyes?",
+      "url": "https://open.spotify.com/episode/2zWSidoWcS1oCrWynFuDOw"
+    },
+    {
+      "fecha": "2027-01-10",
+      "etiqueta": "Bautismo del Señor",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-01-25",
+      "etiqueta": "Conversión de San Pablo",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Día 330: Conversión de Saulo (2023)",
+      "url": "https://open.spotify.com/episode/0W0wHIiYc4tLY4N1IjkaAr"
+    },
+    {
+      "fecha": "2027-02-02",
+      "etiqueta": "Presentación del Señor",
+      "rango": "F",
+      "nota": "La Candelaria",
+      "qr": false
+    },
+    {
+      "fecha": "2027-02-10",
+      "etiqueta": "Miércoles de Ceniza",
+      "rango": "T",
+      "qr": true,
+      "podcast": "Cuaresma Caminando",
+      "episodio": "Día 1: Preparando la tierra",
+      "url": "https://open.spotify.com/episode/55kie598Z1nYriKrvpaCP9"
+    },
+    {
+      "fecha": "2027-02-22",
+      "etiqueta": "Cátedra de San Pedro",
+      "rango": "F",
+      "qr": true,
+      "podcast": "RETO: En familia / Árbol de Jesús",
+      "episodio": "Día 21 -> La confesión de Pedro",
+      "url": "https://open.spotify.com/episode/6C6SOqG1778DJOks4gQ7dg"
+    },
+    {
+      "fecha": "2027-03-18",
+      "etiqueta": "San Cirilo de Jerusalén",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Cirilo de Jerusalén",
+      "url": "https://open.spotify.com/episode/68r4ZmXI70CvCsOuimI9ze"
+    },
+    {
+      "fecha": "2027-03-19",
+      "etiqueta": "San José, esposo de María",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Patris Corde",
+      "episodio": "PATRIS CORDE +Carta Apostólica del Santo Padre con motivo del 150 Aniversario de la declaración de San José como patrono de la Iglesia universal+",
+      "url": "https://open.spotify.com/episode/14ZQr4r5gn9siDIhjTdV7O"
+    },
+    {
+      "fecha": "2027-03-21",
+      "etiqueta": "Domingo de Ramos",
+      "rango": "T",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "Y tú... ¿cómo vivirás esta Semana Santa?",
+      "url": "https://open.spotify.com/episode/0qxH00kJMeF6HJEi8P0aee"
+    },
+    {
+      "fecha": "2027-03-25",
+      "etiqueta": "Jueves Santo",
+      "rango": "T",
+      "qr": false
+    },
+    {
+      "fecha": "2027-03-26",
+      "etiqueta": "Viernes Santo",
+      "rango": "T",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "¿Porqué nuestro Dios murió en una cruz?",
+      "url": "https://open.spotify.com/episode/7LGRcpu7QyoDmPEC4Bxcak"
+    },
+    {
+      "fecha": "2027-03-27",
+      "etiqueta": "Vigilia Pascual",
+      "rango": "T",
+      "qr": false
+    },
+    {
+      "fecha": "2027-03-28",
+      "etiqueta": "Domingo de Resurrección",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Cuaresma Caminando",
+      "episodio": "Día 41: Un nuevo templo en tu corazón",
+      "url": "https://open.spotify.com/episode/7zO7w51AajvSRDau6KkavZ"
+    },
+    {
+      "fecha": "2027-04-04",
+      "etiqueta": "Divina Misericordia",
+      "rango": "T",
+      "qr": true,
+      "podcast": "La Conjura de los tibios",
+      "episodio": "La misericordia, clave de interpretación de la vida de la Iglesia.",
+      "url": "https://open.spotify.com/episode/0sbFTRvgUgzh7POFMZhwfE"
+    },
+    {
+      "fecha": "2027-04-05",
+      "etiqueta": "Anunciación del Señor",
+      "rango": "S",
+      "qr": false
+    },
+    {
+      "fecha": "2027-05-01",
+      "etiqueta": "San José Obrero",
+      "rango": "M",
+      "qr": false
+    },
+    {
+      "fecha": "2027-05-02",
+      "etiqueta": "San Atanasio",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Atanasio",
+      "url": "https://open.spotify.com/episode/0YNGDQCrLiijOARc9q9Wnf"
+    },
+    {
+      "fecha": "2027-05-03",
+      "etiqueta": "Santos Felipe y Santiago",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-05-09",
+      "etiqueta": "Ascensión del Señor",
+      "rango": "S",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Día 322: La Ascensión (2023)",
+      "url": "https://open.spotify.com/episode/0bbyA0LjkajQKFSvLds042"
+    },
+    {
+      "fecha": "2027-05-14",
+      "etiqueta": "San Matías, apóstol",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-05-16",
+      "etiqueta": "Pentecostés",
+      "rango": "S",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Día 323: Pentecostés (2023)",
+      "url": "https://open.spotify.com/episode/5jgPoDGWXLEw4G0xo0klXN"
+    },
+    {
+      "fecha": "2027-05-17",
+      "etiqueta": "María, Madre de la Iglesia",
+      "rango": "M",
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T7 E7: No estoy yo aquí que soy tu Madre",
+      "url": "https://open.spotify.com/episode/21im0LQ2YJMGatL9rLsVUS"
+    },
+    {
+      "fecha": "2027-05-23",
+      "etiqueta": "Santísima Trinidad",
+      "rango": "S",
+      "qr": false
+    },
+    {
+      "fecha": "2027-05-30",
+      "etiqueta": "Corpus Christi",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Milagros Eucarísticos para niños",
+      "episodio": "Milagro Eucarístico de Bolsena,  Italia 1264",
+      "url": "https://open.spotify.com/episode/2T1pxRkPDEIgjE8HAGqNR2"
+    },
+    {
+      "fecha": "2027-05-31",
+      "etiqueta": "Visitación de la Virgen",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-06-01",
+      "etiqueta": "San Justino, mártir",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Justino Mártir",
+      "url": "https://open.spotify.com/episode/4pibu4MkiGehZeAf0DLdiT"
+    },
+    {
+      "fecha": "2027-06-04",
+      "etiqueta": "Sagrado Corazón de Jesús",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Futuros Santos de Latinoamérica",
+      "episodio": "🇬🇹 El Caso de María Encarnación Rosal: La exiliada de los dolores dolores internos del Sagrado Corazón de Jesús",
+      "url": "https://open.spotify.com/episode/093WgaPmdV1nx5LXoeSFy5"
+    },
+    {
+      "fecha": "2027-06-05",
+      "etiqueta": "Inmaculado Corazón de María",
+      "rango": "M",
+      "qr": false
+    },
+    {
+      "fecha": "2027-06-24",
+      "etiqueta": "Natividad de S. Juan Bautista",
+      "rango": "S",
+      "qr": true,
+      "podcast": "La Barba de Aarón",
+      "episodio": "#7 Que te digan tus verdades | Juan el Bautista",
+      "url": "https://open.spotify.com/episode/6zgbBSOHyWSA7UNOmCBbOB"
+    },
+    {
+      "fecha": "2027-06-28",
+      "etiqueta": "San Ireneo de Lyon",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Ireneo de Lyon",
+      "url": "https://open.spotify.com/episode/5EwU0PM1CpDPb43h7FQwSM"
+    },
+    {
+      "fecha": "2027-06-29",
+      "etiqueta": "Santos Pedro y Pablo",
+      "rango": "S",
+      "qr": true,
+      "podcast": "La Barba de Aarón",
+      "episodio": "#2 Yo no soy digno | Simón",
+      "url": "https://open.spotify.com/episode/606xwjWwK59T1R41Xuvtwe"
+    },
+    {
+      "fecha": "2027-07-03",
+      "etiqueta": "Santo Tomás, apóstol",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-07-16",
+      "etiqueta": "Ntra. Sra. del Carmen",
+      "rango": "M",
+      "qr": false
+    },
+    {
+      "fecha": "2027-07-22",
+      "etiqueta": "Santa María Magdalena",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Día 105: Jesús vence a la muerte y el pecado (2023)",
+      "url": "https://open.spotify.com/episode/0obrivvnaAy2JdTiUGnEYy"
+    },
+    {
+      "fecha": "2027-07-25",
+      "etiqueta": "Santiago, apóstol",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Día 260: Jesús llama a los doce apóstoles (2023)",
+      "url": "https://open.spotify.com/episode/4ilKXSVeksRHxuNeK2pugR"
+    },
+    {
+      "fecha": "2027-07-26",
+      "etiqueta": "Santos Joaquín y Ana",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "Jornada mundial de los abuelos y la gente mayor",
+      "url": "https://open.spotify.com/episode/0LSZRNxrkVTOiA0LlP4NGq"
+    },
+    {
+      "fecha": "2027-08-06",
+      "etiqueta": "Transfiguración del Señor",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T6 E1: Hagamos aquí nuestras tres chozas",
+      "url": "https://open.spotify.com/episode/5UwuGeNUJ8WS1QvEhFnacE"
+    },
+    {
+      "fecha": "2027-08-10",
+      "etiqueta": "San Lorenzo, mártir",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-08-11",
+      "etiqueta": "Santa Clara de Asís",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Milagros Eucarísticos para niños",
+      "episodio": "Santa Clara de Asís 1240: Y los soldados huyeron…",
+      "url": "https://open.spotify.com/episode/5eATGcT6pZYPBd3CeCnFdv"
+    },
+    {
+      "fecha": "2027-08-15",
+      "etiqueta": "Asunción de la Virgen",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Salir de Dudas",
+      "episodio": "La Asunción de María, Abraham e Ismael y el Non Serviam...",
+      "url": "https://open.spotify.com/episode/7IELOMi9GStS9pLI7Wbq1N"
+    },
+    {
+      "fecha": "2027-08-24",
+      "etiqueta": "San Bartolomé, apóstol",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-09-05",
+      "etiqueta": "Santa Teresa de Calcuta",
+      "rango": "M",
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T10 E1: Las sandalias de la Sta Madre Teresa de Calcuta",
+      "url": "https://open.spotify.com/episode/4K4uccsopu9bRpCjkD9BCl"
+    },
+    {
+      "fecha": "2027-09-08",
+      "etiqueta": "Natividad de la Virgen",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-09-13",
+      "etiqueta": "San Juan Crisóstomo",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Juan Crisóstomo",
+      "url": "https://open.spotify.com/episode/3Bsi0FtpRdAJfAruVzDrma"
+    },
+    {
+      "fecha": "2027-09-14",
+      "etiqueta": "Exaltación de la Santa Cruz",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-09-16",
+      "etiqueta": "Santos Cornelio y Cipriano",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Cipriano",
+      "url": "https://open.spotify.com/episode/3ntQKl5mrWZECRo7kmbRFA"
+    },
+    {
+      "fecha": "2027-09-17",
+      "etiqueta": "Santa Hildegarda de Bingen",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Tras los pasos de Santa Hildegarda",
+      "episodio": "Lo que los Papas dicen de Santa Hildegarda",
+      "url": "https://open.spotify.com/episode/6JCNcPLvWv7wAtgsIHLB05"
+    },
+    {
+      "fecha": "2027-09-21",
+      "etiqueta": "San Mateo, apóstol",
+      "rango": "F",
+      "qr": true,
+      "podcast": "RETO: En familia / Árbol de Jesús",
+      "episodio": "Día 14 -> Jesús llama a Mateo",
+      "url": "https://open.spotify.com/episode/12omf5CHK1iEJxvHB7Zml3"
+    },
+    {
+      "fecha": "2027-09-29",
+      "etiqueta": "Santos Arcángeles",
+      "rango": "F",
+      "qr": true,
+      "podcast": "El más allá de la realidad",
+      "episodio": "11- La misión de los Arcángeles",
+      "url": "https://open.spotify.com/episode/5sIutFOpSXUXmSoaxp7oMJ"
+    },
+    {
+      "fecha": "2027-10-01",
+      "etiqueta": "Sta. Teresita del Niño Jesús",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Historia de un Alma",
+      "episodio": "Introducción y Capítulo 1 - \"Alençon (1873 - 1877)\"",
+      "url": "https://open.spotify.com/episode/02CyPCv1DESqELZA5pYaar"
+    },
+    {
+      "fecha": "2027-10-02",
+      "etiqueta": "Santos Ángeles Custodios",
+      "rango": "M",
+      "qr": false
+    },
+    {
+      "fecha": "2027-10-07",
+      "etiqueta": "Ntra. Sra. del Rosario",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Rosario del Día",
+      "episodio": "Misterios Luminosos (jueves)",
+      "url": "https://open.spotify.com/episode/0GH52D6mbrS5UBxjXkruTS"
+    },
+    {
+      "fecha": "2027-10-12",
+      "etiqueta": "San Carlo Acutis",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Milagros Eucarísticos para niños",
+      "episodio": "Carlo Acutis y la Eucaristía: Su  autopista al cielo",
+      "url": "https://open.spotify.com/episode/1IyemnETweTtj8M56rQaKx"
+    },
+    {
+      "fecha": "2027-10-17",
+      "etiqueta": "San Ignacio de Antioquía",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Ignacio de Antioquia",
+      "url": "https://open.spotify.com/episode/3EXsNHmDjO2yeczpS4sJLx"
+    },
+    {
+      "fecha": "2027-10-18",
+      "etiqueta": "San Lucas, evangelista",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Biblia en un Año",
+      "episodio": "Punto de control mesiánico: introducción al evangelio de Lucas (2023)",
+      "url": "https://open.spotify.com/episode/3HShWmujJbinrmil5RZIOo"
+    },
+    {
+      "fecha": "2027-10-22",
+      "etiqueta": "San Juan Pablo II",
+      "rango": "M",
+      "qr": false
+    },
+    {
+      "fecha": "2027-10-28",
+      "etiqueta": "Santos Simón y Judas",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-11-01",
+      "etiqueta": "Todos los Santos",
+      "rango": "S",
+      "qr": true,
+      "podcast": "La Respuesta es el Amor",
+      "episodio": "T3 EP 10: Los santos, amigos de verdad con Gabriela Vargas",
+      "url": "https://open.spotify.com/episode/72j5vVg8d4kJTbER9H6g0X"
+    },
+    {
+      "fecha": "2027-11-02",
+      "etiqueta": "Fieles Difuntos",
+      "rango": "otro",
+      "qr": true,
+      "podcast": "El más allá de la realidad",
+      "episodio": "El purgatorio y las indulgencias",
+      "url": "https://open.spotify.com/episode/1yIRCc6XXRUeXGMUbAM7Xq"
+    },
+    {
+      "fecha": "2027-11-09",
+      "etiqueta": "Dedicación de Letrán",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-11-21",
+      "etiqueta": "Jesucristo, Rey del Universo",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Futuros Santos de Latinoamérica",
+      "episodio": "🇲🇽 El Caso de Anacleto González Flores: El Gandhi de México",
+      "url": "https://open.spotify.com/episode/54wXuowcEeJPAto045v26F"
+    },
+    {
+      "fecha": "2027-11-23",
+      "etiqueta": "San Clemente I, papa",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Entrevistando a los Padres de la Iglesia",
+      "episodio": "San Clemente de Roma",
+      "url": "https://open.spotify.com/episode/5nmYOEOpK16BHYrt2DhF7O"
+    },
+    {
+      "fecha": "2027-11-28",
+      "etiqueta": "Primer domingo de Adviento",
+      "rango": "T",
+      "qr": true,
+      "podcast": "Adviento Caminando",
+      "episodio": "Día 1: ¿Cuál es el Tepeyac de tu vida?",
+      "url": "https://open.spotify.com/episode/3eQdNEXjugt3oB6TjYBTq3"
+    },
+    {
+      "fecha": "2027-11-30",
+      "etiqueta": "San Andrés, apóstol",
+      "rango": "F",
+      "nota": "Inicia novena a S. Juan Diego",
+      "qr": true,
+      "podcast": "La Barba de Aarón",
+      "episodio": "#8 Presenta a alguien | Andrés",
+      "url": "https://open.spotify.com/episode/1IQPUCK6OUvEkkVJq0Iuhj"
+    },
+    {
+      "fecha": "2027-12-03",
+      "etiqueta": "Inicia novena a Guadalupe",
+      "rango": "otro",
+      "qr": false
+    },
+    {
+      "fecha": "2027-12-08",
+      "etiqueta": "Inmaculada Concepción",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "Día de la Inmaculada Concepción",
+      "url": "https://open.spotify.com/episode/6yZKxEmd4EowXTbgeFqbvP"
+    },
+    {
+      "fecha": "2027-12-09",
+      "etiqueta": "San Juan Diego",
+      "rango": "M",
+      "qr": true,
+      "podcast": "Las Aventuras de Juan Diego",
+      "episodio": "Episodio 5. El Niño a Quien la Virgen Eligió",
+      "url": "https://open.spotify.com/episode/5PLxwaaPXEGjnuZnl4Lgc2"
+    },
+    {
+      "fecha": "2027-12-12",
+      "etiqueta": "Ntra. Sra. de Guadalupe",
+      "rango": "F",
+      "qr": true,
+      "podcast": "Secretos del Tepeyac",
+      "episodio": "¿Por qué se apareció la Virgen de Guadalupe?",
+      "url": "https://open.spotify.com/episode/3of0OJhv11rO2BHEQqyC91"
+    },
+    {
+      "fecha": "2027-12-16",
+      "etiqueta": "Posadas y Novena de Navidad",
+      "rango": "otro",
+      "qr": true,
+      "podcast": "Novena de Navidad",
+      "episodio": "Día primero ⭐ Novena de Navidad | Santa Laura Montoya",
+      "url": "https://open.spotify.com/episode/6Vp63V3u0lMPrHshVAgOAm"
+    },
+    {
+      "fecha": "2027-12-25",
+      "etiqueta": "Natividad del Señor",
+      "rango": "S",
+      "qr": true,
+      "podcast": "Teología para Millennials",
+      "episodio": "Una forma más profunda de vivir la Navidad.",
+      "url": "https://open.spotify.com/episode/1d5NJSImQNBZsv8OOGW89K"
+    },
+    {
+      "fecha": "2027-12-26",
+      "etiqueta": "Sagrada Familia",
+      "rango": "F",
+      "qr": false
+    },
+    {
+      "fecha": "2027-12-27",
+      "etiqueta": "San Juan, apóstol",
+      "rango": "F",
+      "qr": true,
+      "podcast": "La Barba de Aarón",
+      "episodio": "#9 Atrévete a amar | El discípulo amado",
+      "url": "https://open.spotify.com/episode/60o8DTVZKwvnbAAE8HMulX"
+    },
+    {
+      "fecha": "2027-12-28",
+      "etiqueta": "Santos Inocentes",
+      "rango": "F",
+      "qr": false
+    }
+  ]
+}
