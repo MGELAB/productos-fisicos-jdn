@@ -7,3 +7,6 @@ dist/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# La landing compilada sí se sube: es lo que se pega en Beamly.
+!web/calendario-2027/dist/
