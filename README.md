@@ -35,6 +35,8 @@ python scripts/calendario.py --semana domingo --vista-previa
 Salen en `dist/calendario-2027/` (3772 × 5250 px, 300 DPI, medidas de la
 plantilla de Printful). Las fiestas marcadas se editan en `scripts/fiestas.json`.
 
+Landing para Beamly: ver `web/calendario-2027/README.md` (se genera con `python web/calendario-2027/build.py`).
+
 Tests y lint:
 
 ```bash
