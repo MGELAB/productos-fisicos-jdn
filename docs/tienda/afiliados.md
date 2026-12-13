@@ -1,58 +1,31 @@
-<!-- Borrador para revisión de Mateo (MAT-86). No publicado. -->
+# Ilustradores del calendario: enlaces de afiliado (MAT-86)
 
-# Kit de afiliados (fase 2)
+Decisión: Shopify Collabs, programa por invitación «Ilustradores Calendario Guadalupano 2027».
+Configuración: `docs/tienda/collabs-config.md`. Cuentas de la comisión: comentarios de MAT-86.
 
-Decisión: [`docs/decisions/0002-afiliados-shopify-collabs.md`](../decisions/0002-afiliados-shopify-collabs.md).
+- Comisión: **11 % del precio** = **2.97 USD por calendario**, pagada sola por Collabs
+  (dos veces al mes, desde 25 USD acumulados, tras 30 días de retención).
+- Sin descuento para la audiencia.
+- Enlace de cada ilustrador (lo da Collabs): `…myshopify.com/products/calendario-guadalupano-2027?dt_id=SU-NUMERO`.
+- También pueden compartir la landing con su número: `https://juandiegonetwork.com/calendario2027?dt_id=SU-NUMERO`.
+  La landing manda esas visitas a la página del calendario con su número, así que la venta se les acredita igual.
 
-## Lo que tienes que decidir
+## Mensaje para la invitación de Collabs
 
-| Decisión | Opciones | Sugerencia |
-|---|---|---|
-| Comisión | % de la venta o monto fijo | Monto fijo: **3 USD por calendario** (fácil de explicar; ~25 % del margen A4) |
-| Descuento para su audiencia | Sí / no | **10 %** con su código (ayuda a que la gente use el código) |
-| Herramienta | Shopify Collabs / códigos manuales | Collabs si son más de 5 personas; códigos manuales si son pocas |
-| Pago | Automático (Collabs) / manual mensual | — |
-
-Margen de referencia (A4 a 24.99 USD): ~11.78 USD. Con 10 % de descuento y
-3 USD de comisión quedan ~6.35 USD por calendario (22.49 − 12.19 − ~0.95 de comisión de pago − 3).
-
-## Cómo funcionan los enlaces
-
-- Los enlaces de afiliado llevan a la **tienda online de Shopify**
-  (`81nvqe-w1.myshopify.com`), no a la página de Beamly. Por eso la tienda
-  online tiene que verse bien (ver MAT-88).
-- Con códigos manuales, Shopify permite enlaces que aplican el código solo:
-  `https://81nvqe-w1.myshopify.com/discount/CODIGO?redirect=/products/calendario-2027`.
-- Los códigos los puedo crear yo en lote con el CLI cuando tengas la lista.
-
-## Correo de invitación (plantilla)
-
-> **Asunto:** Te invitamos a compartir el calendario 2027 de Juan Diego Network
+> ¡Hola! Gracias por regalarnos tu ilustración para el Calendario Guadalupano 2027 de Juan Diego Network.
 >
-> Hola, [NOMBRE]:
+> Queremos que tu arte también te ayude a ti. Con esta invitación tendrás tu propio enlace del calendario:
+> por cada calendario que se venda con tu enlace recibes **2.97 USD**, que Shopify te paga
+> automáticamente (a PayPal o a tu banco) dos veces al mes, cuando juntes al menos 25 USD.
 >
-> Este año sacamos el **Calendario Juan Diego Network 2027**: [TEMA EN UNA FRASE].
+> Solo tienes que aceptar la invitación, crear tu cuenta de Shopify Collabs y compartir tu enlace en tus redes.
+> Si prefieres, puedes compartir la página del calendario en juandiegonetwork.com: al final de la invitación
+> te decimos cómo agregarle tu número para que la venta también cuente para ti.
 >
-> Nos encantaría que nos ayudes a darlo a conocer. Te preparamos:
->
-> - Tu enlace personal: [ENLACE]
-> - Tu código: **[CODIGO]**, que le da a tu audiencia un [10] % de descuento.
->
-> Por cada calendario que se venda con tu enlace o tu código recibes [3 USD].
-> [Te pagamos cada mes / Collabs te paga automáticamente].
->
-> Te mandamos imágenes y un texto listo para tus redes.
->
-> ¡Gracias por sumarte!
+> ¡Gracias por ayudarnos a llevar a la Virgen de Guadalupe a más hogares!
 > Juan Diego Network · shop@juandiego.us
 
-## Texto listo para redes (para los afiliados)
+## Texto listo para redes (para los ilustradores)
 
-> Ya está el calendario 2027 de @juandiegonetwork 🗓️ [TEMA EN UNA FRASE].
-> Con mi código **[CODIGO]** tienes [10] % de descuento: [ENLACE]
-
-## Por completar
-
-- [ ] Lista de personas (nombre, correo, red principal).
-- [ ] Comisión y descuento.
-- [ ] Imágenes para redes (cuando estén los mockups).
+> Ilustré uno de los meses del Calendario Guadalupano 2027 de @juandiegonetwork 🌹
+> 12 ilustraciones de artistas católicos, fiestas litúrgicas y códigos QR a podcasts. Consíguelo aquí: [TU ENLACE]
