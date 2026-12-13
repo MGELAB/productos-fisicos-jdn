@@ -9,6 +9,7 @@
   const CSS = "__CSS__";
   const TIENDA = "https://81nvqe-w1.myshopify.com";
   const VARIANTE = "68650386718949";
+  const PRODUCTO = "calendario-guadalupano-2027";
   const PRECIO = 27;
   const MAX = 10;
   const FUENTES =
@@ -73,8 +74,26 @@
     // Código de afiliado o descuento: ?codigo=XXXX (o ?discount=) en la URL de la página.
     const params = new URLSearchParams(window.location.search);
     const codigo = (params.get("codigo") || params.get("discount") || "").replace(/[^A-Za-z0-9_-]/g, "");
+    // Ilustradores (Shopify Collabs): su enlace trae ?dt_id=. Collabs solo acredita la venta si el
+    // comprador pasa por la tienda con ese parámetro, así que esas visitas van a la página del
+    // calendario en Shopify (igual que el enlace oficial del ilustrador) y no directo al pago.
+    const dtId = (params.get("dt_id") || "").replace(/[^A-Za-z0-9_-]/g, "");
+    if (dtId) {
+      raiz.setAttribute("data-cg-afiliado", "");
+      const pagar = raiz.querySelector(".cg-caja [data-cg-comprar]");
+      if (pagar) pagar.textContent = "Comprar →";
+    }
     let cantidad = 1;
     const enlace = () => {
+      if (dtId) {
+        const q = [
+          `dt_id=${encodeURIComponent(dtId)}`,
+          "utm_source=affiliate",
+          "utm_medium=landing",
+          "utm_campaign=calendario-2027",
+        ];
+        return `${TIENDA}/products/${PRODUCTO}?${q.join("&")}`;
+      }
       const q = ["utm_source=juandiegonetwork", "utm_medium=landing", "utm_campaign=calendario-2027"];
       if (codigo) q.unshift(`discount=${encodeURIComponent(codigo)}`);
       return `${TIENDA}/cart/${VARIANTE}:${cantidad}?${q.join("&")}`;

@@ -165,6 +165,8 @@
 #R .cg-cant-num { min-width: 44px; text-align: center; font-weight: 700; font-size: 18px; }
 #R .cg-subtotal { display: flex; justify-content: space-between; font-size: 15px; color: var(--gris); margin-bottom: 18px; }
 #R .cg-subtotal .cg-fuerte { color: var(--tinta); }
+/* Visitas de un ilustrador: la cantidad se elige en la página del producto de Shopify. */
+#R[data-cg-afiliado] .cg-cant, #R[data-cg-afiliado] .cg-subtotal { display: none; }
 #R .cg-seguro { margin-top: 12px; text-align: center; font-size: 13px; color: var(--gris); }
 #R .cg-regalo { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #fff4f6; color: #7d1f37; font-size: 14px; }
 

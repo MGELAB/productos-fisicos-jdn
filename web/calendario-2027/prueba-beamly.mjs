@@ -18,6 +18,9 @@ const embed = readFileSync(join(AQUI, "dist", "beamly-embed.html"), "utf8");
 const gjs = join(process.env.GJS || "node_modules", "grapesjs", "dist", "grapes.min.js");
 const URL_PAGINA = process.env.PAGINA || "https://juandiegonetwork.com/calendario2027";
 const CAPTURAS = process.env.CAPTURAS || AQUI;
+// Con DT_ID se prueba la visita de un ilustrador (Shopify Collabs): ?dt_id=… en la URL de la página.
+const DT_ID = process.env.DT_ID || "";
+const URL_PRUEBA = DT_ID ? `${URL_PAGINA}?dt_id=${DT_ID}` : URL_PAGINA;
 
 let fallos = 0;
 const ok = (cond, texto, detalle = "") => {
@@ -59,7 +62,7 @@ for (const [ancho, alto] of [
   const p = await nav.newPage({ viewport: { width: ancho, height: alto } });
   const errores = [];
   p.on("pageerror", (e) => errores.push(e.message));
-  await p.goto(URL_PAGINA, { waitUntil: "networkidle", timeout: 60000 });
+  await p.goto(URL_PRUEBA, { waitUntil: "networkidle", timeout: 60000 });
   const puesto = await p.evaluate(
     ({ css, html }) => {
       const viejo = document.querySelector(".jdn-cal, [id^='cg'][data-cg-modo]");
@@ -103,6 +106,7 @@ for (const [ancho, alto] of [
       vista: document.documentElement.clientWidth,
       scrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       enlace: raiz.querySelector("[data-cg-comprar]").href,
+      cantidadVisible: getComputedStyle(raiz.querySelector(".cg-cant")).display !== "none",
     };
   }, raizId);
   ok(r.init === "1", `${ancho}: el script arranca tras el editor`);
@@ -123,7 +127,17 @@ for (const [ancho, alto] of [
     `(izq ${r.izquierda}, ancho ${r.ancho} de ${r.vista})`,
   );
   ok(!r.scrollX, `${ancho}: sin scroll horizontal`);
-  ok(r.enlace.includes("/cart/68650386718949:1"), `${ancho}: el botón va al checkout`);
+  if (DT_ID) {
+    ok(
+      r.enlace.startsWith(`https://81nvqe-w1.myshopify.com/products/calendario-guadalupano-2027?dt_id=${DT_ID}&`),
+      `${ancho}: con dt_id el botón va a la página del producto con el código del ilustrador`,
+      r.enlace,
+    );
+    ok(!r.cantidadVisible, `${ancho}: con dt_id se oculta el selector de cantidad`);
+  } else {
+    ok(r.enlace.includes("/cart/68650386718949:1"), `${ancho}: el botón va al checkout`);
+    ok(r.cantidadVisible, `${ancho}: sin dt_id se ve el selector de cantidad`);
+  }
   // Salto interno: el botón «Ver las ilustraciones» baja a la galería sin cambiar de página.
   const antes = p.url();
   await p.click(`#${raizId} [data-cg-ir]`);
@@ -141,7 +155,7 @@ for (const [ancho, alto] of [
     window.scrollTo(0, 0);
   });
   await p.waitForTimeout(800);
-  await p.screenshot({ path: join(CAPTURAS, `beamly-${ancho}.png`), fullPage: true });
+  await p.screenshot({ path: join(CAPTURAS, `beamly-${ancho}${DT_ID ? "-afiliado" : ""}.png`), fullPage: true });
   await p.close();
 }
 
