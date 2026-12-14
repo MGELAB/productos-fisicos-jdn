@@ -36,6 +36,11 @@
 }
 #R *, #R *::before, #R *::after { box-sizing: border-box; }
 #R img { display: block; max-width: 100%; height: auto; border: 0; }
+/* Las ilustraciones no se pueden arrastrar, seleccionar ni guardar con clic derecho o pulsación larga:
+   el toque cae en el contenedor, no en la imagen. No evita una captura de pantalla (ninguna web puede). */
+#R img { pointer-events: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#R .cg-mes, #R .cg-hero-img, #R .cg-mocks { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+@media print { #R img { visibility: hidden; } }
 #R p, #R ul, #R ol, #R h1, #R h2, #R h3 { margin: 0; padding: 0; }
 #R ul, #R ol { list-style: none; }
 #R a { color: inherit; }

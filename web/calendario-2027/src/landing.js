@@ -27,6 +27,12 @@
     for (const b of raiz.querySelectorAll("button[data-cg-b]")) {
       if (!b.textContent.trim()) b.textContent = decodeURIComponent(b.getAttribute("data-cg-b"));
     }
+    // Refuerzo de la protección del CSS: sin menú contextual ni arrastre sobre las ilustraciones.
+    const sinMenu = (e) => {
+      if (e.target.closest && e.target.closest(".cg-mes, .cg-hero-img, .cg-mocks")) e.preventDefault();
+    };
+    raiz.addEventListener("contextmenu", sinMenu);
+    raiz.addEventListener("dragstart", sinMenu);
     // Si jsDelivr no responde, la ilustración se pide a GitHub.
     for (const i of raiz.querySelectorAll("img[data-cg-respaldo]")) {
       const cambiar = () => {

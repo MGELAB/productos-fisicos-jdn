@@ -59,3 +59,11 @@ def test_todos_los_botones_de_compra_van_al_checkout():
     enlaces = re.findall(r'<a [^>]*data-cg-comprar[^>]*href="([^"]+)"', HTML)
     assert len(enlaces) >= 5
     assert all(e == "https://81nvqe-w1.myshopify.com/cart/68650386718949:1" for e in enlaces)
+
+
+def test_ilustraciones_protegidas():
+    """Las imágenes no reciben clic ni pulsación larga (sin «Guardar imagen»), también sin script."""
+    css = (RUTA.parent / "src" / "landing.css").read_text(encoding="utf-8")
+    regla = re.search(r"#R img \{[^}]*pointer-events: none[^}]*\}", css)
+    assert regla and "-webkit-touch-callout: none" in regla.group(0)
+    assert '"contextmenu"' in (RUTA.parent / "src" / "landing.js").read_text(encoding="utf-8")
