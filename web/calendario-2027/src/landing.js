@@ -27,6 +27,18 @@
     for (const b of raiz.querySelectorAll("button[data-cg-b]")) {
       if (!b.textContent.trim()) b.textContent = decodeURIComponent(b.getAttribute("data-cg-b"));
     }
+    // Si jsDelivr no responde, la ilustración se pide a GitHub.
+    for (const i of raiz.querySelectorAll("img[data-cg-respaldo]")) {
+      const cambiar = () => {
+        const r = i.getAttribute("data-cg-respaldo");
+        if (r && i.src !== r) {
+          i.removeAttribute("srcset");
+          i.src = r;
+        }
+      };
+      if (i.complete && i.naturalWidth === 0 && i.currentSrc) cambiar();
+      else i.addEventListener("error", cambiar, { once: true });
+    }
     for (const i of raiz.querySelectorAll("img[data-cg-alt]")) {
       if (!i.getAttribute("alt")) i.setAttribute("alt", i.getAttribute("data-cg-alt"));
     }
@@ -106,6 +118,16 @@
       if (s) s.textContent = `${PRECIO * cantidad} USD`;
     };
     pintar();
+
+    // Los botones son <span role="button"> (Beamly vacía los <button> al guardar): Enter y espacio
+    // también los activan.
+    escuchar(raiz, "keydown", (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.getAttribute("role") === "button" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        t.click();
+      }
+    });
 
     escuchar(raiz, "click", (e) => {
       const t = e.target instanceof Element ? e.target : null;

@@ -17,40 +17,49 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 SRC = AQUI / "src"
 DIST = AQUI / "dist"
-CDN = "https://cdn.shopify.com/s/files/1/0865/3209/6229/files/"
+# Las ilustraciones se sirven desde este repo (público) por jsDelivr, con el commit fijado: así la
+# landing no depende de las fotos del producto en Shopify, que se pueden cambiar o borrar.
+# Si se cambian las imágenes de img/, hay que subirlas primero y poner aquí el commit nuevo.
+IMG_COMMIT = "579b4a00230d6124027dc3e0ba18e00e29d9cb62"
+IMG = f"https://cdn.jsdelivr.net/gh/MGELAB/productos-fisicos-jdn@{IMG_COMMIT}/web/calendario-2027/img/"
+IMG_RESPALDO = f"https://raw.githubusercontent.com/MGELAB/productos-fisicos-jdn/{IMG_COMMIT}/web/calendario-2027/img/"
 
 # Ilustraciones subidas a Shopify (producto «Calendario Guadalupano 2027»), en orden.
 GALERIA = [
-    ("Portada", "portada.jpg?v=1796687524", "Portada del Calendario Guadalupano 2027"),
-    ("Enero", "arte-01.jpg?v=1796686295", "San Juan Diego y la Virgen de Guadalupe coronada, entre rosas"),
+    ("Portada", "00-portada", "Portada del Calendario Guadalupano 2027"),
+    ("Enero", "01-enero", "San Juan Diego y la Virgen de Guadalupe coronada, entre rosas"),
     (
         "Febrero",
-        "arte-02.jpg?v=1796686295",
+        "02-febrero",
         "La Virgen de Guadalupe cobija a una comunidad bajo su manto: «Abrazar la vida como viene»",
     ),
-    ("Marzo", "arte-03-marzo.jpg?v=1796687524", "La Virgen de Guadalupe en oración, con rayos de colores"),
-    ("Abril", "arte-04.jpg?v=1796686295", "San Juan Diego abre su tilma llena de rosas ante la Virgen de Guadalupe"),
-    ("Mayo", "arte-05-mayo.jpg?v=1796688504", "La Virgen de Guadalupe con una rosa, entre rosas y estrellas"),
-    ("Junio", "arte-06.jpg?v=1796686295", "San Juan Diego ofrece rosas a la Virgen de Guadalupe junto a un nopal"),
-    ("Julio", "arte-07.jpg?v=1796686295", "La Virgen de Guadalupe visita a Juan Bernardino enfermo"),
-    ("Agosto", "arte-08.jpg?v=1796686295", "La Virgen de Guadalupe camina con familias del campo"),
-    ("Septiembre", "arte-09.jpg?v=1796686295", "La Virgen de Guadalupe con manto de estrellas sobre las nubes"),
-    ("Octubre", "arte-10.jpg?v=1796686295", "La Virgen de Guadalupe con el Sagrado Corazón, rosas y nopales"),
-    ("Noviembre", "arte-11.jpg?v=1796686295", "Retrato de la Virgen de Guadalupe con rayos dorados"),
-    ("Diciembre", "arte-12.jpg?v=1796686295", "La Virgen orando entre ángeles, al estilo de la pintura clásica"),
+    ("Marzo", "03-marzo", "La Virgen de Guadalupe en oración, con rayos de colores"),
+    ("Abril", "04-abril", "San Juan Diego abre su tilma llena de rosas ante la Virgen de Guadalupe"),
+    ("Mayo", "05-mayo", "La Virgen de Guadalupe con una rosa, entre rosas y estrellas"),
+    ("Junio", "06-junio", "San Juan Diego ofrece rosas a la Virgen de Guadalupe junto a un nopal"),
+    ("Julio", "07-julio", "La Virgen de Guadalupe visita a Juan Bernardino enfermo"),
+    ("Agosto", "08-agosto", "La Virgen de Guadalupe camina con familias del campo"),
+    ("Septiembre", "09-septiembre", "La Virgen de Guadalupe con manto de estrellas sobre las nubes"),
+    ("Octubre", "10-octubre", "La Virgen de Guadalupe con el Sagrado Corazón, rosas y nopales"),
+    ("Noviembre", "11-noviembre", "Retrato de la Virgen de Guadalupe con rayos dorados"),
+    ("Diciembre", "12-diciembre", "La Virgen orando entre ángeles, al estilo de la pintura clásica"),
 ]
 
-# Lo único que va en <style>: con valores literales y propiedades largas, para que el editor de
-# Beamly no lo estropee. Evita el hero blanco con texto blanco mientras llega el script.
-CRITICO = "#R .cg-hero{background-color:#0d4f4b;color:#ffffff}#R .cg-compra{background-color:#0d4f4b;color:#ffffff}"
+# En Beamly el script del bloque arranca tarde (en un celular lento, ~8 s después de que se ve la
+# página), así que la hoja completa también va en <style>, que Beamly sirve con la página. El editor
+# de Beamly (GrapesJS) pierde las declaraciones abreviadas que usan var(): por eso esta copia lleva
+# las variables ya resueltas. La copia del script se queda como respaldo.
 
 
 def galeria_html() -> str:
     figuras = []
     for mes, archivo, alt in GALERIA:
         figuras.append(
-            f'<div class="cg-mes"><img loading="lazy" src="{CDN}{archivo}&amp;width=540" width="540" height="835" '
-            f'alt="{alt}" data-cg-alt="{alt}"><p class="cg-mes-nombre">{mes}</p></div>'
+            f'<div class="cg-mes"><img loading="lazy" decoding="async" src="{IMG}{archivo}-540.jpg" '
+            f'srcset="{IMG}{archivo}-360.jpg 360w, {IMG}{archivo}-540.jpg 540w" '
+            f'sizes="(max-width: 900px) 200px, 240px" width="540" height="835" alt="{alt}" data-cg-alt="{alt}" '
+            f'data-cg-respaldo="{IMG_RESPALDO}{archivo}-540.jpg">'
+            f'<p class="cg-mes-nombre">{mes}</p></div>'
         )
     return "\n    ".join(figuras)
 
@@ -64,20 +73,34 @@ def minificar_css(css: str) -> str:
     return css.replace(";}", "}").strip()
 
 
+def resolver_variables(css: str) -> str:
+    """Sustituye cada var(--x) por su valor y quita las declaraciones --x: del bloque #R."""
+    bloque = re.search(r"\{([^{}]*--[\w-]+:[^{}]*)\}", css)
+    if not bloque:
+        return css
+    valores = dict(re.findall(r"(--[\w-]+):([^;}]+)", bloque.group(1)))
+    for _ in range(3):  # por si una variable usa otra
+        css = re.sub(r"var\((--[\w-]+)\)", lambda m: valores.get(m.group(1), m.group(0)), css)
+    css = re.sub(r"--[\w-]+:[^;}]+;?", "", css)
+    if "var(" in css:
+        raise ValueError("Quedó un var() sin resolver en la hoja para <style>.")
+    return css
+
+
 def construir() -> dict[str, str]:
     html = (SRC / "landing.html").read_text(encoding="utf-8").replace("__GALERIA__", galeria_html())
     css = minificar_css((SRC / "landing.css").read_text(encoding="utf-8"))
     js = (SRC / "landing.js").read_text(encoding="utf-8")
 
     # Id propio de cada versión: el CSS que Beamly guarda de versiones anteriores no encuentra nada.
-    huella = hashlib.sha1((html + css + js + CRITICO).encode()).hexdigest()[:6]
+    huella = hashlib.sha1((html + css + js).encode()).hexdigest()[:6]
     raiz = f"cg{huella}"
     css = css.replace("#R", f"#{raiz}")
     if "</" in css:
         raise ValueError("El CSS no puede contener «</»: rompería el <script>.")
     js = js.replace("__ROOT__", raiz).replace('"__CSS__"', json.dumps(css, ensure_ascii=False))
     html = html.replace("__ROOT__", raiz)
-    critico = CRITICO.replace("#R", f"#{raiz}")
+    critico = resolver_variables(css)
 
     embed = (
         f"<!-- Calendario Guadalupano 2027 · bloque para Beamly «Embed Code» · versión {raiz} · MAT-85 -->\n"

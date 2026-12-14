@@ -23,10 +23,12 @@ def test_raiz_versionada_y_css_dentro_del_script():
     assert "__CSS__" not in SCRIPT and "__ROOT__" not in EMBED
 
 
-def test_style_solo_con_valores_literales():
+def test_style_completo_sin_variables():
+    # La hoja va también en <style> (Beamly la sirve con la página, antes de que corra el script),
+    # sin var(): el editor de Beamly pierde las declaraciones abreviadas que las usan.
     estilo = re.search(r"<style>(.*?)</style>", HTML, flags=re.S).group(1)
-    assert "var(" not in estilo
-    assert len(estilo) < 1024
+    assert "var(" not in estilo and "--" not in estilo.replace("-->", "")
+    assert f"#{R['raiz']} .cg-hero{{" in estilo
 
 
 def test_sin_estilos_en_linea_ni_enlaces_con_almohadilla():
@@ -34,12 +36,11 @@ def test_sin_estilos_en_linea_ni_enlaces_con_almohadilla():
     assert 'href="#' not in HTML
 
 
-def test_botones_vacios_con_texto_en_data():
-    botones = re.findall(r"<button([^>]*)>(.*?)</button>", HTML, flags=re.S)
-    assert botones
-    for atributos, contenido in botones:
-        assert contenido.strip() == ""
-        assert "data-cg-b=" in atributos
+def test_sin_button_y_con_botones_accesibles():
+    # Beamly vacía los <button> al guardar: se usan <span role="button"> con su texto.
+    assert "<button" not in HTML
+    botones = re.findall(r'<span role="button" tabindex="0"[^>]*>([^<]+)</span>', HTML)
+    assert len(botones) == 3 and all(b.strip() for b in botones)
 
 
 def test_imagenes_con_alt_de_respaldo():

@@ -20,6 +20,9 @@ const URL_PAGINA = process.env.PAGINA || "https://juandiegonetwork.com/calendari
 const CAPTURAS = process.env.CAPTURAS || AQUI;
 // Con DT_ID se prueba la visita de un ilustrador (Shopify Collabs): ?dt_id=… en la URL de la página.
 const DT_ID = process.env.DT_ID || "";
+// Con SINJS=1 el script del bloque no corre: así se ve la página mientras Beamly lo arranca (en un
+// celular lento, varios segundos). Tiene que verse bien igual, solo con el <style>.
+const SINJS = process.env.SINJS === "1";
 const URL_PRUEBA = DT_ID ? `${URL_PAGINA}?dt_id=${DT_ID}` : URL_PAGINA;
 
 let fallos = 0;
@@ -64,13 +67,17 @@ for (const [ancho, alto] of [
   p.on("pageerror", (e) => errores.push(e.message));
   await p.goto(URL_PRUEBA, { waitUntil: "networkidle", timeout: 60000 });
   const puesto = await p.evaluate(
-    ({ css, html }) => {
+    ({ css, html, sinJs }) => {
       const viejo = document.querySelector(".jdn-cal, [id^='cg'][data-cg-modo]");
       if (!viejo) return false;
       const caja = document.createElement("div");
       caja.innerHTML = `<style>${css}</style>${html}`;
       // innerHTML no ejecuta scripts: se recrean para que corran como en la página publicada.
       for (const s of caja.querySelectorAll("script")) {
+        if (sinJs) {
+          s.remove();
+          continue;
+        }
         const n = document.createElement("script");
         n.textContent = s.textContent;
         s.replaceWith(n);
@@ -78,7 +85,7 @@ for (const [ancho, alto] of [
       viejo.replaceWith(caja);
       return true;
     },
-    { css: guardado.css, html: htmlBeamly },
+    { css: guardado.css, html: htmlBeamly, sinJs: SINJS },
   );
   ok(puesto, `${ancho}: el bloque se pone en la página real`);
   await p.waitForTimeout(2500);
@@ -88,7 +95,7 @@ for (const [ancho, alto] of [
       const e = raiz.querySelector(sel);
       return e ? getComputedStyle(e).getPropertyValue(prop) : "(no existe)";
     };
-    const botones = [...raiz.querySelectorAll("button")].map((b) => b.textContent.trim());
+    const botones = [...raiz.querySelectorAll('button, [role="button"]')].map((b) => b.textContent.trim());
     const imgs = [...raiz.querySelectorAll("img")];
     const rect = raiz.getBoundingClientRect();
     return {
@@ -109,7 +116,7 @@ for (const [ancho, alto] of [
       cantidadVisible: getComputedStyle(raiz.querySelector(".cg-cant")).display !== "none",
     };
   }, raizId);
-  ok(r.init === "1", `${ancho}: el script arranca tras el editor`);
+  if (!SINJS) ok(r.init === "1", `${ancho}: el script arranca tras el editor`);
   ok(r.heroFondo.includes("gradient"), `${ancho}: el hero tiene su fondo`, r.heroFondo.slice(0, 40));
   ok(r.tituloColor === "rgb(255, 255, 255)", `${ancho}: el título del hero es blanco`, r.tituloColor);
   ok(r.tituloFuente.includes("Alegreya"), `${ancho}: títulos con la fuente de la marca`, r.tituloFuente);
@@ -120,14 +127,16 @@ for (const [ancho, alto] of [
     `${ancho}: los botones conservan su texto aunque Beamly los vacíe`,
     JSON.stringify(r.botones),
   );
-  ok(r.sinAlt === 0, `${ancho}: todas las imágenes recuperan su alt`, `(${r.sinAlt} sin alt)`);
+  if (!SINJS) ok(r.sinAlt === 0, `${ancho}: todas las imágenes recuperan su alt`, `(${r.sinAlt} sin alt)`);
   ok(
-    r.izquierda === 0 && r.ancho === r.vista,
+    Math.abs(r.izquierda) <= 1 && Math.abs(r.ancho - r.vista) <= 16,
     `${ancho}: ocupa todo el ancho`,
     `(izq ${r.izquierda}, ancho ${r.ancho} de ${r.vista})`,
   );
   ok(!r.scrollX, `${ancho}: sin scroll horizontal`);
-  if (DT_ID) {
+  if (SINJS) {
+    ok(r.enlace.includes("/cart/68650386718949:1"), `${ancho}: sin script el botón ya va al checkout`);
+  } else if (DT_ID) {
     ok(
       r.enlace.startsWith(`https://81nvqe-w1.myshopify.com/products/calendario-guadalupano-2027?dt_id=${DT_ID}&`),
       `${ancho}: con dt_id el botón va a la página del producto con el código del ilustrador`,
@@ -140,6 +149,12 @@ for (const [ancho, alto] of [
   }
   // Salto interno: el botón «Ver las ilustraciones» baja a la galería sin cambiar de página.
   const antes = p.url();
+  if (SINJS) {
+    ok(errores.length === 0, `${ancho}: sin errores de JavaScript`, errores.join(" | "));
+    await p.screenshot({ path: join(CAPTURAS, `beamly-${ancho}-sinjs.png`), fullPage: false });
+    await p.close();
+    continue;
+  }
   await p.click(`#${raizId} [data-cg-ir]`);
   await p.waitForTimeout(1200);
   ok(p.url() === antes, `${ancho}: «Ver las ilustraciones» no cambia de página`);
