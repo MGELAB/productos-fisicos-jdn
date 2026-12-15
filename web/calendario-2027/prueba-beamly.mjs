@@ -114,6 +114,8 @@ for (const [ancho, alto] of [
       scrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       enlace: raiz.querySelector("[data-cg-comprar]").href,
       cantidadVisible: getComputedStyle(raiz.querySelector(".cg-cant")).display !== "none",
+      artes: [...raiz.querySelectorAll(".cg-arte")].map((a) => getComputedStyle(a).backgroundImage),
+      imgsEnGaleria: raiz.querySelectorAll(".cg-mes img").length,
     };
   }, raizId);
   if (!SINJS) ok(r.init === "1", `${ancho}: el script arranca tras el editor`);
@@ -127,6 +129,12 @@ for (const [ancho, alto] of [
     `${ancho}: los botones conservan su texto aunque Beamly los vacíe`,
     JSON.stringify(r.botones),
   );
+  ok(
+    r.artes.length === 13 && r.artes.every((b) => b.includes(ancho > 900 ? "-540.jpg" : "-360.jpg")),
+    `${ancho}: las 13 ilustraciones tienen su imagen de fondo`,
+    `(${r.artes.filter((b) => b.includes(".jpg")).length} de ${r.artes.length})`,
+  );
+  ok(r.imgsEnGaleria === 0, `${ancho}: la galería no tiene <img> que se pueda guardar`);
   if (!SINJS) ok(r.sinAlt === 0, `${ancho}: todas las imágenes recuperan su alt`, `(${r.sinAlt} sin alt)`);
   ok(
     Math.abs(r.izquierda) <= 1 && Math.abs(r.ancho - r.vista) <= 16,

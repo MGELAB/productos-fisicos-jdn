@@ -33,18 +33,6 @@
     };
     raiz.addEventListener("contextmenu", sinMenu);
     raiz.addEventListener("dragstart", sinMenu);
-    // Si jsDelivr no responde, la ilustración se pide a GitHub.
-    for (const i of raiz.querySelectorAll("img[data-cg-respaldo]")) {
-      const cambiar = () => {
-        const r = i.getAttribute("data-cg-respaldo");
-        if (r && i.src !== r) {
-          i.removeAttribute("srcset");
-          i.src = r;
-        }
-      };
-      if (i.complete && i.naturalWidth === 0 && i.currentSrc) cambiar();
-      else i.addEventListener("error", cambiar, { once: true });
-    }
     for (const i of raiz.querySelectorAll("img[data-cg-alt]")) {
       if (!i.getAttribute("alt")) i.setAttribute("alt", i.getAttribute("data-cg-alt"));
     }

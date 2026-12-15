@@ -45,7 +45,7 @@ def test_sin_button_y_con_botones_accesibles():
 
 def test_imagenes_con_alt_de_respaldo():
     imgs = re.findall(r"<img[^>]*>", HTML)
-    assert len(imgs) == len(build.GALERIA) + 4
+    assert len(imgs) == 4  # portada y mockups; las ilustraciones van como fondo
     for i in imgs:
         assert "data-cg-alt=" in i
 
@@ -67,3 +67,12 @@ def test_ilustraciones_protegidas():
     regla = re.search(r"#R img \{[^}]*pointer-events: none[^}]*\}", css)
     assert regla and "-webkit-touch-callout: none" in regla.group(0)
     assert '"contextmenu"' in (RUTA.parent / "src" / "landing.js").read_text(encoding="utf-8")
+
+
+def test_ilustraciones_como_fondo_y_no_como_img():
+    """Sin <img> en la galería, para que no exista «Guardar imagen»; cada mes con su fondo en el <style>."""
+    estilo = EMBED[EMBED.index("<style>") : EMBED.index("</style>")]
+    assert HTML.count('class="cg-arte cg-arte-') == len(build.GALERIA)
+    for _, archivo, _ in build.GALERIA:
+        assert f"{archivo}-360.jpg" in estilo and f"{archivo}-540.jpg" in estilo
+        assert f"{archivo}-" not in HTML.replace(estilo, "").split("<script>")[0]

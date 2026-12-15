@@ -127,8 +127,8 @@
   scroll-padding-inline: max(24px, calc((100vw - 1112px) / 2));
 }
 #R .cg-mes { flex: 0 0 240px; scroll-snap-align: start; }
-#R .cg-mes img { width: 100%; aspect-ratio: 11 / 17; object-fit: cover; border-radius: 18px; box-shadow: 0 18px 40px -22px rgba(35, 35, 34, .55); transition: transform .25s ease; }
-#R .cg-mes:hover img { transform: translateY(-6px); }
+#R .cg-arte { width: 100%; aspect-ratio: 11 / 17; background-color: #f3efd9; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 18px; box-shadow: 0 18px 40px -22px rgba(35, 35, 34, .55); transition: transform .25s ease; }
+#R .cg-mes:hover .cg-arte { transform: translateY(-6px); }
 #R .cg-mes-nombre { margin-top: 10px; font-family: var(--f-titulo); font-size: 19px; font-weight: 700; color: var(--verde); }
 #R .cg-desliza { font-size: 13px; color: var(--gris); }
 #R .cg-creditos { margin-top: 14px; font-size: 14px; color: var(--gris); max-width: 920px; }

@@ -22,7 +22,6 @@ DIST = AQUI / "dist"
 # Si se cambian las imágenes de img/, hay que subirlas primero y poner aquí el commit nuevo.
 IMG_COMMIT = "579b4a00230d6124027dc3e0ba18e00e29d9cb62"
 IMG = f"https://cdn.jsdelivr.net/gh/MGELAB/productos-fisicos-jdn@{IMG_COMMIT}/web/calendario-2027/img/"
-IMG_RESPALDO = f"https://raw.githubusercontent.com/MGELAB/productos-fisicos-jdn/{IMG_COMMIT}/web/calendario-2027/img/"
 
 # Ilustraciones subidas a Shopify (producto «Calendario Guadalupano 2027»), en orden.
 GALERIA = [
@@ -52,16 +51,22 @@ GALERIA = [
 
 
 def galeria_html() -> str:
+    # Las ilustraciones van como fondo de un recuadro y no como <img>: así ningún navegador ofrece
+    # «Guardar imagen» con clic derecho o pulsación larga (una <img> protegida a veces sí lo ofrece).
     figuras = []
     for mes, archivo, alt in GALERIA:
         figuras.append(
-            f'<div class="cg-mes"><img loading="lazy" decoding="async" src="{IMG}{archivo}-540.jpg" '
-            f'srcset="{IMG}{archivo}-360.jpg 360w, {IMG}{archivo}-540.jpg 540w" '
-            f'sizes="(max-width: 900px) 200px, 240px" width="540" height="835" alt="{alt}" data-cg-alt="{alt}" '
-            f'data-cg-respaldo="{IMG_RESPALDO}{archivo}-540.jpg">'
+            f'<div class="cg-mes"><div class="cg-arte cg-arte-{archivo[:2]}" role="img" aria-label="{alt}"></div>'
             f'<p class="cg-mes-nombre">{mes}</p></div>'
         )
     return "\n    ".join(figuras)
+
+
+def galeria_css() -> str:
+    # En celular, 360 px (la galería mide 200 px y así pesa la mitad); en pantallas grandes, 540 px.
+    chico = "".join(f'#R .cg-arte-{a[:2]}{{background-image:url("{IMG}{a}-360.jpg")}}' for _, a, _ in GALERIA)
+    grande = "".join(f'#R .cg-arte-{a[:2]}{{background-image:url("{IMG}{a}-540.jpg")}}' for _, a, _ in GALERIA)
+    return f"{chico}@media (min-width: 901px){{{grande}}}"
 
 
 def minificar_css(css: str) -> str:
@@ -89,7 +94,7 @@ def resolver_variables(css: str) -> str:
 
 def construir() -> dict[str, str]:
     html = (SRC / "landing.html").read_text(encoding="utf-8").replace("__GALERIA__", galeria_html())
-    css = minificar_css((SRC / "landing.css").read_text(encoding="utf-8"))
+    css = minificar_css((SRC / "landing.css").read_text(encoding="utf-8")) + galeria_css()
     js = (SRC / "landing.js").read_text(encoding="utf-8")
 
     # Id propio de cada versión: el CSS que Beamly guarda de versiones anteriores no encuentra nada.
